@@ -7,14 +7,19 @@ import { createClient } from "npm:@supabase/supabase-js@2";
  * registration updates, and template reviews.
  *
  * Runs with verify_jwt = false: Sent sends no Supabase token. Every request is
- * authenticated by Sent's HMAC signature instead, using SENT_WEBHOOK_SECRET
- * (the whsec_... value from the webhook's page in the Sent dashboard).
+ * authenticated by Sent's HMAC signature instead. Secrets (the whsec_... value
+ * from the webhook's page in the Sent dashboard) are read from
+ * SENT_WEBHOOK_SECRET_V2 (v2 webhook) and SENT_WEBHOOK_SECRET (v1 webhook);
+ * a delivery passes if it matches either, so both can run during the switch.
  *
- * Signature: x-webhook-signature = "v1," + base64(HMAC-SHA256(
+ * Headers: v2 webhooks send webhook-id / webhook-timestamp / webhook-signature;
+ * v1 sent the same names with an x- prefix. Both are accepted.
+ *
+ * Signature: webhook-signature = "v1," + base64(HMAC-SHA256(
  *   base64decode(secret without "whsec_"),
- *   `${x-webhook-id}.${x-webhook-timestamp}.${rawBody}`))
+ *   `${webhook-id}.${webhook-timestamp}.${rawBody}`))
  *
- * Every event is stored once in sent_events, keyed on x-webhook-event-id
+ * Every event is stored once in sent_events, keyed on the event id header
  * (identical on each retry). contact.opt_out / contact.opt_in also update
  * sms_contact_status, ignoring signals older than the stored one.
  */
@@ -37,16 +42,35 @@ function timingSafeEqual(a: string, b: string): boolean {
   return diff === 0;
 }
 
+/** Reads a webhook header in its v2 form (webhook-*) or its v1 form (x-webhook-*). */
+function hdr(req: Request, name: string): string | null {
+  return req.headers.get(`webhook-${name}`) ?? req.headers.get(`x-webhook-${name}`);
+}
+
+async function expectedSignature(secret: string, signedContent: string): Promise<string | null> {
+  let keyBytes: Uint8Array<ArrayBuffer>;
+  try {
+    keyBytes = Uint8Array.from(atob(secret.trim().replace(/^whsec_/, "")), (c) => c.charCodeAt(0));
+  } catch {
+    console.error("[sent-webhook] a webhook secret is not valid base64 after the whsec_ prefix");
+    return null;
+  }
+  const key = await crypto.subtle.importKey("raw", keyBytes, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(signedContent));
+  return `v1,${btoa(String.fromCharCode(...new Uint8Array(mac)))}`;
+}
+
 async function verifySignature(req: Request, rawBody: string): Promise<boolean> {
-  const secret = Deno.env.get("SENT_WEBHOOK_SECRET");
-  if (!secret) {
-    console.error("[sent-webhook] SENT_WEBHOOK_SECRET is not set");
+  const secrets = [Deno.env.get("SENT_WEBHOOK_SECRET_V2"), Deno.env.get("SENT_WEBHOOK_SECRET")]
+    .filter((s): s is string => !!s && !!s.trim());
+  if (secrets.length === 0) {
+    console.error("[sent-webhook] neither SENT_WEBHOOK_SECRET_V2 nor SENT_WEBHOOK_SECRET is set");
     return false;
   }
 
-  const webhookId = req.headers.get("x-webhook-id");
-  const timestamp = req.headers.get("x-webhook-timestamp");
-  const signature = req.headers.get("x-webhook-signature");
+  const webhookId = hdr(req, "id");
+  const timestamp = hdr(req, "timestamp");
+  const signature = hdr(req, "signature");
   if (!webhookId || !timestamp || !signature) return false;
 
   // Reject stale or far-future deliveries so a captured request can't be replayed.
@@ -54,24 +78,14 @@ async function verifySignature(req: Request, rawBody: string): Promise<boolean> 
   const ageSeconds = Math.abs(Date.now() / 1000 - Number(timestamp));
   if (!Number.isFinite(ageSeconds) || ageSeconds > MAX_AGE_SECONDS) return false;
 
-  let keyBytes: Uint8Array<ArrayBuffer>;
-  try {
-    keyBytes = Uint8Array.from(atob(secret.trim().replace(/^whsec_/, "")), (c) => c.charCodeAt(0));
-  } catch {
-    console.error("[sent-webhook] SENT_WEBHOOK_SECRET is not valid base64 after the whsec_ prefix");
-    return false;
+  const signedContent = `${webhookId}.${timestamp}.${rawBody}`;
+  // The signature header may hold a space-separated list (sent during secret rotation).
+  const sent = signature.split(" ").map((sig) => sig.trim()).filter(Boolean);
+  for (const secret of secrets) {
+    const expected = await expectedSignature(secret, signedContent);
+    if (expected && sent.some((sig) => timingSafeEqual(sig, expected))) return true;
   }
-
-  const key = await crypto.subtle.importKey("raw", keyBytes, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const mac = await crypto.subtle.sign(
-    "HMAC",
-    key,
-    new TextEncoder().encode(`${webhookId}.${timestamp}.${rawBody}`),
-  );
-  const expected = `v1,${btoa(String.fromCharCode(...new Uint8Array(mac)))}`;
-
-  // Allow a space-separated list, as Svix-style senders do during secret rotation.
-  return signature.split(" ").some((sig) => timingSafeEqual(sig.trim(), expected));
+  return false;
 }
 
 const str = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v.trim() : null);
@@ -98,9 +112,9 @@ Deno.serve(async (req: Request) => {
     const p: Record<string, any> = event.payload ?? {};
     const field = str(event.field) ?? "unknown";
     // Template events for statuses Sent has no sub-type for omit `event`.
-    const eventType = str(event.event) ?? str(req.headers.get("x-webhook-event-type")) ?? field;
+    const eventType = str(event.event) ?? str(hdr(req, "event-type")) ?? field;
     const eventId =
-      str(req.headers.get("x-webhook-event-id")) ?? `${eventType}:${str(p.message_id) ?? ""}:${str(event.timestamp) ?? ""}`;
+      str(hdr(req, "event-id")) ?? str(hdr(req, "id")) ?? `${eventType}:${str(p.message_id) ?? ""}:${str(event.timestamp) ?? ""}`;
     const occurredAt = toIso(event.timestamp);
 
     // Who's who differs by family: message.received names the customer as
@@ -149,7 +163,7 @@ Deno.serve(async (req: Request) => {
       reason_code: str(p.reason_code),
       reason: str(p.reason),
       occurred_at: occurredAt,
-      attempt: Number(req.headers.get("x-webhook-attempt")) || null,
+      attempt: Number(hdr(req, "attempt")) || null,
       payload: event,
     });
 
