@@ -7,11 +7,11 @@ import { useBusinessDataWithFallback } from '../../hooks/useBusinessData';
 import { formatPhoneForDisplay } from '../../services/communicationService';
 
 const CARD_ACCENTS = [
-  { border: 'border-t-blue-600', bg: 'bg-linear-to-br from-blue-50 to-white', includedBg: 'bg-blue-50/80', includedBorder: 'border-blue-200', check: 'text-blue-600', priceBg: 'bg-blue-600' },
-  { border: 'border-t-teal-500', bg: 'bg-linear-to-br from-teal-50 to-white', includedBg: 'bg-teal-50/80', includedBorder: 'border-teal-200', check: 'text-teal-600', priceBg: 'bg-teal-600' },
-  { border: 'border-t-emerald-500', bg: 'bg-linear-to-br from-emerald-50 to-white', includedBg: 'bg-emerald-50/80', includedBorder: 'border-emerald-200', check: 'text-emerald-600', priceBg: 'bg-emerald-600' },
-  { border: 'border-t-amber-500', bg: 'bg-linear-to-br from-amber-50 to-white', includedBg: 'bg-amber-50/80', includedBorder: 'border-amber-200', check: 'text-amber-600', priceBg: 'bg-amber-600' },
-  { border: 'border-t-sky-500', bg: 'bg-linear-to-br from-sky-50 to-white', includedBg: 'bg-sky-50/80', includedBorder: 'border-sky-200', check: 'text-sky-600', priceBg: 'bg-sky-600' },
+  { border: 'border-t-brand-gold-cta', bg: 'bg-linear-to-br from-blue-50 to-white', includedBg: 'bg-blue-50/80', includedBorder: 'border-blue-200', check: 'text-blue-600', priceBg: 'bg-brand-navy-deep' },
+  { border: 'border-t-brand-gold-cta', bg: 'bg-linear-to-br from-teal-50 to-white', includedBg: 'bg-teal-50/80', includedBorder: 'border-teal-200', check: 'text-teal-600', priceBg: 'bg-brand-navy-deep' },
+  { border: 'border-t-brand-gold-cta', bg: 'bg-linear-to-br from-emerald-50 to-white', includedBg: 'bg-emerald-50/80', includedBorder: 'border-emerald-200', check: 'text-emerald-600', priceBg: 'bg-brand-navy-deep' },
+  { border: 'border-t-brand-gold-cta', bg: 'bg-linear-to-br from-amber-50 to-white', includedBg: 'bg-amber-50/80', includedBorder: 'border-amber-200', check: 'text-amber-600', priceBg: 'bg-brand-navy-deep' },
+  { border: 'border-t-brand-gold-cta', bg: 'bg-linear-to-br from-sky-50 to-white', includedBg: 'bg-sky-50/80', includedBorder: 'border-sky-200', check: 'text-sky-600', priceBg: 'bg-brand-navy-deep' },
 ];
 
 const Services: React.FC = () => {
