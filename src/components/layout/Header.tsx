@@ -372,7 +372,7 @@ const Header: React.FC = () => {
           </nav>
 
           {/* Right-side desktop actions */}
-          <div className={`hidden xl:flex shrink-0 items-center gap-2 2xl:gap-3 transition-opacity duration-200 ${headerActionsReady && (hasStoreProducts || bookingEnabled) ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+          <div className={`hidden xl:flex shrink-0 items-center gap-2 2xl:gap-3 transition-opacity duration-200 ${headerActionsReady ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
             {/* The nav had no call to action at all, so booking takes the slot
                 rather than competing with one. Quoting stays the default path
                 for anyone who does not yet know what they need. */}
@@ -389,6 +389,19 @@ const Header: React.FC = () => {
               >
                 <CalendarCheck size={17} />
                 <span>Book Now</span>
+              </a>
+            )}
+
+            {/* With booking off, quoting is the main path, so it gets the
+                gold button and the Store steps back to an outline. */}
+            {!bookingEnabled && (
+              <a
+                href="/contact"
+                onClick={() => handleNavClick('free_quote', '/contact')}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-brand-gold-cta px-4 py-2 text-sm font-semibold text-brand-navy-deep shadow-md transition-all duration-200 hover:bg-brand-gold-cta-hover hover:shadow-lg 2xl:gap-2 2xl:text-base"
+              >
+                <span>Get a Free Quote</span>
+                <ArrowRight size={17} aria-hidden="true" />
               </a>
             )}
 
@@ -410,10 +423,10 @@ const Header: React.FC = () => {
             <a
               href="/store"
               onClick={() => handleNavClick('store', '/store')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold shadow-md transition-all duration-200 hover:shadow-lg 2xl:gap-2 2xl:px-4 2xl:text-base ${
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-semibold transition-colors duration-200 2xl:gap-2 2xl:px-4 2xl:text-base ${
                 isActivePage('/store')
-                  ? 'bg-brand-gold-cta-hover text-brand-navy-deep'
-                  : 'bg-brand-gold-cta text-brand-navy-deep hover:bg-brand-gold-cta-hover'
+                  ? 'border-brand-navy-deep bg-gray-50 text-brand-navy-deep'
+                  : 'border-gray-300 bg-white text-brand-navy-deep hover:border-brand-navy-deep hover:bg-gray-50'
               }`}
               aria-label="Shop 3D printed items"
             >
