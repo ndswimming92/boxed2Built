@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowLeft,
+  ArrowRight,
   CalendarCheck,
   CalendarDays,
   Camera,
@@ -15,6 +16,7 @@ import {
   ShieldCheck,
   X,
 } from 'lucide-react';
+import CallButton from '../components/ui/CallButton';
 import { useAuth } from '../contexts/AuthContext';
 import { useHydrated } from '../hooks/useHydrated';
 import { useBookingPublicInfo } from '../hooks/useBookingPublicInfo';
@@ -758,12 +760,16 @@ function SignInGate({
         title="Online booking is closed right now"
         body="We're not taking self-serve bookings at the moment, but we'd still like to hear about your project — send a message and we'll come back with dates."
         action={
-          <Link
-            to="/contact"
-            className="inline-flex items-center justify-center px-6 py-3 bg-slate-900 text-white rounded-lg font-semibold hover:bg-slate-800 transition-colors"
-          >
-            Get in touch
-          </Link>
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            <Link
+              to="/contact"
+              className="inline-flex items-center justify-center px-6 py-3 bg-brand-gold-cta text-brand-navy-deep rounded-lg font-semibold shadow-md hover:bg-brand-gold-cta-hover transition-colors"
+            >
+              Get a Free Quote
+              <ArrowRight className="ml-2 w-5 h-5" aria-hidden="true" />
+            </Link>
+            <CallButton pageSection="booking_closed" />
+          </div>
         }
       />
     );

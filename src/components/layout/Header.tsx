@@ -631,7 +631,7 @@ const Header: React.FC = () => {
                   onClick={() => handleNavClick('free_quote', '/contact')}
                   className={`flex h-14 items-center justify-center gap-2.5 rounded-[14px] bg-[#D9A441] text-[17px] font-bold text-[#0E2748] shadow-[0_8px_20px_rgba(217,164,65,0.25)] transition-colors hover:bg-[#E9BE6A] ${MOBILE_FOCUS_RING}`}
                 >
-                  Get My Free Quote
+                  Get a Free Quote
                   <ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />
                 </a>
 

@@ -108,7 +108,7 @@ const HomeHero: React.FC = () => {
       event_category: 'button_click',
       event_label: 'get_free_quote_hero',
       element_type: 'button',
-      element_text: 'Get My Free Quote',
+      element_text: 'Get a Free Quote',
       element_location: 'hero',
       action_type: 'click',
       action_value: 'get_free_quote_hero',
@@ -159,7 +159,7 @@ const HomeHero: React.FC = () => {
                   onClick={handleQuoteButtonClick}
                   className="group inline-flex w-full sm:w-auto min-h-[56px] items-center justify-center gap-2.5 whitespace-nowrap rounded-xl bg-[#D9A441] hover:bg-[#E9BE6A] text-[#0E2748] px-7 md:px-8 py-4 text-base md:text-lg font-extrabold shadow-[0_10px_24px_rgba(217,164,65,0.28)] hover:shadow-[0_14px_30px_rgba(217,164,65,0.4)] hover:-translate-y-px transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0E2748]"
                 >
-                  Get My Free Quote
+                  Get a Free Quote
                   <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                 </button>
 

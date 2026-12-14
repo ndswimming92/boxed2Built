@@ -5,6 +5,7 @@ import Footer from '../components/layout/Footer';
 import Testimonials from '../components/sections/Testimonials';
 import ErrorBoundary from '../components/ErrorBoundary';
 import {
+  ArrowRight,
   Phone,
   Download,
   Gift,
@@ -154,9 +155,10 @@ const PartnersPage: React.FC = () => {
                 <a
                   href="/contact"
                   onClick={handleContactClick}
-                  className="inline-flex items-center justify-center px-6 py-3 md:px-8 md:py-4 bg-brand-gold-cta hover:bg-brand-gold-cta-hover text-brand-navy-deep font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 text-sm sm:text-base"
+                  className="inline-flex w-full sm:w-auto items-center justify-center px-8 py-4 bg-brand-gold-cta hover:bg-brand-gold-cta-hover text-brand-navy-deep font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 text-base md:text-lg"
                 >
-                  Contact Us
+                  Get a Free Quote
+                  <ArrowRight className="ml-2 w-5 h-5" aria-hidden="true" />
                 </a>
               </div>
 
