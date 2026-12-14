@@ -114,7 +114,7 @@ const TextUsButton: React.FC = () => {
           aria-label="Text us a question"
           className="fixed bottom-20 left-4 sm:left-6 z-60 w-[calc(100vw-2rem)] max-w-sm rounded-xl bg-white shadow-2xl border border-gray-200 isolate"
         >
-          <div className="flex items-center justify-between bg-blue-600 text-white rounded-t-xl px-4 py-3">
+          <div className="flex items-center justify-between bg-brand-navy-deep text-white rounded-t-xl px-4 py-3">
             <span className="font-semibold">Text us a question</span>
             <button onClick={toggle} aria-label="Close" className="hover:opacity-80">
               <X size={18} />
@@ -174,7 +174,7 @@ const TextUsButton: React.FC = () => {
               {status === 'error' && <p role="alert" className="text-xs text-red-600">{error}</p>}
               <button
                 type="submit" disabled={status === 'sending'}
-                className="w-full flex items-center justify-center gap-2 rounded-md bg-blue-600 px-3 py-2 font-medium text-white hover:bg-blue-700 disabled:opacity-60"
+                className="w-full flex items-center justify-center gap-2 rounded-md bg-brand-gold-cta px-3 py-2 font-semibold text-brand-navy-deep hover:bg-brand-gold-cta-hover disabled:opacity-60"
               >
                 <Send size={16} /> {status === 'sending' ? 'Sending…' : 'Send'}
               </button>
@@ -184,7 +184,7 @@ const TextUsButton: React.FC = () => {
       )}
       <button
         onClick={toggle}
-        className="fixed bottom-6 left-4 sm:left-6 p-3 bg-blue-600/80 text-white rounded-full shadow-lg hover:bg-blue-700 transition-all duration-300 z-50"
+        className="fixed bottom-6 left-4 sm:left-6 p-3 bg-brand-navy-deep/90 text-white rounded-full shadow-lg hover:bg-brand-navy-deep transition-all duration-300 z-50"
         aria-label="Text us a question"
         aria-expanded={open}
       >

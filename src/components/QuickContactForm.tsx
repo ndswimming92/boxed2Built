@@ -407,7 +407,7 @@ const QuickContactForm: React.FC = () => {
           className={`w-full py-3 px-4 rounded-md font-semibold transition-all duration-200 flex items-center justify-center gap-2 ${
             isSubmitting
               ? 'bg-white/5 backdrop-blur-sm text-gray-300 cursor-not-allowed border border-white/10'
-              : 'bg-linear-to-r from-blue-500/80 to-blue-600/80 backdrop-blur-sm text-white hover:from-blue-500 hover:to-blue-600 shadow-lg hover:shadow-xl border border-blue-400/30 hover:border-blue-400/50'
+              : 'bg-brand-gold-cta text-brand-navy-deep hover:bg-brand-gold-cta-hover shadow-lg hover:shadow-xl'
           }`}
         >
           {isSubmitting ? (

@@ -106,7 +106,7 @@ const AboutPage: React.FC = () => {
                   </ClickableImage>
                   {/* Single column below lg, where the image is already full
                       width — the overhang would push this card off the screen. */}
-                  <div className="absolute bottom-4 right-4 lg:-bottom-6 lg:-right-6 bg-blue-600 text-white p-4 rounded-lg shadow-lg">
+                  <div className="absolute bottom-4 right-4 lg:-bottom-6 lg:-right-6 bg-brand-navy-deep text-white p-4 rounded-lg shadow-lg">
                     <p className="font-semibold">Nicholas Davidson</p>
                     <p className="text-sm text-blue-100">Owner & Founder</p>
                   </div>
@@ -319,7 +319,7 @@ const AboutPage: React.FC = () => {
         </section>
 
         {/* Service Guarantee */}
-        <section className="py-12 bg-blue-600 text-white">
+        <section className="py-12 bg-brand-navy-deep text-white">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto text-center">
               <h2 className="text-2xl md:text-3xl font-bold mb-6">Ready to Get Started?</h2>

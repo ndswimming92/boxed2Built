@@ -53,7 +53,7 @@ const ComparisonSection: React.FC = () => {
                   <div role="columnheader" className="px-6 py-[18px] bg-gray-50 border-b-2 border-gray-200">
                     <span className="sr-only">What matters</span>
                   </div>
-                  <div role="columnheader" className="px-6 py-[18px] bg-blue-700 flex items-center gap-2.5">
+                  <div role="columnheader" className="px-6 py-[18px] bg-brand-navy-deep flex items-center gap-2.5">
                     <MapPin size={20} className="text-white shrink-0" aria-hidden="true" />
                     <span className="text-[17px] font-bold text-white">Boxed2Built</span>
                   </div>

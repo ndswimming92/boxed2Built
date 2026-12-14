@@ -39,7 +39,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onView, onAdd }) => 
 
         <div className="absolute top-3 left-3 flex flex-col items-start gap-2">
           {product.is_featured && (
-            <span className="bg-blue-700 text-white text-xs font-semibold px-2.5 py-1 rounded-full shadow">
+            <span className="bg-brand-navy-deep text-white text-xs font-semibold px-2.5 py-1 rounded-full shadow">
               Staff pick
             </span>
           )}

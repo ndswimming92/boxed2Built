@@ -239,7 +239,7 @@ const ServicesPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="bg-blue-600 text-white p-8 rounded-lg text-center">
+              <div className="bg-brand-navy-deep text-white p-8 rounded-lg text-center">
                 <h3 className="text-xl font-bold mb-4">Ready to Get Started?</h3>
                 <p className="text-blue-50 mb-6">
                   Contact us today for a free consultation and quote for your furniture assembly project.

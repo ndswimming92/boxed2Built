@@ -163,7 +163,7 @@ const HomePage: React.FC = () => {
                     $25, $50, $100, or $200 denominations. Delivered instantly by email.
                   </p>
                 </div>
-                <div className="relative bg-linear-to-br from-emerald-600 to-blue-700 p-8 md:p-10 min-h-[260px] flex items-center justify-center">
+                <div className="relative bg-linear-to-br from-emerald-600 to-brand-navy p-8 md:p-10 min-h-[260px] flex items-center justify-center">
                   <div className="w-full max-w-xs rotate-[-4deg] rounded-2xl bg-white/10 backdrop-blur border border-white/30 p-6 text-white shadow-2xl">
                     <div className="flex items-center justify-between mb-6">
                       <span className="text-xs font-semibold uppercase tracking-widest opacity-90">

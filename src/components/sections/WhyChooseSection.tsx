@@ -13,7 +13,7 @@ interface Step {
 
 const STEPS: Step[] = [
   {
-    icon: <Truck size={26} className="text-white" aria-hidden="true" />,
+    icon: <Truck size={26} className="text-brand-gold" aria-hidden="true" />,
     eyebrow: 'Step 01',
     title: 'We Show Up On Time',
     description:
@@ -22,7 +22,7 @@ const STEPS: Step[] = [
     connector: true
   },
   {
-    icon: <Wrench size={26} className="text-white" aria-hidden="true" />,
+    icon: <Wrench size={26} className="text-brand-gold" aria-hidden="true" />,
     eyebrow: 'Step 02',
     title: 'We Build It Right',
     description:
@@ -67,7 +67,7 @@ const WhyChooseSection: React.FC = () => {
                     <div
                       className={`shrink-0 w-14 h-14 rounded-full flex items-center justify-center ${
                         step.accent === 'blue'
-                          ? 'bg-blue-700 shadow-[0_4px_6px_-1px_rgba(29,78,216,0.35)]'
+                          ? 'bg-brand-navy-deep shadow-[0_4px_6px_-1px_rgba(21,39,71,0.35)]'
                           : 'bg-green-700 shadow-[0_4px_6px_-1px_rgba(21,128,61,0.35)]'
                       }`}
                     >

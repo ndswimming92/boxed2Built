@@ -230,7 +230,7 @@ const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({ content }) => {
                 {content.process.map((step, index) => (
                   <div key={index} className="flex gap-6">
                     <div className="shrink-0">
-                      <div className="w-12 h-12 bg-blue-700 text-white rounded-full flex items-center justify-center text-xl font-bold">
+                      <div className="w-12 h-12 bg-brand-navy-deep text-brand-gold rounded-full flex items-center justify-center text-xl font-bold">
                         {index + 1}
                       </div>
                     </div>
@@ -245,7 +245,7 @@ const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({ content }) => {
           </div>
         </section>
 
-        <section className="py-16 bg-blue-700 text-white">
+        <section className="py-16 bg-brand-navy-deep text-white">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto">
               <h2 className="text-3xl md:text-4xl font-bold mb-6 text-center">
@@ -254,7 +254,7 @@ const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({ content }) => {
               <p className="text-lg text-center text-blue-100 mb-12">{content.showcase.intro}</p>
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 text-center">
                 {content.showcase.items.map((item, index) => (
-                  <div key={index} className="bg-blue-600 rounded-lg p-4 font-semibold text-sm">
+                  <div key={index} className="bg-white/10 border border-white/30 rounded-lg p-4 font-semibold text-sm">
                     {item}
                   </div>
                 ))}
@@ -348,7 +348,7 @@ const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({ content }) => {
           </div>
         </section>
 
-        <section className="py-20 bg-linear-to-br from-blue-700 to-blue-900 text-white">
+        <section className="py-20 bg-linear-to-br from-brand-navy to-brand-navy-deep text-white">
           <div className="container mx-auto px-4">
             <div className="max-w-3xl mx-auto text-center">
               <h2 className="text-3xl md:text-4xl font-bold mb-6">Ready to Get Started?</h2>
@@ -365,7 +365,7 @@ const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({ content }) => {
                 <Link
                   to="/contact"
                   onClick={() => handleContactClick('cta_quote')}
-                  className="inline-flex items-center justify-center px-8 py-4 bg-transparent text-white font-semibold rounded-lg hover:bg-blue-800 transition-colors border-2 border-white"
+                  className="inline-flex items-center justify-center px-8 py-4 bg-transparent text-white font-semibold rounded-lg hover:bg-white/10 transition-colors border-2 border-white"
                 >
                   Request a Quote
                   <ArrowRight className="ml-2 w-5 h-5" />
