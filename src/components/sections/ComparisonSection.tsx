@@ -93,7 +93,7 @@ const ComparisonSection: React.FC = () => {
               href="https://boxed2built.com/contact?utm_id=B2B&utm_source=website&utm_medium=comparison_section&utm_campaign=local_vs_marketplace&utm_term=furniture_assembly&utm_content=quote_cta"
               className="inline-flex items-center justify-center px-6 py-3 rounded-lg bg-brand-gold-cta hover:bg-brand-gold-cta-hover text-brand-navy-deep font-semibold shadow-md hover:shadow-lg transition"
             >
-              Get Your Clear Quote
+              Get a Free Quote
             </a>
           </div>
         </div>

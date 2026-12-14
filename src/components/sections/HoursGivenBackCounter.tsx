@@ -192,7 +192,7 @@ const HoursGivenBackCounter: React.FC<HoursGivenBackCounterProps> = ({ totalHour
             }}
             className="group inline-flex items-center justify-center w-full sm:w-auto mt-8 px-6 py-3 md:px-8 md:py-4 bg-brand-gold-cta hover:bg-brand-gold-cta-hover text-brand-navy-deep font-semibold text-base md:text-lg rounded-lg shadow-lg shadow-black/30 hover:shadow-xl hover:shadow-black/40 transition-all duration-200"
           >
-            Get Your Time Back
+            Get a Free Quote
             <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
           </a>
         </div>

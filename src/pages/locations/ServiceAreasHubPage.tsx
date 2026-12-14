@@ -113,7 +113,7 @@ const ServiceAreasHubPage: React.FC = () => {
                 <CallButton size="lg" pageSection="service_areas_hub_hero" />
                 <Link
                   to="/contact"
-                  className="inline-flex items-center justify-center px-8 py-4 bg-white text-blue-700 font-semibold rounded-lg hover:bg-gray-50 transition-colors shadow-md border-2 border-blue-700"
+                  className="inline-flex items-center justify-center px-8 py-4 bg-brand-gold-cta text-brand-navy-deep font-semibold rounded-lg hover:bg-brand-gold-cta-hover transition-colors shadow-md border-2 border-brand-gold-cta hover:border-brand-gold-cta-hover"
                 >
                   Check Your Address
                   <ArrowRight className="ml-2 w-5 h-5" />
