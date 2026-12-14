@@ -1,5 +1,6 @@
 import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Head } from 'vite-react-ssg';
 import {
   AlertCircle,
   ArrowLeft,
@@ -17,6 +18,8 @@ import {
   X,
 } from 'lucide-react';
 import CallButton from '../components/ui/CallButton';
+import Header from '../components/layout/Header';
+import Footer from '../components/layout/Footer';
 import { useAuth } from '../contexts/AuthContext';
 import { useHydrated } from '../hooks/useHydrated';
 import { useBookingPublicInfo } from '../hooks/useBookingPublicInfo';
@@ -755,23 +758,33 @@ function SignInGate({
   // Google account and then saying "we're closed" was the worst version of this.
   if (!info.is_enabled) {
     return (
-      <CenteredMessage
-        icon={<CalendarDays className="w-6 h-6 text-slate-400" />}
-        title="Online booking is closed right now"
-        body="We're not taking self-serve bookings at the moment, but we'd still like to hear about your project — send a message and we'll come back with dates."
-        action={
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Link
-              to="/contact"
-              className="inline-flex items-center justify-center px-6 py-3 bg-brand-gold-cta text-brand-navy-deep rounded-lg font-semibold shadow-md hover:bg-brand-gold-cta-hover transition-colors"
-            >
-              Get a Free Quote
-              <ArrowRight className="ml-2 w-5 h-5" aria-hidden="true" />
-            </Link>
-            <CallButton pageSection="booking_closed" />
-          </div>
-        }
-      />
+      <div className="min-h-screen bg-slate-50">
+        <Head>
+          <title>Book a Time | Boxed2Built</title>
+        </Head>
+        <Header />
+        <main className="pt-28 sm:pt-20">
+          <CenteredMessage
+            fullScreen={false}
+            icon={<CalendarDays className="w-6 h-6 text-slate-400" />}
+            title="Online booking is closed right now"
+            body="We're not taking self-serve bookings at the moment, but we'd still like to hear about your project — send a message and we'll come back with dates."
+            action={
+              <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                <Link
+                  to="/contact"
+                  className="inline-flex items-center justify-center px-6 py-3 bg-brand-gold-cta text-brand-navy-deep rounded-lg font-semibold shadow-md hover:bg-brand-gold-cta-hover transition-colors"
+                >
+                  Get a Free Quote
+                  <ArrowRight className="ml-2 w-5 h-5" aria-hidden="true" />
+                </Link>
+                <CallButton pageSection="booking_closed" />
+              </div>
+            }
+          />
+        </main>
+        <Footer />
+      </div>
     );
   }
 
@@ -1108,14 +1121,21 @@ function CenteredMessage({
   title,
   body,
   action,
+  fullScreen = true,
 }: {
   icon: React.ReactNode;
   title: string;
   body?: string;
   action?: React.ReactNode;
+  /** False when the message sits inside the site header and footer. */
+  fullScreen?: boolean;
 }) {
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4 py-12">
+    <div
+      className={`bg-slate-50 flex items-center justify-center px-4 ${
+        fullScreen ? 'min-h-screen py-12' : 'py-16 sm:py-24'
+      }`}
+    >
       <div className="max-w-md w-full text-center">
         <div className="w-12 h-12 rounded-full bg-white border border-slate-200 flex items-center justify-center mx-auto mb-4 text-slate-500">
           {icon}
