@@ -89,7 +89,7 @@ const Hero: React.FC = () => {
         {/* Enhanced pricing preview with updated 10% increased prices */}
         <div className="flex justify-center mt-16">
           <div className="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden max-w-lg w-full">
-            <div className="bg-linear-to-r from-blue-600 to-blue-700 text-white px-6 py-3">
+            <div className="bg-linear-to-r from-brand-navy to-brand-navy-deep text-white px-6 py-3">
               <div className="flex items-center justify-center">
                 <DollarSign size={20} className="mr-2" />
                 <h2 className="font-semibold">Transparent Furniture Assembly Pricing</h2>

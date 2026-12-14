@@ -131,7 +131,7 @@ const ServiceAreasHubPage: React.FC = () => {
                   <Link
                     key={location.slug}
                     to={locationPath(location.slug)}
-                    className="group block bg-linear-to-br from-blue-700 to-blue-900 text-white rounded-2xl p-8 md:p-10 shadow-lg hover:shadow-xl transition-shadow"
+                    className="group block bg-linear-to-br from-brand-navy to-brand-navy-deep text-white rounded-2xl p-8 md:p-10 shadow-lg hover:shadow-xl transition-shadow"
                   >
                     <p className="inline-flex items-center gap-2 text-sm font-semibold bg-white/15 rounded-full px-4 py-1.5 mb-5">
                       <MapPin className="w-4 h-4" />
@@ -257,7 +257,7 @@ const ServiceAreasHubPage: React.FC = () => {
           </div>
         </section>
 
-        <section className="py-20 bg-linear-to-br from-blue-700 to-blue-900 text-white">
+        <section className="py-20 bg-linear-to-br from-brand-navy to-brand-navy-deep text-white">
           <div className="container mx-auto px-4">
             <div className="max-w-3xl mx-auto text-center">
               <h2 className="text-3xl md:text-4xl font-bold mb-6">Not Sure If We Cover You?</h2>
@@ -273,7 +273,7 @@ const ServiceAreasHubPage: React.FC = () => {
                 />
                 <Link
                   to="/contact"
-                  className="inline-flex items-center justify-center px-8 py-4 bg-transparent text-white font-semibold rounded-lg hover:bg-blue-800 transition-colors border-2 border-white"
+                  className="inline-flex items-center justify-center px-8 py-4 bg-transparent text-white font-semibold rounded-lg hover:bg-white/10 transition-colors border-2 border-white"
                 >
                   Contact Us
                   <ArrowRight className="ml-2 w-5 h-5" />

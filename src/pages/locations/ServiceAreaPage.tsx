@@ -237,7 +237,7 @@ const ServiceAreaPage: React.FC<ServiceAreaPageProps> = ({ location }) => {
           </div>
         </section>
 
-        <section className="py-16 bg-blue-700 text-white">
+        <section className="py-16 bg-brand-navy-deep text-white">
           <div className="container mx-auto px-4">
             <div className="max-w-5xl mx-auto">
               <h2 className="text-3xl md:text-4xl font-bold mb-4 text-center">
@@ -250,7 +250,7 @@ const ServiceAreaPage: React.FC<ServiceAreaPageProps> = ({ location }) => {
                 {location.popularServices.map((service, index) => (
                   <li
                     key={index}
-                    className="flex items-start gap-3 bg-blue-600/60 rounded-lg px-5 py-4"
+                    className="flex items-start gap-3 bg-white/10 border border-white/20 rounded-lg px-5 py-4"
                   >
                     <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5 text-blue-100" />
                     <span className="leading-relaxed">{service}</span>
@@ -365,7 +365,7 @@ const ServiceAreaPage: React.FC<ServiceAreaPageProps> = ({ location }) => {
           </section>
         )}
 
-        <section className="py-20 bg-linear-to-br from-blue-700 to-blue-900 text-white">
+        <section className="py-20 bg-linear-to-br from-brand-navy to-brand-navy-deep text-white">
           <div className="container mx-auto px-4">
             <div className="max-w-3xl mx-auto text-center">
               <h2 className="text-3xl md:text-4xl font-bold mb-6">
@@ -384,7 +384,7 @@ const ServiceAreaPage: React.FC<ServiceAreaPageProps> = ({ location }) => {
                 <Link
                   to="/contact"
                   onClick={() => handleContactClick('cta_quote')}
-                  className="inline-flex items-center justify-center px-8 py-4 bg-transparent text-white font-semibold rounded-lg hover:bg-blue-800 transition-colors border-2 border-white"
+                  className="inline-flex items-center justify-center px-8 py-4 bg-transparent text-white font-semibold rounded-lg hover:bg-white/10 transition-colors border-2 border-white"
                 >
                   Request a Quote
                   <ArrowRight className="ml-2 w-5 h-5" />

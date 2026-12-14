@@ -251,7 +251,7 @@ const FurnitureAssemblyPage: React.FC = () => {
                   ].map((item, index) => (
                     <div key={index} className="flex gap-6">
                       <div className="shrink-0">
-                        <div className="w-12 h-12 bg-blue-700 text-white rounded-full flex items-center justify-center text-xl font-bold">
+                        <div className="w-12 h-12 bg-brand-navy-deep text-brand-gold rounded-full flex items-center justify-center text-xl font-bold">
                           {item.step}
                         </div>
                       </div>
@@ -282,7 +282,7 @@ const FurnitureAssemblyPage: React.FC = () => {
           </div>
         </section>
 
-        <section className="py-16 bg-blue-700 text-white">
+        <section className="py-16 bg-brand-navy-deep text-white">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto">
               <h2 className="text-3xl md:text-4xl font-bold mb-8 text-center">
@@ -310,7 +310,7 @@ const FurnitureAssemblyPage: React.FC = () => {
                   'Article',
                   'And Many More'
                 ].map((brand, index) => (
-                  <div key={index} className="bg-blue-600 rounded-lg p-4 font-semibold">
+                  <div key={index} className="bg-white/10 border border-white/30 rounded-lg p-4 font-semibold">
                     {brand}
                   </div>
                 ))}
@@ -484,7 +484,7 @@ const FurnitureAssemblyPage: React.FC = () => {
           </div>
         </section>
 
-        <section className="py-20 bg-linear-to-br from-blue-700 to-blue-900 text-white">
+        <section className="py-20 bg-linear-to-br from-brand-navy to-brand-navy-deep text-white">
           <div className="container mx-auto px-4">
             <div className="max-w-3xl mx-auto text-center">
               <h2 className="text-3xl md:text-4xl font-bold mb-6">
@@ -502,7 +502,7 @@ const FurnitureAssemblyPage: React.FC = () => {
                 <Link
                   to="/contact"
                   onClick={() => handleContactClick('cta_quote')}
-                  className="inline-flex items-center justify-center px-8 py-4 bg-transparent text-white font-semibold rounded-lg hover:bg-blue-800 transition-colors border-2 border-white"
+                  className="inline-flex items-center justify-center px-8 py-4 bg-transparent text-white font-semibold rounded-lg hover:bg-white/10 transition-colors border-2 border-white"
                 >
                   Request a Quote
                   <ArrowRight className="ml-2 w-5 h-5" />

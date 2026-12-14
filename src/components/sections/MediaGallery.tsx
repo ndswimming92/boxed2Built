@@ -163,7 +163,7 @@ const MediaGallery: React.FC<MediaGalleryProps> = ({
                   onClick={() => selectService(service.key)}
                   className={`px-4 py-2 rounded-full text-sm sm:text-base font-medium transition-colors duration-200 flex items-center gap-2 ${
                     active
-                      ? 'bg-blue-600 text-white shadow-md'
+                      ? 'bg-brand-navy-deep text-white shadow-md'
                       : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                   }`}
                 >
@@ -257,7 +257,7 @@ const MediaGallery: React.FC<MediaGalleryProps> = ({
               <a
                 href="/contact"
                 onClick={() => trackEvent('gallery-featured-quote-click', featuredItem.title)}
-                className="group inline-flex items-center gap-2 self-start rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white hover:bg-blue-700 transition-colors"
+                className="group inline-flex items-center gap-2 self-start rounded-lg bg-brand-navy-deep px-5 py-3 font-semibold text-white hover:bg-brand-navy transition-colors"
               >
                 Get a quote for a build like this
                 <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />

@@ -130,7 +130,7 @@ const GalleryPage: React.FC = () => {
         </section>
 
         {/* Call to Action */}
-        <section className="py-12 bg-blue-600 text-white">
+        <section className="py-12 bg-brand-navy-deep text-white">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto text-center">
               <h2 className="text-3xl font-bold mb-4">Ready for Your Own Professional Assembly?</h2>
