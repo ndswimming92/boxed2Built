@@ -18,7 +18,7 @@ const SPARKLES = [
 ];
 
 const BoxLoader: React.FC<BoxLoaderProps> = ({
-  minDurationMs = 3000,
+  minDurationMs = 600,
   showSparkles = true,
   tagline = 'We assemble. You enjoy!',
   onDone,
@@ -26,14 +26,16 @@ const BoxLoader: React.FC<BoxLoaderProps> = ({
   const [done, setDone] = useState(false);
   const [hidden, setHidden] = useState(false);
   const onDoneRef = useRef(onDone);
-  onDoneRef.current = onDone;
+  useEffect(() => {
+    onDoneRef.current = onDone;
+  }, [onDone]);
 
   useEffect(() => {
     const fadeTimer = setTimeout(() => {
       setDone(true);
       onDoneRef.current?.();
     }, minDurationMs);
-    const hideTimer = setTimeout(() => setHidden(true), minDurationMs + 750);
+    const hideTimer = setTimeout(() => setHidden(true), minDurationMs + 350);
     return () => {
       clearTimeout(fadeTimer);
       clearTimeout(hideTimer);
