@@ -14,7 +14,7 @@ morning (5:41am Central). Each run:
 1. **Follows up on earlier changes.** For each suggestion in a pull request,
    it checks the pull request: merged → **Done**; closed without merging →
    back to **Suggested** with a note.
-2. **Makes approved changes.** For each suggestion approved on the page (and
+2. **Makes approved changes** (also checked hourly, see below). For each suggestion approved on the page (and
    the owner's note on how to do it), it makes the change on its own branch
    (`site-review/<key>`), runs the typecheck and the build, and opens a
    **draft** pull request. The suggestion moves to **Ready to merge** with the
@@ -24,6 +24,14 @@ morning (5:41am Central). Each run:
    reached, otherwise from a build of the latest code (then sections that load
    data may be empty, and the review says so). It scores each page and the
    fixed rubric below, and saves the review, page scores and new suggestions.
+
+## Approved changes are made within the hour
+
+A second scheduled task ("Boxed2Built site design changes (hourly)") runs on
+the hour from 7am to 10pm Central. It checks for approved suggestions and
+stops right away if there are none; otherwise it makes each one as a draft
+pull request exactly as step 2 above. Following up on merged or closed pull
+requests stays with the Monday run.
 
 ## Why draft pull requests
 

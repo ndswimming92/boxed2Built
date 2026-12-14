@@ -56,7 +56,7 @@ const TABS: Array<{ status: SuggestionStatus; label: string; empty: string }> = 
   {
     status: 'approved',
     label: 'Approved',
-    empty: 'Nothing approved. Approve a suggestion and the next weekly review makes the change for you to check.',
+    empty: 'Nothing approved. Approve a suggestion and it is made within about an hour (7am–10pm), then sent to you to check.',
   },
   {
     status: 'pr_open',
@@ -303,7 +303,7 @@ function SuggestionCard({
           </button>
         )}
         {item.status === 'approved' && (
-          <p className="text-sm text-slate-600">The next weekly review makes this change and sends it to you to merge.</p>
+          <p className="text-sm text-slate-600">This change is made within about an hour (7am–10pm) and sent to you to merge.</p>
         )}
         {prUrl && (
           <a
@@ -465,8 +465,8 @@ export function SiteReviewView({ organizationId }: { organizationId: string | nu
         <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-1 sm:mb-2">Site Design Review</h1>
         <p className="text-sm sm:text-base text-slate-600">
           A score out of 100 for how boxed2built.com looks on phones and computers, why it got that score, and
-          what to change to raise it. Reviewed every Monday morning. Approve a change and the next review makes
-          it and sends it to you to merge.
+          what to change to raise it. Reviewed every Monday morning. Approve a change and it is made within
+          about an hour and sent to you to merge.
         </p>
         {latest && !error && (
           <p className={`mt-2 inline-flex items-center gap-1.5 text-sm ${stale ? 'text-amber-700 font-medium' : 'text-slate-500'}`}>
@@ -620,8 +620,8 @@ export function SiteReviewView({ organizationId }: { organizationId: string | nu
               Suggested changes
             </h2>
             <p className="mt-1 mb-4 text-sm text-slate-600">
-              Approve the ones you want. The next Monday review makes each approved change on its own branch and
-              opens a pull request; it only goes live when you merge it on GitHub. Dismissed ideas are not
+              Approve the ones you want. Within about an hour (checked hourly, 7am–10pm) each approved change is made
+              as a draft pull request; it only goes live when you merge it on GitHub. Dismissed ideas are not
               suggested again.
             </p>
             <div className="mb-4 flex gap-1 sm:gap-2 overflow-x-auto border-b border-slate-200" role="tablist" aria-label="Suggestions by status">
