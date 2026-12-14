@@ -75,7 +75,7 @@ const RoomPackages: React.FC = () => {
         {packages.map((pkg) => {
           const savings = pkg.separateTotal - pkg.price;
           return (
-            <div key={pkg.id} className="rounded-xl border-t-4 border-t-blue-600 bg-gray-50 shadow-md p-6 flex flex-col">
+            <div key={pkg.id} className="rounded-xl border-t-4 border-t-brand-gold-cta bg-gray-50 shadow-md p-6 flex flex-col">
               <h3 className="text-lg font-bold text-gray-900 mb-3">{pkg.name}</h3>
               <ul className="text-sm text-gray-700 space-y-2 mb-5">
                 {pkg.items.map((item) => (
@@ -87,7 +87,7 @@ const RoomPackages: React.FC = () => {
               </ul>
               <div className="mt-auto pt-4 border-t border-gray-200">
                 <span className="block text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">Starting at</span>
-                <span className="inline-block text-2xl font-extrabold text-white bg-blue-600 px-3 py-1 rounded-lg">
+                <span className="inline-block text-2xl font-extrabold text-white bg-brand-navy-deep px-3 py-1 rounded-lg">
                   ${pkg.price}
                 </span>
                 {savings > 0 && (

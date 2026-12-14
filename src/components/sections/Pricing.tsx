@@ -3,10 +3,10 @@ import { DollarSign, CheckCircle } from 'lucide-react';
 
 const Pricing: React.FC = () => {
   const pricingItems = [
-    { name: 'Chairs & Seating', price: '$85+', color: 'blue' },
-    { name: 'Desks & Tables', price: '$185+', color: 'green' },
-    { name: 'Dressers & Storage', price: '$320+', color: 'amber' },
-    { name: 'Beds & Frames', price: '$295+', color: 'slate' },
+    { name: 'Chairs & Seating', price: '$85+' },
+    { name: 'Desks & Tables', price: '$185+' },
+    { name: 'Dressers & Storage', price: '$320+' },
+    { name: 'Beds & Frames', price: '$295+' },
   ];
 
   return (
@@ -32,7 +32,7 @@ const Pricing: React.FC = () => {
                 className="bg-gray-50 border-2 border-gray-200 rounded-xl p-6 text-center hover:border-blue-600 hover:shadow-lg transition-all duration-200"
               >
                 <div className="text-sm font-medium text-gray-600 mb-2">{item.name}</div>
-                <div className={`text-3xl font-bold text-${item.color}-600 mb-1`}>{item.price}</div>
+                <div className="text-3xl font-bold text-brand-navy-deep mb-1">{item.price}</div>
                 <div className="text-xs text-gray-500">Starting price</div>
               </div>
             ))}
