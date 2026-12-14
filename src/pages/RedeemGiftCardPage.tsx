@@ -5,6 +5,7 @@ import { Gift, Search, CheckCircle2, XCircle, AlertTriangle, ArrowRight } from '
 import Header from '../components/layout/Header';
 import Footer from '../components/layout/Footer';
 import Button from '../components/ui/Button';
+import Breadcrumbs from '../components/ui/Breadcrumbs';
 import { formatGiftCardCodeInput, isValidGiftCardCode, normalizeGiftCardCode } from '../utils/giftCardCode';
 import { formatGiftCardDollars } from '../constants/giftCards';
 import { lookupGiftCardByCode } from '../services/giftCardService';
@@ -73,17 +74,30 @@ const RedeemGiftCardPage: React.FC = () => {
         <meta name="twitter:description" content="Check your gift card balance and apply credit toward your next service." />
       </Head>
       <Header />
-      <main className="pt-28 pb-20">
-        <section className="max-w-2xl mx-auto px-4 sm:px-6">
-          <div className="text-center mb-8">
-            <div className="inline-flex w-12 h-12 rounded-full bg-emerald-50 items-center justify-center">
-              <Gift className="w-6 h-6 text-emerald-700" />
+      <main className="pt-20 pb-20">
+        <section className="py-12 bg-linear-to-br from-blue-50 to-gray-100">
+          <div className="max-w-2xl mx-auto px-4 sm:px-6">
+            <Breadcrumbs
+              items={[
+                { label: 'Home', href: '/' },
+                { label: 'Gift Cards', href: '/gift-cards' },
+                { label: 'Redeem', href: '/redeem-gift-card', current: true },
+              ]}
+              className="mb-6"
+            />
+            <div className="text-center">
+              <div className="inline-flex w-12 h-12 rounded-full bg-emerald-50 items-center justify-center">
+                <Gift className="w-6 h-6 text-emerald-700" />
+              </div>
+              <h1 className="mt-4 text-3xl sm:text-4xl font-bold text-slate-900">Redeem your gift card</h1>
+              <p className="mt-3 text-slate-600">
+                Enter your gift card code to check the balance and apply it to a new quote.
+              </p>
             </div>
-            <h1 className="mt-4 text-3xl sm:text-4xl font-bold text-slate-900">Redeem your gift card</h1>
-            <p className="mt-3 text-slate-600">
-              Enter your gift card code to check the balance and apply it to a new quote.
-            </p>
           </div>
+        </section>
+
+        <section className="max-w-2xl mx-auto px-4 sm:px-6 pt-8">
 
           <form onSubmit={handleSubmit} className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
             <label htmlFor="code" className="block text-sm font-medium text-slate-700 mb-2">
