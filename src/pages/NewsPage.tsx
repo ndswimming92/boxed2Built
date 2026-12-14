@@ -473,12 +473,12 @@ const NewsPage: React.FC = () => {
               <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
                 Furniture Deals &amp; Sales Near Spring Hill, TN
               </h1>
-              <p className="text-xl text-gray-600 mb-4">
+              <p className="text-lg sm:text-xl text-left sm:text-center text-gray-600 mb-4">
                 The best place to find furniture deals and sales, checked and updated every
                 day. See what is on sale now at stores in and around Spring Hill, TN, and
                 online, before you buy.
               </p>
-              <p className="text-lg text-gray-600 mb-8">
+              <p className="text-lg text-left sm:text-center text-gray-600 mb-8">
                 You will also find the latest flat pack furniture and furniture assembly news,
                 from retailer updates and new product lines to recalls and safety notices. Each
                 item is a short summary with a link to the original source.

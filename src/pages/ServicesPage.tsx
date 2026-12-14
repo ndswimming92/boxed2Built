@@ -85,7 +85,7 @@ const ServicesPage: React.FC = () => {
               </h1>
 
               <div className="space-y-6">
-                <p className="text-lg md:text-xl text-gray-600">
+                <p className="text-lg sm:text-xl text-left sm:text-center text-gray-600">
                   IKEA, Walmart, Target, Wayfair &amp; Amazon furniture assembly—serving Spring Hill, Thompson’s
                   Station, Franklin &amp; Columbia.
                 </p>
