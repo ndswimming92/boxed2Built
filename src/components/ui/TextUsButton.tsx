@@ -112,7 +112,7 @@ const TextUsButton: React.FC = () => {
         <div
           role="dialog"
           aria-label="Text us a question"
-          className="fixed bottom-20 left-4 sm:left-6 z-60 w-[calc(100vw-2rem)] max-w-sm rounded-xl bg-white shadow-2xl border border-gray-200 isolate"
+          className="fixed bottom-36 right-4 sm:right-6 z-60 w-[calc(100vw-2rem)] max-w-sm rounded-xl bg-white shadow-2xl border border-gray-200 isolate"
         >
           <div className="flex items-center justify-between bg-brand-navy-deep text-white rounded-t-xl px-4 py-3">
             <span className="font-semibold">Text us a question</span>
@@ -184,7 +184,7 @@ const TextUsButton: React.FC = () => {
       )}
       <button
         onClick={toggle}
-        className="fixed bottom-6 left-4 sm:left-6 p-3 bg-brand-navy-deep/90 text-white rounded-full shadow-lg hover:bg-brand-navy-deep transition-all duration-300 z-50"
+        className="fixed bottom-20 right-4 sm:right-6 p-3 bg-brand-navy-deep/90 text-white rounded-full shadow-lg hover:bg-brand-navy-deep transition-all duration-300 z-50"
         aria-label="Text us a question"
         aria-expanded={open}
       >
