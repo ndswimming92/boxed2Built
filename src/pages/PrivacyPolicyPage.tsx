@@ -22,9 +22,9 @@ const PrivacyPolicyPage: React.FC = () => {
       </Head>
       <Header />
       <main className="pt-20">
-        <section className="py-8 bg-gray-50">
+        <section className="pt-12 pb-6 bg-linear-to-br from-blue-50 to-gray-100">
           <div className="container mx-auto px-4">
-            <div className="max-w-4xl mx-auto mb-6">
+            <div className="max-w-4xl mx-auto">
               <Breadcrumbs
                 items={[
                   { label: 'Home', href: '/' },
