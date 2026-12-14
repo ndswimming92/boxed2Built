@@ -438,6 +438,17 @@ const Header: React.FC = () => {
               </button>
             )}
 
+            {/* Most visitors are on phones, so calling stays one tap away
+                after they scroll past the hero. */}
+            <a
+              href="tel:+16154034538"
+              onClick={() => handleNavClick('phone', 'tel:+16154034538')}
+              aria-label="Call (615) 403-4538"
+              className="grid h-11 w-11 place-items-center rounded-full bg-brand-teal-cta text-white shadow-sm transition-colors hover:bg-brand-teal-cta-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-teal-cta focus-visible:ring-offset-2"
+            >
+              <Phone size={20} aria-hidden="true" />
+            </a>
+
             <button
               ref={mobileMenuButtonRef}
               onClick={toggleMenu}
