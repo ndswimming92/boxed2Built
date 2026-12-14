@@ -83,7 +83,7 @@ const FAQPage: React.FC = () => {
   Furniture Assembly FAQs in Spring Hill, TN
 </h1>
 
-<p className="text-xl text-gray-600 mb-8">
+<p className="text-lg sm:text-xl text-left sm:text-center text-gray-600 mb-8">
   Find answers to common questions about our{' '}
   <a href="/services/furniture-assembly" className="text-blue-700 hover:text-blue-800 underline font-medium">
     professional furniture assembly

@@ -76,7 +76,7 @@ const ContactPage: React.FC = () => {
   Furniture Assembly & Handyman Services in Spring Hill, TN
 </h1>
 
-<p className="text-xl text-gray-600 mb-8">
+<p className="text-lg sm:text-xl text-left sm:text-center text-gray-600 mb-8">
   Need help with furniture assembly in Spring Hill, TN? Boxed2Built offers reliable IKEA, Target, and Walmart assembly, plus wall mounting and small handyman services.
   Reach out for a free quote and scheduling in Spring Hill and nearby areas like Thompson’s Station, Franklin, and Columbia.
 </p>
