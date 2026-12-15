@@ -42,7 +42,35 @@ const ComparisonSection: React.FC = () => {
             Turning boxes into comfort so families can focus on what matters most.
           </p>
 
-          <div className="mb-12 rounded-2xl border border-gray-200 bg-white shadow-[0_4px_12px_rgba(0,0,0,0.06)] overflow-hidden">
+          {/* Phones: one card per row so nothing is cut off at the right edge. */}
+          <div className="sm:hidden mb-12 space-y-4">
+            {COMPARISON_ROWS.map(row => (
+              <div
+                key={row.label}
+                className="rounded-2xl border border-gray-200 bg-white shadow-[0_4px_12px_rgba(0,0,0,0.06)] overflow-hidden"
+              >
+                <h3 className="px-5 py-3 bg-gray-50 border-b border-gray-200 text-[15px] font-semibold text-gray-900 leading-snug">
+                  {row.label}
+                </h3>
+                <div className="px-5 py-4 bg-blue-50 flex items-start gap-2.5">
+                  <Check size={20} strokeWidth={2.25} className="mt-0.5 text-blue-700 shrink-0" aria-hidden="true" />
+                  <div>
+                    <p className="text-sm font-bold text-brand-navy-deep">Boxed2Built</p>
+                    <p className="text-[15px] font-medium text-blue-900 leading-relaxed">{row.b2b}</p>
+                  </div>
+                </div>
+                <div className="px-5 py-4 border-t border-gray-100 flex items-start gap-2.5">
+                  <X size={20} strokeWidth={2.25} className="mt-0.5 text-gray-300 shrink-0" aria-hidden="true" />
+                  <div>
+                    <p className="text-sm font-semibold text-gray-600">Marketplace apps</p>
+                    <p className="text-[15px] text-gray-500 leading-relaxed">{row.app}</p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="hidden sm:block mb-12 rounded-2xl border border-gray-200 bg-white shadow-[0_4px_12px_rgba(0,0,0,0.06)] overflow-hidden">
             <div className="overflow-x-auto">
               <div
                 role="table"
