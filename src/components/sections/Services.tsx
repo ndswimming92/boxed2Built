@@ -196,7 +196,7 @@ const Services: React.FC = () => {
         </div>
 
         {/* Enhanced Service Areas with more local keywords */}
-        <div className="bg-gray-50 p-6 rounded-lg text-center mb-8">
+        <div className="bg-gray-50 p-6 rounded-lg text-center">
           <h3 className="text-base font-semibold text-gray-900 mb-2">Professional Furniture Assembly Service Areas in Tennessee</h3>
           <p className="text-gray-600 mb-2">
             <strong>Primary Service Areas:</strong> Spring Hill • Columbia • Franklin • Thompson's Station • Brentwood
@@ -204,29 +204,6 @@ const Services: React.FC = () => {
           <p className="text-sm text-gray-500">
             Also serving: Nashville Metro Area • Williamson County • Maury County • Flexible scheduling available
           </p>
-        </div>
-
-        {/* FAQ Section for SEO */}
-        <div className="bg-white p-8 rounded-lg shadow-md">
-          <h3 className="text-xl font-bold text-gray-900 mb-6 text-center">Frequently Asked Questions</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <h4 className="text-sm font-semibold text-gray-900 mb-2">Do you assemble IKEA furniture?</h4>
-              <p className="text-gray-600 text-sm">Yes, we specialize in IKEA furniture assembly and are experienced with all IKEA product lines including beds, dressers, desks, and storage solutions.</p>
-            </div>
-            <div>
-              <h4 className="text-sm font-semibold text-gray-900 mb-2">What's included in the assembly service?</h4>
-              <p className="text-gray-600 text-sm">All services include unboxing, complete assembly, placement in your desired location, debris cleanup, and a final quality check.</p>
-            </div>
-            <div>
-              <h4 className="text-sm font-semibold text-gray-900 mb-2">How do I schedule service?</h4>
-              <p className="text-gray-600 text-sm">You can schedule furniture assembly by calling us at {phoneDisplay} or booking online through our website. We offer flexible scheduling to fit your needs.</p>
-            </div>
-            <div>
-              <h4 className="text-sm font-semibold text-gray-900 mb-2">Do you offer volume discounts?</h4>
-              <p className="text-gray-600 text-sm">Yes, we offer volume discounts for multiple furniture items. Contact us for a custom quote on larger projects.</p>
-            </div>
-          </div>
         </div>
       </div>
     </section>
