@@ -143,7 +143,7 @@ const PartnersPage: React.FC = () => {
                 className="mb-6"
               />
 
-              <h1 className="text-2xl sm:text-3xl md:text-5xl font-bold text-gray-900 mb-6">
+              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-6">
                 Partner with Boxed2Built
               </h1>
 
