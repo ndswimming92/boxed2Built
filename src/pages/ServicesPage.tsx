@@ -91,24 +91,24 @@ const ServicesPage: React.FC = () => {
                 </p>
 
                 <div className="mx-auto max-w-3xl rounded-2xl border border-blue-100 bg-white/80 p-5 text-left shadow-sm">
-                  <p className="text-sm uppercase tracking-wide text-blue-700 font-semibold mb-2">
+                  <p className="text-sm uppercase tracking-wide text-brand-navy-deep font-semibold mb-2">
                     Popular builds we assemble
                   </p>
                   <ul className="grid grid-cols-1 gap-2 text-sm text-gray-700 sm:grid-cols-2">
                     <li className="flex items-center gap-2">
-                      <span className="text-blue-600">•</span>
+                      <span className="text-brand-gold-cta">•</span>
                       Beds, dressers, desks &amp; nightstands
                     </li>
                     <li className="flex items-center gap-2">
-                      <span className="text-blue-600">•</span>
+                      <span className="text-brand-gold-cta">•</span>
                       TV stands, shelving &amp; bookcases
                     </li>
                     <li className="flex items-center gap-2">
-                      <span className="text-blue-600">•</span>
+                      <span className="text-brand-gold-cta">•</span>
                       Dining tables, chairs &amp; office setups
                     </li>
                     <li className="flex items-center gap-2">
-                      <span className="text-blue-600">•</span>
+                      <span className="text-brand-gold-cta">•</span>
                       Electric fireplaces &amp; storage units
                     </li>
                   </ul>

@@ -141,8 +141,8 @@ const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({ content }) => {
               <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
                 {content.highlights.map((highlight, index) => (
                   <div key={index} className="text-center">
-                    <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-100 rounded-full mb-4">
-                      <Sparkles className="w-8 h-8 text-blue-700" />
+                    <div className="inline-flex items-center justify-center w-16 h-16 bg-brand-navy-deep rounded-full mb-4">
+                      <Sparkles className="w-8 h-8 text-brand-gold-cta" />
                     </div>
                     <h3 className="text-xl font-semibold text-gray-900 mb-2">{highlight.title}</h3>
                     <p className="text-gray-600 leading-relaxed">{highlight.description}</p>
@@ -175,10 +175,10 @@ const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({ content }) => {
                         {tier.price ? (
                           <>
                             <div className="text-sm text-gray-500 mb-1">starting at</div>
-                            <div className="text-3xl font-bold text-blue-700">${tier.price}</div>
+                            <div className="text-3xl font-bold text-brand-navy-deep">${tier.price}</div>
                           </>
                         ) : (
-                          <div className="text-base font-semibold text-blue-700">
+                          <div className="text-base font-semibold text-brand-navy-deep">
                             {tier.priceNote}
                           </div>
                         )}
