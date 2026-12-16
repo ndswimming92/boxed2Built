@@ -7,7 +7,7 @@ import Footer from '../components/layout/Footer';
 import CallButton from '../components/ui/CallButton';
 import NewsScrollBar from '../components/ui/NewsScrollBar';
 import SaleFilters from '../components/ui/SaleFilters';
-import SalesSubscribeCard from '../components/ui/SalesSubscribeCard';
+import SalesSubscribeButton from '../components/ui/SalesSubscribeButton';
 import { LOCAL_SEO_CONTENT } from '../constants/localSEO';
 import { getPublishedNews, getSaleFilterOptions } from '../services/newsService';
 import { trackEvent } from '../utils/analytics';
@@ -455,7 +455,9 @@ const NewsPage: React.FC = () => {
       <Header />
       <main className="pt-20">
         {/* Page Header */}
-        <section className="bg-linear-to-br from-blue-50 to-gray-100 py-12">
+        {/* Kept short so the sales start near the top of the screen. The top
+            padding clears the fixed header, which is taller than main's pt-20. */}
+        <section className="bg-linear-to-br from-blue-50 to-gray-100 pt-12 pb-6 sm:pb-8">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto text-center">
               <Breadcrumbs
@@ -463,39 +465,28 @@ const NewsPage: React.FC = () => {
                   { label: 'Home', href: '/' },
                   { label: 'Deals & News', href: '/news', current: true },
                 ]}
-                className="mb-6"
+                className="mb-4"
               />
 
-              <p className="inline-flex items-center gap-2 rounded-full bg-emerald-100 px-4 py-1.5 text-sm font-semibold text-emerald-900 mb-5">
+              <p className="inline-flex items-center gap-2 rounded-full bg-emerald-100 px-3 py-1 text-sm font-semibold text-emerald-900 mb-3">
                 <span className="h-2 w-2 rounded-full bg-emerald-600" aria-hidden="true" />
                 Updated daily
               </p>
-              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-6">
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-3">
                 Furniture Deals &amp; Sales Near Spring Hill, TN
               </h1>
-              <p className="text-lg sm:text-xl text-left sm:text-center text-gray-600 mb-4">
+              <p className="text-base sm:text-lg text-left sm:text-center text-gray-600 mb-4">
                 The best place to find furniture deals and sales, checked and updated every
                 day. See what is on sale now at stores in and around Spring Hill, TN, and
                 online, before you buy.
               </p>
-              <p className="text-lg text-left sm:text-center text-gray-600 mb-8">
-                You will also find the latest flat pack furniture and furniture assembly news,
-                from retailer updates and new product lines to recalls and safety notices. Each
-                item is a short summary with a link to the original source.
-              </p>
-              <a
-                href="#news-feed-heading"
-                className="inline-flex items-center gap-2 rounded-lg bg-brand-navy px-7 py-3.5 text-lg font-semibold text-white shadow-md hover:opacity-90 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
-              >
-                See today&apos;s furniture sales
-                <ArrowRight className="w-5 h-5" aria-hidden="true" />
-              </a>
+              <SalesSubscribeButton />
             </div>
           </div>
         </section>
 
         {/* Feed */}
-        <section className="py-12 bg-white" aria-labelledby="news-feed-heading">
+        <section className="pt-4 pb-12 sm:pt-6 bg-white" aria-labelledby="news-feed-heading">
           <div className="container mx-auto px-4">
             <div className="max-w-3xl mx-auto">
               <h2 id="news-feed-heading" className="sr-only">
@@ -526,8 +517,6 @@ const NewsPage: React.FC = () => {
                   );
                 })}
               </div>
-
-              {topic === 'deals' && <SalesSubscribeCard />}
 
               {topic === 'deals' ? (
                 <SaleFilters
@@ -642,7 +631,12 @@ const NewsPage: React.FC = () => {
                 )}
               </div>
 
-              <p className="mt-10 pt-6 border-t border-gray-200 text-sm text-gray-500">
+              <p className="mt-10 pt-6 border-t border-gray-200 text-gray-600">
+                You will also find the latest flat pack furniture and furniture assembly news,
+                from retailer updates and new product lines to recalls and safety notices. Each
+                item is a short summary with a link to the original source.
+              </p>
+              <p className="mt-4 text-sm text-gray-500">
                 Summaries are prepared with AI assistance and reviewed before posting. They are
                 brief by design, so follow the source link for the full story. Sales are set by
                 the stores, not by Boxed2Built, and can change or end without notice, so confirm
