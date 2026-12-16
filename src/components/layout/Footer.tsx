@@ -125,6 +125,10 @@ const sitemapLinks = [
   { href: '/terms-of-service', label: 'Terms of Service' },
 ];
 
+const legalLinks = sitemapLinks.filter(
+  (link) => link.href === '/privacy-policy' || link.href === '/terms-of-service',
+);
+
 const formatTime = (time: string): string => {
   const [hours, minutes] = time.split(':');
   const hour = parseInt(hours, 10);
@@ -645,15 +649,39 @@ const Footer: React.FC = () => {
             </p>
           </div>
 
-          {/* Sitemap */}
-          <div className="pt-4 border-t border-gray-800">
+          {/* Legal links on phones — the sitemap below is hidden there, and these two aren't in the columns above */}
+          <div className="md:hidden pt-4 border-t border-gray-800 flex justify-center gap-4">
+            {legalLinks.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className="inline-flex items-center min-h-[44px] px-2 text-sm text-gray-400 underline hover:text-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-400 rounded"
+                onClick={() =>
+                  trackEvent('link_click', 'footer', {
+                    event_category: 'navigation',
+                    event_label: `sitemap_${link.label.toLowerCase().replace(/\s+/g, '_')}`,
+                    element_type: 'link',
+                    element_location: 'footer_sitemap',
+                    page_section: 'footer',
+                    action_type: 'click',
+                    action_value: link.href,
+                  })
+                }
+              >
+                {link.label}
+              </a>
+            ))}
+          </div>
+
+          {/* Sitemap — desktop only; on phones the columns above list the same pages */}
+          <div className="hidden md:block pt-4 border-t border-gray-800">
             <p className="text-xs text-gray-400 mb-2 text-center">Sitemap</p>
-            <div className="flex flex-wrap justify-center gap-y-1">
+            <div className="flex flex-wrap justify-center items-center gap-y-1">
               {visibleSitemapLinks.map((link, index) => (
                 <React.Fragment key={link.href}>
                   <a
                     href={link.href}
-                    className="text-xs text-gray-400 underline hover:text-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-400 rounded px-1"
+                    className="text-xs text-gray-400 underline hover:text-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-400 rounded px-1 py-1"
                     onClick={() =>
                       trackEvent('link_click', 'footer', {
                         event_category: 'navigation',
