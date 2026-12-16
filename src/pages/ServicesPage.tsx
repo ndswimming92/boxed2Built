@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
 import EnhancedLocalBusinessSchema from '../components/seo/EnhancedLocalBusinessSchema';
 import FAQSchema from '../components/seo/FAQSchema';
 import Breadcrumbs from '../components/ui/Breadcrumbs';
@@ -34,6 +36,14 @@ const ServicesPage: React.FC = () => {
   ];
 
   const [lightbox, setLightbox] = useState<LightboxImage | null>(null);
+
+  const handleQuoteClick = (source: string) => {
+    trackEvent('contact_click', source, {
+      event_category: 'contact',
+      event_label: `${source}_services`,
+      page_section: 'services_page',
+    });
+  };
 
   const handleEmailClick = () => {
     trackEvent('email_click', 'services_page_header', {
@@ -120,8 +130,16 @@ const ServicesPage: React.FC = () => {
                 </p>
               </div>
 
-              <div className="flex justify-center">
-                <CallButton size="lg" pageSection="services_page_header" className="px-8 py-4" />
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <CallButton size="lg" pageSection="services_page_header" />
+                <Link
+                  to="/contact"
+                  onClick={() => handleQuoteClick('hero_quote')}
+                  className="inline-flex items-center justify-center px-8 py-4 bg-brand-gold-cta text-brand-navy-deep font-semibold rounded-lg hover:bg-brand-gold-cta-hover transition-colors shadow-md border-2 border-brand-gold-cta hover:border-brand-gold-cta-hover"
+                >
+                  Get a Free Quote
+                  <ArrowRight className="ml-2 w-5 h-5" />
+                </Link>
               </div>
 
               {/* Optional: keep the email click logic even if you add a visible email link later */}
@@ -246,6 +264,14 @@ const ServicesPage: React.FC = () => {
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4 justify-center">
                   <CallButton size="lg" pageSection="services_page_cta" />
+                  <Link
+                    to="/contact"
+                    onClick={() => handleQuoteClick('cta_quote')}
+                    className="inline-flex items-center justify-center px-8 py-4 bg-brand-gold-cta text-brand-navy-deep font-semibold rounded-lg hover:bg-brand-gold-cta-hover transition-colors shadow-md border-2 border-brand-gold-cta hover:border-brand-gold-cta-hover"
+                  >
+                    Get a Free Quote
+                    <ArrowRight className="ml-2 w-5 h-5" />
+                  </Link>
                 </div>
               </div>
             </div>
