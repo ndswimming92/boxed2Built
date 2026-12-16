@@ -122,7 +122,7 @@ const ServiceAreaPage: React.FC<ServiceAreaPageProps> = ({ location }) => {
                 {location.county}
                 {location.isHomeBase && ' · Our home base'}
               </p>
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-6">
+              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-6">
                 {location.h1}
               </h1>
               <p className="text-xl md:text-2xl text-gray-700 mb-8 leading-relaxed">

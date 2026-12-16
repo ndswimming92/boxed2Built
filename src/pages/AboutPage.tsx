@@ -48,7 +48,7 @@ const AboutPage: React.FC = () => {
                 className="mb-6"
               />
               
-              <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-6">
                 About Boxed2Built – Furniture Assembly in Spring Hill, TN
               </h1>
               <p className="text-xl text-gray-600 mb-8">

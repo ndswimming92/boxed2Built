@@ -120,7 +120,7 @@ const TVMountingPage: React.FC = () => {
             />
 
             <div className="max-w-4xl mx-auto text-center mt-8">
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-6">
+              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-6">
                 Professional TV Mounting Service in Spring Hill, TN
               </h1>
               <p className="text-xl md:text-2xl text-gray-700 mb-8 leading-relaxed">

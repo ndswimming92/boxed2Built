@@ -43,7 +43,7 @@ const GalleryPage: React.FC = () => {
                 className="mb-6"
               />
               
-              <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-6">
                 Our Professional Furniture Assembly Work
               </h1>
               <p className="text-xl text-gray-600 mb-8">
