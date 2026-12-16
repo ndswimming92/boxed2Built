@@ -34,6 +34,7 @@ daily check from saving the same story again the next morning.
 | Store, local/online and furniture-type filters | `supabase/migrations/20261008120000_add_news_sale_filters.sql` |
 | Public page | `src/pages/NewsPage.tsx` |
 | Sales filter bar | `src/components/ui/SaleFilters.tsx` |
+| Sales email sign-up button and pop-up | `src/components/ui/SalesSubscribeButton.tsx` |
 | Admin review screen | `src/pages/admin/NewsPage.tsx` |
 | Queries and audit logging | `src/services/newsService.ts` |
 | Date and link helpers | `src/utils/news.ts` (tests in `tests/unit/news.test.ts`) |
@@ -186,7 +187,8 @@ can contain raw Facebook API messages. A failed retry only updates the error. Ne
 
 ## Emailing the sales to subscribers
 
-A **Get new furniture sales by email** card sits at the top of the Sales tab
+An **Email me new sales** button in the page header opens the sign-up form in a
+pop-up, so it takes no room above the sales until a visitor asks for it
 (name and email, nothing else). Subscribing sends a welcome email at once, styled
 like the quote confirmation email. After that, subscribers get **one email each
 morning at 8 AM Central, only on days a sale was approved since their last
