@@ -91,7 +91,7 @@ const FurnitureAssemblyPage: React.FC = () => {
                   <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
                     Furniture Assembly in Spring Hill, TN
                   </h1>
-                  <p className="text-xl font-medium text-blue-700 mb-4">
+                  <p className="text-xl font-medium text-brand-navy-deep mb-4">
                     Got furniture in a box? We build it.
                   </p>
                   <p className="text-base font-medium text-gray-800 mb-4">
@@ -162,8 +162,8 @@ const FurnitureAssemblyPage: React.FC = () => {
                   }
                 ].map((feature, index) => (
                   <div key={index} className="text-center">
-                    <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-100 rounded-full mb-4">
-                      <feature.icon className="w-8 h-8 text-blue-700" />
+                    <div className="inline-flex items-center justify-center w-16 h-16 bg-brand-navy-deep rounded-full mb-4">
+                      <feature.icon className="w-8 h-8 text-brand-gold-cta" />
                     </div>
                     <h3 className="text-xl font-semibold text-gray-900 mb-2">{feature.title}</h3>
                     <p className="text-gray-600">{feature.description}</p>
@@ -193,7 +193,7 @@ const FurnitureAssemblyPage: React.FC = () => {
                       </div>
                       <div className="mt-4 sm:mt-0 sm:ml-6 text-right">
                         <div className="text-sm text-gray-500 mb-1">starting at</div>
-                        <div className="text-3xl font-bold text-blue-700">${service.price}</div>
+                        <div className="text-3xl font-bold text-brand-navy-deep">${service.price}</div>
                       </div>
                     </div>
                   </div>

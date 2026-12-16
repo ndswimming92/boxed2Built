@@ -179,8 +179,8 @@ const PartnersPage: React.FC = () => {
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-10">
                 <div className="text-center">
-                  <div className="w-14 h-14 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <Gift className="text-blue-600" size={28} />
+                  <div className="w-14 h-14 bg-brand-navy-deep rounded-full flex items-center justify-center mx-auto mb-4">
+                    <Gift className="text-brand-gold-cta" size={28} />
                   </div>
                   <h3 className="font-semibold mb-2">Closing gift customers actually use</h3>
                   <p className="text-sm text-gray-600">
@@ -193,8 +193,8 @@ const PartnersPage: React.FC = () => {
                 </div>
 
                 <div className="text-center">
-                  <div className="w-14 h-14 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <Clock className="text-green-600" size={28} />
+                  <div className="w-14 h-14 bg-brand-navy-deep rounded-full flex items-center justify-center mx-auto mb-4">
+                    <Clock className="text-brand-gold-cta" size={28} />
                   </div>
                   <h3 className="font-semibold mb-2">Fast help for move-in day</h3>
                   <p className="text-sm text-gray-600">
@@ -208,8 +208,8 @@ const PartnersPage: React.FC = () => {
                 </div>
 
                 <div className="text-center">
-                  <div className="w-14 h-14 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <Tag className="text-purple-600" size={28} />
+                  <div className="w-14 h-14 bg-brand-navy-deep rounded-full flex items-center justify-center mx-auto mb-4">
+                    <Tag className="text-brand-gold-cta" size={28} />
                   </div>
                   <h3 className="font-semibold mb-2">Discount code tied to your name</h3>
                   <p className="text-sm text-gray-600">
@@ -249,8 +249,8 @@ const PartnersPage: React.FC = () => {
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
                 <div className="text-center">
-                  <div className="w-14 h-14 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <Home className="text-blue-600" size={28} />
+                  <div className="w-14 h-14 bg-brand-navy-deep rounded-full flex items-center justify-center mx-auto mb-4">
+                    <Home className="text-brand-gold-cta" size={28} />
                   </div>
                   <h3 className="font-semibold mb-2">A whole unit furnished in one visit</h3>
                   <p className="text-sm text-gray-600">
@@ -263,8 +263,8 @@ const PartnersPage: React.FC = () => {
                 </div>
 
                 <div className="text-center">
-                  <div className="w-14 h-14 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <KeyRound className="text-green-600" size={28} />
+                  <div className="w-14 h-14 bg-brand-navy-deep rounded-full flex items-center justify-center mx-auto mb-4">
+                    <KeyRound className="text-brand-gold-cta" size={28} />
                   </div>
                   <h3 className="font-semibold mb-2">Fast turnarounds</h3>
                   <p className="text-sm text-gray-600">
@@ -273,8 +273,8 @@ const PartnersPage: React.FC = () => {
                 </div>
 
                 <div className="text-center">
-                  <div className="w-14 h-14 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <BedDouble className="text-purple-600" size={28} />
+                  <div className="w-14 h-14 bg-brand-navy-deep rounded-full flex items-center justify-center mx-auto mb-4">
+                    <BedDouble className="text-brand-gold-cta" size={28} />
                   </div>
                   <h3 className="font-semibold mb-2">Simple per-room pricing</h3>
                   <p className="text-sm text-gray-600">
