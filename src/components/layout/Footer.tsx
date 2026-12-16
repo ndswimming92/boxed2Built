@@ -1,4 +1,5 @@
 import React from 'react';
+import { useLocation } from 'react-router-dom';
 import { Mail, Phone, Star, Clock, MapPin, CreditCard, ArrowRight } from 'lucide-react';
 import { Facebook, Instagram, Youtube, Linkedin } from '../ui/BrandIcons';
 import NAPConsistency from '../seo/NAPConsistency';
@@ -161,7 +162,14 @@ const withoutBookingWhenClosed = <T extends { href: string }>(
   bookingEnabled: boolean,
 ): T[] => links.filter((link) => link.href !== '/book' || bookingEnabled);
 
+// Pages that already show a full quote form just above the footer; the
+// footer's "Quick Question?" form would be a second form in a row there.
+const PAGES_WITH_QUOTE_FORM = ['/', '/contact'];
+
 const Footer: React.FC = () => {
+  const { pathname } = useLocation();
+  const normalizedPath = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+  const showQuickContactForm = !PAGES_WITH_QUOTE_FORM.includes(normalizedPath);
   const bookingEnabled = useBookingEnabled();
   const visibleSitemapLinks = withoutBookingWhenClosed(sitemapLinks, bookingEnabled);
   const { data: businessData, loading } = useBusinessDataWithFallback();
@@ -488,7 +496,7 @@ const Footer: React.FC = () => {
               </a>
             </div>
 
-            <QuickContactForm />
+            {showQuickContactForm && <QuickContactForm />}
           </div>
         </div>
 
