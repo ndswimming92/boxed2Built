@@ -470,7 +470,7 @@ const NewsPage: React.FC = () => {
                 <span className="h-2 w-2 rounded-full bg-emerald-600" aria-hidden="true" />
                 Updated daily
               </p>
-              <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-6">
                 Furniture Deals &amp; Sales Near Spring Hill, TN
               </h1>
               <p className="text-lg sm:text-xl text-left sm:text-center text-gray-600 mb-4">

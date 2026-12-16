@@ -88,7 +88,7 @@ const FurnitureAssemblyPage: React.FC = () => {
             <div className="max-w-6xl mx-auto mt-8">
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
                 <div className="text-center lg:text-left">
-                  <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
+                  <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-4">
                     Furniture Assembly in Spring Hill, TN
                   </h1>
                   <p className="text-xl font-medium text-blue-700 mb-4">
