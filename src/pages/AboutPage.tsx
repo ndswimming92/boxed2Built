@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import EnhancedLocalBusinessSchema from '../components/seo/EnhancedLocalBusinessSchema';
 import Breadcrumbs from '../components/ui/Breadcrumbs';
 import Header from '../components/layout/Header';
@@ -327,8 +328,15 @@ const AboutPage: React.FC = () => {
                 Let Nicholas and the Boxed2Built team take the stress out of furniture assembly for your Spring Hill area home.
               </p>
               
-              <div className="flex justify-center mb-6">
+              <div className="flex flex-col sm:flex-row gap-4 justify-center mb-6">
                 <CallButton size="lg" pageSection="about_page_cta" />
+                <Link
+                  to="/contact"
+                  className="inline-flex items-center justify-center px-8 py-4 bg-brand-gold-cta text-brand-navy-deep font-semibold rounded-lg hover:bg-brand-gold-cta-hover transition-colors shadow-md border-2 border-brand-gold-cta hover:border-brand-gold-cta-hover"
+                >
+                  Get a Free Quote
+                  <ArrowRight className="ml-2 w-5 h-5" />
+                </Link>
               </div>
               
               <p className="text-xs text-blue-50 font-medium">

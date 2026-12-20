@@ -329,10 +329,10 @@ const PartnersPage: React.FC = () => {
               <a
                 href="/contact"
                 onClick={handleContactClick}
-                className="inline-flex items-center justify-center px-6 py-3 bg-green-700 hover:bg-green-800 rounded-lg font-medium"
+                className="inline-flex w-full sm:w-auto items-center justify-center px-8 py-4 bg-brand-gold-cta text-brand-navy-deep font-semibold rounded-lg hover:bg-brand-gold-cta-hover transition-colors shadow-md border-2 border-brand-gold-cta hover:border-brand-gold-cta-hover"
               >
-                <Phone size={18} className="mr-2" />
-                Contact Us Today
+                Get a Free Quote
+                <ArrowRight className="ml-2 w-5 h-5" aria-hidden="true" />
               </a>
             </div>
           </div>

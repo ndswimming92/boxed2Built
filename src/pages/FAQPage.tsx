@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import EnhancedLocalBusinessSchema from '../components/seo/EnhancedLocalBusinessSchema';
 import FAQSchema from '../components/seo/FAQSchema';
 import Breadcrumbs from '../components/ui/Breadcrumbs';
@@ -211,8 +212,15 @@ const FAQPage: React.FC = () => {
                 We're here to help! Contact us today for personalized answers and a free consultation.
               </p>
 
-              <div className="flex justify-center mb-6">
+              <div className="flex flex-col sm:flex-row gap-4 justify-center mb-6">
                 <CallButton size="lg" pageSection="faq_page_cta" />
+                <Link
+                  to="/contact"
+                  className="inline-flex items-center justify-center px-8 py-4 bg-brand-gold-cta text-brand-navy-deep font-semibold rounded-lg hover:bg-brand-gold-cta-hover transition-colors shadow-md border-2 border-brand-gold-cta hover:border-brand-gold-cta-hover"
+                >
+                  Get a Free Quote
+                  <ArrowRight className="ml-2 w-5 h-5" />
+                </Link>
               </div>
 
               <button
