@@ -376,17 +376,13 @@ const ServiceAreaPage: React.FC<ServiceAreaPageProps> = ({ location }) => {
                 are happy with the work.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <CallButton
-                  size="lg"
-                  pageSection={`service_area_cta_${location.slug}`}
-                  className="bg-white text-blue-700 hover:bg-gray-100 hover:text-blue-800"
-                />
+                <CallButton size="lg" pageSection={`service_area_cta_${location.slug}`} />
                 <Link
                   to="/contact"
                   onClick={() => handleContactClick('cta_quote')}
-                  className="inline-flex items-center justify-center px-8 py-4 bg-transparent text-white font-semibold rounded-lg hover:bg-white/10 transition-colors border-2 border-white"
+                  className="inline-flex items-center justify-center px-8 py-4 bg-brand-gold-cta text-brand-navy-deep font-semibold rounded-lg hover:bg-brand-gold-cta-hover transition-colors shadow-md border-2 border-brand-gold-cta hover:border-brand-gold-cta-hover"
                 >
-                  Request a Quote
+                  Get a Free Quote
                   <ArrowRight className="ml-2 w-5 h-5" />
                 </Link>
               </div>
