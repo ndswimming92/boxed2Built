@@ -210,7 +210,7 @@ const GiftCardsPage: React.FC = () => {
       <Header />
       <main className="pt-16">
         {/* ── Hero: mirrors the homepage hero ─────────────────────────── */}
-        <section className="relative pt-20 md:pt-24 bg-[#0E2748] text-white overflow-hidden">
+        <section className="relative pt-10 md:pt-14 xl:pt-24 bg-[#0E2748] text-white overflow-hidden">
           <div className="container mx-auto px-4">
             <div className="max-w-6xl mx-auto pt-6 pb-12 md:pt-10 md:pb-16 lg:pb-20">
               <div className="flex flex-col lg:flex-row items-center gap-10 lg:gap-16">

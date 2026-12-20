@@ -95,7 +95,7 @@ const StorePage: React.FC = () => {
 
       <Header />
 
-      <main className="pt-40 pb-20">
+      <main className="pt-30 xl:pt-40 pb-20">
         <section className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="text-center">
             <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-blue-50 px-4 py-1.5 text-sm font-medium text-blue-700">

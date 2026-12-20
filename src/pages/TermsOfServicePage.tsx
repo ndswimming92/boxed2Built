@@ -21,7 +21,7 @@ const TermsOfServicePage: React.FC = () => {
         <meta name="twitter:description" content="Read the service terms for Boxed2Built appointments and payments." />
       </Head>
       <Header />
-      <main className="pt-20">
+      <main className="pt-10 xl:pt-20">
         <section className="pt-12 pb-6 bg-linear-to-br from-blue-50 to-gray-100">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto">

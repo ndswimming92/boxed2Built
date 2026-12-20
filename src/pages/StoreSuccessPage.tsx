@@ -79,7 +79,7 @@ const StoreSuccessPage: React.FC = () => {
 
       <Header />
 
-      <main className="min-h-[60vh] pt-28 pb-20">
+      <main className="min-h-[60vh] pt-18 xl:pt-28 pb-20">
         <section className="mx-auto max-w-2xl px-4 sm:px-6">
           <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm sm:p-10">
             {loading && !order ? (

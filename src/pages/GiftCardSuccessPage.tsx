@@ -75,7 +75,7 @@ const GiftCardSuccessPage: React.FC = () => {
         <meta name="twitter:description" content="Your Boxed2Built gift card purchase is confirmed." />
       </Head>
       <Header />
-      <main className="pt-28 pb-20 min-h-[60vh]">
+      <main className="pt-18 xl:pt-28 pb-20 min-h-[60vh]">
         <section className="max-w-2xl mx-auto px-4 sm:px-6">
           <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-8 sm:p-10 text-center">
             {loading ? (

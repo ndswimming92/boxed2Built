@@ -93,7 +93,7 @@ const ServiceAreasHubPage: React.FC = () => {
       <Header />
 
       <main className="min-h-screen">
-        <div className="bg-linear-to-br from-blue-50 via-white to-blue-50 pt-32 pb-16">
+        <div className="bg-linear-to-br from-blue-50 via-white to-blue-50 pt-22 xl:pt-32 pb-16">
           <div className="container mx-auto px-4">
             <Breadcrumbs
               items={[
