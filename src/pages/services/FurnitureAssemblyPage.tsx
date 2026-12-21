@@ -81,7 +81,7 @@ const FurnitureAssemblyPage: React.FC = () => {
               items={[
                 { label: 'Home', href: '/' },
                 { label: 'Services', href: '/services' },
-                { label: 'Furniture Assembly', href: '/services/furniture-assembly' }
+                { label: 'Furniture Assembly', href: '/services/furniture-assembly', current: true }
               ]}
             />
 

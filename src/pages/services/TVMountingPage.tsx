@@ -115,7 +115,7 @@ const TVMountingPage: React.FC = () => {
               items={[
                 { label: 'Home', href: '/' },
                 { label: 'Services', href: '/services' },
-                { label: 'TV Mounting', href: '/services/tv-mounting' }
+                { label: 'TV Mounting', href: '/services/tv-mounting', current: true }
               ]}
             />
 
