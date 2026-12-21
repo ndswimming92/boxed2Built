@@ -97,8 +97,8 @@ const ContactPage: React.FC = () => {
                   
                   <div className="space-y-6 mb-8">
                     <div className="flex items-start">
-                      <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mr-4 shrink-0">
-                        <Phone className="text-blue-600" size={24} />
+                      <div className="w-12 h-12 bg-brand-navy-deep rounded-lg flex items-center justify-center mr-4 shrink-0">
+                        <Phone className="text-brand-gold-cta" size={24} />
                       </div>
                       <div>
                         <h3 className="text-base font-semibold text-gray-900 mb-1">Phone</h3>
@@ -113,8 +113,8 @@ const ContactPage: React.FC = () => {
                     </div>
                     
                     <div className="flex items-start">
-                      <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mr-4 shrink-0">
-                        <Mail className="text-green-600" size={24} />
+                      <div className="w-12 h-12 bg-brand-navy-deep rounded-lg flex items-center justify-center mr-4 shrink-0">
+                        <Mail className="text-brand-gold-cta" size={24} />
                       </div>
                       <div>
                         <h3 className="text-base font-semibold text-gray-900 mb-1">Email</h3>
@@ -130,8 +130,8 @@ const ContactPage: React.FC = () => {
                     </div>
                     
                     <div className="flex items-start">
-                      <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mr-4 shrink-0">
-                        <MapPin className="text-purple-600" size={24} />
+                      <div className="w-12 h-12 bg-brand-navy-deep rounded-lg flex items-center justify-center mr-4 shrink-0">
+                        <MapPin className="text-brand-gold-cta" size={24} />
                       </div>
                       <div>
                         <h3 className="text-base font-semibold text-gray-900 mb-1">Service Area</h3>
@@ -143,8 +143,8 @@ const ContactPage: React.FC = () => {
                     </div>
                     
                     <div className="flex items-start">
-                      <div className="w-12 h-12 bg-amber-100 rounded-lg flex items-center justify-center mr-4 shrink-0">
-                        <Clock className="text-amber-600" size={24} />
+                      <div className="w-12 h-12 bg-brand-navy-deep rounded-lg flex items-center justify-center mr-4 shrink-0">
+                        <Clock className="text-brand-gold-cta" size={24} />
                       </div>
                       <div>
                         <h3 className="text-base font-semibold text-gray-900 mb-1">Hours</h3>
