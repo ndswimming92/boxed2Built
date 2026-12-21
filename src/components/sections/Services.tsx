@@ -6,17 +6,11 @@ import { trackEvent } from '../../utils/analytics';
 import { useBusinessDataWithFallback } from '../../hooks/useBusinessData';
 import { formatPhoneForDisplay } from '../../services/communicationService';
 
-const CARD_ACCENTS = [
-  { border: 'border-t-brand-gold-cta', bg: 'bg-linear-to-br from-blue-50 to-white', includedBg: 'bg-blue-50/80', includedBorder: 'border-blue-200', check: 'text-blue-600', priceBg: 'bg-brand-navy-deep' },
-  { border: 'border-t-brand-gold-cta', bg: 'bg-linear-to-br from-teal-50 to-white', includedBg: 'bg-teal-50/80', includedBorder: 'border-teal-200', check: 'text-teal-600', priceBg: 'bg-brand-navy-deep' },
-  { border: 'border-t-brand-gold-cta', bg: 'bg-linear-to-br from-emerald-50 to-white', includedBg: 'bg-emerald-50/80', includedBorder: 'border-emerald-200', check: 'text-emerald-600', priceBg: 'bg-brand-navy-deep' },
-  { border: 'border-t-brand-gold-cta', bg: 'bg-linear-to-br from-amber-50 to-white', includedBg: 'bg-amber-50/80', includedBorder: 'border-amber-200', check: 'text-amber-600', priceBg: 'bg-brand-navy-deep' },
-  { border: 'border-t-brand-gold-cta', bg: 'bg-linear-to-br from-sky-50 to-white', includedBg: 'bg-sky-50/80', includedBorder: 'border-sky-200', check: 'text-sky-600', priceBg: 'bg-brand-navy-deep' },
-];
+const CARD_ACCENT = { border: 'border-t-brand-gold-cta', bg: 'bg-white', includedBg: 'bg-gray-50', includedBorder: 'border-gray-200', check: 'text-brand-navy-deep', priceBg: 'bg-brand-navy-deep' };
 
 /* On phones the list starts closed behind a tap row so the price cards stay
    short; from sm up it is always open. The items are always in the page. */
-const IncludedList: React.FC<{ items: string[]; accent: (typeof CARD_ACCENTS)[number]; serviceName: string }> = ({
+const IncludedList: React.FC<{ items: string[]; accent: typeof CARD_ACCENT; serviceName: string }> = ({
   items,
   accent,
   serviceName,
@@ -131,8 +125,8 @@ const Services: React.FC = () => {
               />
             ))
           ) : (
-            services?.map((service, index) => {
-              const accent = CARD_ACCENTS[index % CARD_ACCENTS.length];
+            services?.map((service) => {
+              const accent = CARD_ACCENT;
               const isPopular = service.id === '3';
               return (
                 <div
