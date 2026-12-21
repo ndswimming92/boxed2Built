@@ -200,7 +200,7 @@ export const LOCAL_SEO_CONTENT = {
   services: {
     title: "Furniture Assembly Services in Spring Hill, TN | Boxed2Built",
     description:
-      "Explore expert furniture assembly services in Spring Hill, TN. From IKEA to Target builds, Boxed2Built offers clear pricing and dependable support for every room."
+      "Expert furniture assembly services in Spring Hill, TN. From IKEA to Target builds, Boxed2Built offers clear pricing and dependable support for every room."
   },
   about: {
     title: "About Boxed2Built | Spring Hill’s Furniture Assembly Pro",
@@ -210,7 +210,7 @@ export const LOCAL_SEO_CONTENT = {
   contact: {
     title: "Contact Boxed2Built | Spring Hill Furniture Assembly",
     description:
-      "Contact Boxed2Built for fast, reliable furniture assembly in Spring Hill, TN. Call {{phoneDisplay}} or email us to schedule your build. Serving nearby communities."
+      "Contact Boxed2Built for fast, reliable furniture assembly in Spring Hill, TN. Call {{phoneDisplay}} or email to schedule your build. Serving nearby communities."
   },
   faq: {
     title: "Furniture Assembly FAQ | Spring Hill, TN | Boxed2Built",
@@ -220,7 +220,7 @@ export const LOCAL_SEO_CONTENT = {
   partners: {
     title: "Realtor, Host & Mover Partners in Spring Hill | Boxed2Built",
     description:
-      "Realtors, Airbnb hosts, property managers & movers—partner with Boxed2Built for furniture assembly. Stress-free move-ins, closing gifts & per-room unit furnishing."
+      "Realtors, Airbnb hosts, property managers & movers—partner with Boxed2Built for furniture assembly. Stress-free move-ins, closing gifts & unit furnishing."
   },
   gallery: {
     title: "Furniture Assembly Gallery | Boxed2Built Spring Hill",
@@ -230,7 +230,7 @@ export const LOCAL_SEO_CONTENT = {
   news: {
     title: "Furniture Sales & Deals Near Spring Hill, TN | Boxed2Built",
     description:
-      "Your best place for furniture deals and sales, updated daily. Current furniture sales in and around Spring Hill, TN, plus flat pack and assembly news with source links."
+      "Furniture deals and sales, updated daily. Current furniture sales in and around Spring Hill, TN, plus flat pack and assembly news with source links."
   },
   privacyPolicy: {
     title: "Privacy Policy - Boxed2Built Furniture Assembly Service",
@@ -240,7 +240,7 @@ export const LOCAL_SEO_CONTENT = {
   termsOfService: {
     title: "Terms of Service - Boxed2Built Furniture Assembly Service",
     description:
-      "Terms of Service for Boxed2Built furniture assembly services in Spring Hill, TN. Read our service terms and conditions for IKEA, Target, Walmart furniture assembly."
+      "Terms of Service for Boxed2Built furniture assembly services in Spring Hill, TN. Read our terms and conditions for IKEA, Target and Walmart assembly."
   },
   requestLookup: {
     title: "Look Up Your Request | Boxed2Built Spring Hill, TN",

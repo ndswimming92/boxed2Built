@@ -19,8 +19,13 @@ import { LOCAL_SEO_CONTENT, PRIMARY_SERVICES, FAQ_CONTENT } from '../../constant
 import { useBusinessLoaderData } from '../../hooks/useBusinessLoaderData';
 import { SERVICE_LOCATIONS, locationLabel, locationPath } from '../../constants/serviceLocations';
 import { MARKETING_IMAGES, HALF_COLUMN_SIZES } from '../../constants/marketingImages';
+import { usePageH1, usePageH2s } from '../../hooks/usePageHeadings';
+import { PAGE_H2S } from '../../constants/pageH2s';
+import { PAGE_H1S } from '../../constants/pageH1s';
 
 const FurnitureAssemblyPage: React.FC = () => {
+  const h1 = usePageH1('/services/furniture-assembly', PAGE_H1S['/services/furniture-assembly']);
+  const h2 = usePageH2s('/services/furniture-assembly', PAGE_H2S['/services/furniture-assembly']);
   const businessData = useBusinessLoaderData();
   const phoneDisplay = formatPhoneForDisplay((businessData?.info?.phone || '+16154034538').replace(/^\+1/, ''));
 
@@ -88,9 +93,7 @@ const FurnitureAssemblyPage: React.FC = () => {
             <div className="max-w-6xl mx-auto mt-8">
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
                 <div className="text-center lg:text-left">
-                  <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-4">
-                    Furniture Assembly in Spring Hill, TN
-                  </h1>
+                  <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-4">{h1}</h1>
                   <p className="text-xl font-medium text-brand-navy-deep mb-4">
                     Got furniture in a box? We build it.
                   </p>
@@ -135,9 +138,7 @@ const FurnitureAssemblyPage: React.FC = () => {
         <section className="py-16 bg-white">
           <div className="container mx-auto px-4">
             <div className="max-w-6xl mx-auto">
-              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-12 text-center">
-                Why Choose Boxed2Built for Furniture Assembly?
-              </h2>
+              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-12 text-center">{h2.why}</h2>
               <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
                 {[
                   {
@@ -177,9 +178,7 @@ const FurnitureAssemblyPage: React.FC = () => {
         <section className="py-16 bg-gray-50">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto">
-              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-8 text-center">
-                Furniture Assembly Services & Pricing
-              </h2>
+              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-8 text-center">{h2.pricing}</h2>
               <p className="text-lg text-gray-700 mb-12 text-center">
                 Transparent pricing with no hidden fees. All services include complete assembly, placement, and cleanup.
               </p>
@@ -217,9 +216,7 @@ const FurnitureAssemblyPage: React.FC = () => {
         <section className="py-16 bg-white">
           <div className="container mx-auto px-4">
             <div className="max-w-6xl mx-auto">
-              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-12 text-center">
-                Our Furniture Assembly Process
-              </h2>
+              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-12 text-center">{h2.process}</h2>
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
                 <div className="space-y-8">
                   {[
@@ -285,9 +282,7 @@ const FurnitureAssemblyPage: React.FC = () => {
         <section className="py-16 bg-brand-navy-deep text-white">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto">
-              <h2 className="text-3xl md:text-4xl font-bold mb-8 text-center">
-                Furniture Brands We Assemble
-              </h2>
+              <h2 className="text-3xl md:text-4xl font-bold mb-8 text-center">{h2.brands}</h2>
               <p className="text-xl text-center mb-12">
                 We have experience assembling furniture from all major retailers and brands. If it comes in a box with instructions, we can build it!
               </p>
@@ -323,9 +318,7 @@ const FurnitureAssemblyPage: React.FC = () => {
         <section className="py-16 bg-white">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto">
-              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4 text-center">
-                What We Assemble
-              </h2>
+              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4 text-center">{h2.items}</h2>
               <p className="text-lg text-gray-600 text-center mb-10">
                 If it came in a box with instructions, we can build it — from nursery cribs to backyard playsets.
               </p>

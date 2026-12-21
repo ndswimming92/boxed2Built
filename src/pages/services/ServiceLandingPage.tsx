@@ -22,12 +22,16 @@ import {
   locationLabel,
   locationPath,
 } from '../../constants/serviceLocations';
+import { usePageH1, usePageH2s } from '../../hooks/usePageHeadings';
+import { landingPageH2s } from '../../constants/pageH2s';
 
 interface ServiceLandingPageProps {
   content: ServiceLandingContent;
 }
 
 const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({ content }) => {
+  const h1 = usePageH1(`/services/${content.slug}`, content.h1);
+  const h2 = usePageH2s(`/services/${content.slug}`, landingPageH2s(content));
   const businessData = useBusinessLoaderData();
   const phoneDisplay = formatPhoneForDisplay(
     (businessData?.info?.phone || '+16154034538').replace(/^\+1/, ''),
@@ -99,9 +103,7 @@ const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({ content }) => {
             />
 
             <div className="max-w-4xl mx-auto text-center mt-8">
-              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-6">
-                {content.h1}
-              </h1>
+              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-6">{h1}</h1>
               <p className="text-xl md:text-2xl text-gray-700 mb-8 leading-relaxed">
                 {content.heroSubtitle}
               </p>
@@ -135,9 +137,7 @@ const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({ content }) => {
         <section className="py-16 bg-gray-50">
           <div className="container mx-auto px-4">
             <div className="max-w-6xl mx-auto">
-              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-12 text-center">
-                What You Get
-              </h2>
+              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-12 text-center">{h2.benefits}</h2>
               <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
                 {content.highlights.map((highlight, index) => (
                   <div key={index} className="text-center">
@@ -156,9 +156,7 @@ const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({ content }) => {
         <section className="py-16 bg-white">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto">
-              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-6 text-center">
-                {content.pricingHeading}
-              </h2>
+              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-6 text-center">{h2.pricing}</h2>
               <p className="text-lg text-gray-700 mb-12 text-center">{content.pricingIntro}</p>
               <div className="grid gap-6">
                 {content.pricing.map((tier, index) => (
@@ -248,9 +246,7 @@ const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({ content }) => {
         <section className="py-16 bg-brand-navy-deep text-white">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto">
-              <h2 className="text-3xl md:text-4xl font-bold mb-6 text-center">
-                {content.showcase.heading}
-              </h2>
+              <h2 className="text-3xl md:text-4xl font-bold mb-6 text-center">{h2.showcase}</h2>
               <p className="text-lg text-center text-blue-100 mb-12">{content.showcase.intro}</p>
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 text-center">
                 {content.showcase.items.map((item, index) => (

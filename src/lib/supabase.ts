@@ -1,3 +1,4 @@
+import type { LivePageHeading } from '../types/pageHeading';
 // supabase.ts
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
@@ -928,6 +929,8 @@ export type TrackingState = {
 };
 
 export type CompleteBusinessData = {
+  /** Headings set live under Admin > Page Headings; pages not listed show their built-in one. */
+  pageHeadings?: LivePageHeading[];
   info: BusinessInfo;
   address: BusinessAddress | null;
   serviceAreas: ServiceArea[];

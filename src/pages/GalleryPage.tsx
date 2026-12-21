@@ -12,8 +12,11 @@ import { usePublicGalleryItems } from '../hooks/useGalleryItems';
 import { Head } from 'vite-react-ssg';
 import { LOCAL_SEO_CONTENT } from '../constants/localSEO';
 import { useBusinessLoaderData } from '../hooks/useBusinessLoaderData';
+import { usePageH1 } from '../hooks/usePageHeadings';
+import { PAGE_H1S } from '../constants/pageH1s';
 
 const GalleryPage: React.FC = () => {
+  const h1 = usePageH1('/gallery', PAGE_H1S['/gallery']);
   const businessData = useBusinessLoaderData();
   const businessId = businessData?.info?.id || '';
   const { items: galleryItems, loading, error } = usePublicGalleryItems(businessId);
@@ -44,9 +47,7 @@ const GalleryPage: React.FC = () => {
                 className="mb-6"
               />
               
-              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-6">
-                Our Professional Furniture Assembly Work
-              </h1>
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-6">{h1}</h1>
               <p className="text-xl text-gray-600 mb-8">
                 See our expert{' '}
                 <a href="/services/furniture-assembly" className="text-blue-700 hover:text-blue-800 underline font-medium">

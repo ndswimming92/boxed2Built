@@ -88,6 +88,7 @@ const JobMapPage = React.lazy(() => import('./pages/admin/JobMapPage'));
 const GrantsPage = React.lazy(() => import('./pages/admin/GrantsPage'));
 const CompetitorsPage = React.lazy(() => import('./pages/admin/CompetitorsPage'));
 const PartnerLeadsPage = React.lazy(() => import('./pages/admin/PartnerLeadsPage'));
+const PageHeadingsPage = React.lazy(() => import('./pages/admin/PageHeadingsPage'));
 const SiteReviewPage = React.lazy(() => import('./pages/admin/SiteReviewPage'));
 const StoreProductsPage = React.lazy(() => import('./pages/admin/StoreProductsPage'));
 const StoreOrdersPage = React.lazy(() => import('./pages/admin/StoreOrdersPage'));
@@ -157,10 +158,10 @@ export const routes: RouteRecord[] = [
       { path: 'unsubscribe-sales', Component: UnsubscribeSalesPage },
       { path: 'privacy-policy', Component: PrivacyPolicyPage },
       { path: 'terms-of-service', Component: TermsOfServicePage },
-      { path: 'gift-cards', Component: GiftCardsPage },
+      { path: 'gift-cards', Component: GiftCardsPage, loader: businessDataLoader },
       { path: 'gift-cards/success', Component: GiftCardSuccessPage },
       { path: 'redeem-gift-card', Component: RedeemGiftCardPage },
-      { path: 'store', Component: StorePage },
+      { path: 'store', Component: StorePage, loader: businessDataLoader },
       { path: 'store/success', Component: StoreSuccessPage },
       { path: 'lookup-request', Component: RequestLookupPage },
 
@@ -228,6 +229,7 @@ export const routes: RouteRecord[] = [
           { path: 'sales-subscribers', Component: AdminSalesSubscribersPage },
           { path: 'competitors', Component: CompetitorsPage },
           { path: 'partner-leads', Component: PartnerLeadsPage },
+          { path: 'page-headings', Component: PageHeadingsPage },
           { path: 'site-review', Component: SiteReviewPage },
           { path: 'gallery', Component: GalleryAdminPage },
           { path: 'qr-codes', Component: QRCodesPage },

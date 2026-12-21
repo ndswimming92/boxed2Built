@@ -5,6 +5,8 @@ import InternalLink from '../ui/InternalLink';
 import { trackEvent } from '../../utils/analytics';
 import { useBusinessDataWithFallback } from '../../hooks/useBusinessData';
 import { formatPhoneForDisplay } from '../../services/communicationService';
+import { usePageH2s } from '../../hooks/usePageHeadings';
+import { PAGE_H2S } from '../../constants/pageH2s';
 
 const CARD_ACCENT = { border: 'border-t-brand-gold-cta', bg: 'bg-white', includedBg: 'bg-gray-50', includedBorder: 'border-gray-200', check: 'text-brand-navy-deep', priceBg: 'bg-brand-navy-deep' };
 
@@ -53,6 +55,7 @@ const IncludedList: React.FC<{ items: string[]; accent: typeof CARD_ACCENT; serv
 };
 
 const Services: React.FC = () => {
+  const h2 = usePageH2s('/services', PAGE_H2S['/services']);
   const { data: businessData, loading } = useBusinessDataWithFallback();
 
   const phoneRaw = businessData?.info?.phone || '+16154034538';
@@ -83,9 +86,7 @@ const Services: React.FC = () => {
     <section id="services" className="py-12 bg-linear-to-b from-gray-50 to-white">
       <div className="container mx-auto px-4">
         <div className="text-center mb-10">
-          <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-4">
-            Spring Hill Handyman Services - Furniture Assembly Specialists
-          </h2>
+          <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-4">{h2.services}</h2>
           <p className="text-gray-600 max-w-3xl mx-auto text-lg">
             Professional Spring Hill handyman services specializing in furniture assembly. Expert assembly for IKEA, Target, Walmart, and all major furniture brands. 
             Transparent pricing, professional handyman service, flexible scheduling. Learn more{' '}

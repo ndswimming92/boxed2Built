@@ -18,8 +18,13 @@ import { Head } from 'vite-react-ssg';
 import { LOCAL_SEO_CONTENT, FAQ_CONTENT } from '../constants/localSEO';
 import { useBusinessLoaderData } from '../hooks/useBusinessLoaderData';
 import { MARKETING_IMAGES, HALF_COLUMN_SIZES } from '../constants/marketingImages';
+import { usePageH1, usePageH2s } from '../hooks/usePageHeadings';
+import { PAGE_H2S } from '../constants/pageH2s';
+import { PAGE_H1S } from '../constants/pageH1s';
 
 const ServicesPage: React.FC = () => {
+  const h1 = usePageH1('/services', PAGE_H1S['/services']);
+  const h2 = usePageH2s('/services', PAGE_H2S['/services']);
   const businessData = useBusinessLoaderData();
 
   // Get high-value FAQ questions for services page
@@ -90,9 +95,7 @@ const ServicesPage: React.FC = () => {
                 className="mb-6"
               />
 
-              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-6">
-                Furniture Assembly Services in Spring Hill, TN
-              </h1>
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-6">{h1}</h1>
 
               <div className="space-y-6">
                 <p className="text-lg sm:text-xl text-left sm:text-center text-gray-600">
@@ -176,9 +179,7 @@ const ServicesPage: React.FC = () => {
         <section className="py-12 bg-gray-50">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto">
-              <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-8 text-center">
-                Why Choose Boxed2Built for Furniture Assembly?
-              </h2>
+              <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-8 text-center">{h2.why}</h2>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10">
                 <div className="bg-white rounded-lg shadow-md overflow-hidden">

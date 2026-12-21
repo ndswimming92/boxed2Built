@@ -1,6 +1,8 @@
 import React from 'react';
 import { Truck, Wrench, Armchair, ArrowRight, BadgeCheck, MapPin, Star } from 'lucide-react';
 import { MARKETING_IMAGES, HALF_COLUMN_SIZES } from '../../constants/marketingImages';
+import { usePageH2s } from '../../hooks/usePageHeadings';
+import { PAGE_H2S } from '../../constants/pageH2s';
 
 interface Step {
   icon: React.ReactNode;
@@ -42,6 +44,7 @@ const STEPS: Step[] = [
 ];
 
 const WhyChooseSection: React.FC = () => {
+  const h2 = usePageH2s('/', PAGE_H2S['/']);
   return (
     <section className="py-[72px] px-8 bg-linear-to-br from-blue-50 via-white to-gray-50">
       <div className="max-w-6xl mx-auto">
@@ -52,9 +55,7 @@ const WhyChooseSection: React.FC = () => {
               <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-xs font-semibold tracking-[0.08em] uppercase mb-5">
                 Why Boxed2Built
               </span>
-              <h2 className="text-4xl md:text-[42px] font-extrabold text-gray-900 leading-tight tracking-tight mb-3.5 text-pretty">
-                From Cardboard Chaos to Room Reveal — in One Visit
-              </h2>
+              <h2 className="text-4xl md:text-[42px] font-extrabold text-gray-900 leading-tight tracking-tight mb-3.5 text-pretty">{h2.visit}</h2>
               <p className="text-lg md:text-[19px] text-gray-600 leading-relaxed mb-12 max-w-xl text-pretty">
                 No confusing instructions, no leftover hardware, no app-hopping. Here's how it works.
               </p>

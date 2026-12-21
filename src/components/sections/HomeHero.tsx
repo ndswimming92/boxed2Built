@@ -7,12 +7,14 @@ import { useHeroImage } from '../../hooks/useHeroImage';
 import { useBookingEnabled } from '../../hooks/useBookingPublicInfo';
 import { calculateRatingStats, getWrittenReviews } from '../../utils/ratingCalculations';
 import { formatPhoneForDisplay } from '../../services/communicationService';
-
-
+import { usePageH1 } from '../../hooks/usePageHeadings';
 
 
 const HomeHero: React.FC = () => {
   const { data: businessData, loading } = useBusinessDataWithFallback();
+  const locality = businessData?.address?.address_locality || 'Spring Hill';
+  const region = businessData?.address?.address_region || 'TN';
+  const h1 = usePageH1('/', `Furniture Assembly in ${locality}, ${region}`);
   const { images: heroImages, activeIndex, goToIndex } = useHeroImage();
 
   const allReviews = businessData?.reviews || [];
@@ -86,7 +88,7 @@ const HomeHero: React.FC = () => {
       <section className="relative pt-10 pb-6 md:pt-14 md:pb-12 xl:pt-24 bg-[#0E2748]">
         <div className="container mx-auto px-4">
           <div className="max-w-6xl mx-auto animate-pulse">
-            <h1 className="sr-only">Furniture Assembly in Spring Hill, TN</h1>
+            <h1 className="sr-only">{h1}</h1>
             <div className="h-12 md:h-16 bg-white/10 rounded w-3/4 mb-3 md:mb-4"></div>
             <div className="h-6 md:h-8 bg-white/10 rounded w-1/2 mb-4 md:mb-8"></div>
             <div className="h-10 md:h-12 bg-white/10 rounded w-48"></div>
@@ -97,8 +99,6 @@ const HomeHero: React.FC = () => {
   }
 
   const businessName = businessData?.info?.name || 'Boxed2Built';
-  const locality = businessData?.address?.address_locality || 'Spring Hill';
-  const region = businessData?.address?.address_region || 'TN';
   const ratingStats = calculateRatingStats(allReviews);
   const phoneRaw = businessData?.info?.phone || '+16154034538';
   const phoneDisplay = formatPhoneForDisplay(phoneRaw.replace(/^\+1/, ''));
@@ -124,7 +124,7 @@ const HomeHero: React.FC = () => {
 
             <div className="w-full lg:w-[55%] min-w-0 animate-fadeIn">
               <h1 className="text-[2.25rem] leading-[1.08] md:text-5xl lg:text-[3.5rem] font-extrabold tracking-tight text-white mb-4 md:mb-5">
-                Furniture Assembly in {locality}, {region}
+                {h1}
                 <span className="block mt-3 md:mt-4 text-xl md:text-2xl lg:text-[1.65rem] leading-snug font-medium tracking-normal text-[#D7DFEC]">
                   IKEA, Walmart &amp; Flat-Pack Furniture{' '}
                   <span className="font-bold text-white border-b-[3px] border-[#D9A441] pb-0.5 whitespace-nowrap">

@@ -3,17 +3,18 @@ import { Wrench, Clock, CheckCircle } from 'lucide-react';
 import InternalLink from '../ui/InternalLink';
 import ImageLightbox, { ClickableImage, LightboxImage } from '../ui/ImageLightbox';
 import { MARKETING_IMAGES, HALF_COLUMN_SIZES } from '../../constants/marketingImages';
+import { usePageH2s } from '../../hooks/usePageHeadings';
+import { PAGE_H2S } from '../../constants/pageH2s';
 
 const HomeServices: React.FC = () => {
+  const h2 = usePageH2s('/', PAGE_H2S['/']);
   const [lightbox, setLightbox] = useState<LightboxImage | null>(null);
 
   return (
     <section className="py-12 bg-white">
       <div className="container mx-auto px-4">
         <div className="text-center mb-10">
-          <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-4">
-            Why Choose Boxed2Built?
-          </h2>
+          <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-4">{h2.why}</h2>
           <p className="text-gray-600 max-w-2xl mx-auto text-lg">
             Professional furniture assembly service that saves you time and eliminates the frustration
             of DIY furniture projects.

@@ -16,8 +16,11 @@ import {
   LOCAL_SEO_CONTENT,
   getLocalSeoContentWithPhone
 } from '../constants/localSEO';
+import { usePageH1 } from '../hooks/usePageHeadings';
+import { PAGE_H1S } from '../constants/pageH1s';
 
 const ContactPage: React.FC = () => {
+  const h1 = usePageH1('/contact', PAGE_H1S['/contact']);
   const businessData = useBusinessLoaderData();
 
   const phoneRaw = businessData?.info?.phone;
@@ -72,9 +75,7 @@ const ContactPage: React.FC = () => {
                 className="mb-6"
               />
               
-              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-4 sm:mb-6">
-  Furniture Assembly & Handyman Services in Spring Hill, TN
-</h1>
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-4 sm:mb-6">{h1}</h1>
 
 <p className="text-lg sm:text-xl text-left sm:text-center text-gray-600 mb-2 sm:mb-8">
   Need help with furniture assembly in Spring Hill, TN? Boxed2Built offers reliable IKEA, Target, and Walmart assembly, plus wall mounting and small handyman services.

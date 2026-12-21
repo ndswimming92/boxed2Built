@@ -28,10 +28,12 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
 const SITE_URL = 'https://boxed2built.com';
 
-/** SERP display limits. Beyond these, Google rewrites or truncates. */
-const TITLE_MAX = 62;
+/** SERP display limits. Google cuts by pixel width, so these are the usual safe lengths, not rules it publishes. */
+const TITLE_MAX = 60;
 const DESC_MIN = 110;
-const DESC_MAX = 170;
+const DESC_MAX = 160;
+/** Same limit as HEADING_MAX in src/utils/pageHeadings.ts. */
+const HEADING_MAX = 60;
 
 const failures = [];
 const fail = (page, message) => failures.push({ page, message });
@@ -198,6 +200,13 @@ function checkPage(file, html) {
     for (const d of descs) {
       if (d.length < DESC_MIN || d.length > DESC_MAX) {
         fail(page, `description is ${d.length} chars (want ${DESC_MIN}-${DESC_MAX})`);
+      }
+    }
+    // Only the text before any nested tag: two pages carry a smaller second line inside the <h1>.
+    for (const [, level, inner] of html.matchAll(/<h([12])[^>]*>([\s\S]*?)<\/h\1>/g)) {
+      const text = unescapeHtml(inner.replace(/<!--.*?-->/g, '').split('<')[0]).trim();
+      if (text.length > HEADING_MAX) {
+        fail(page, `<h${level}> is ${text.length} chars (max ${HEADING_MAX}): "${text}"`);
       }
     }
   }
