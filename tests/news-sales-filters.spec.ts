@@ -88,7 +88,13 @@ async function stub(page: Page, rows: Row[] = [...SALES, NEWS]) {
 
 const open = async (page: Page, search = '') => {
   await page.goto(`/tests/harness/news-public.html${search}`);
-  await expect(page.getByRole('button', { name: 'Sales', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Show: Sales' })).toBeVisible();
+};
+
+/** Opens the "Show" drop-down and picks one of its choices. */
+const showTopic = async (page: Page, name: string) => {
+  await page.getByRole('button', { name: /^Show:/ }).click();
+  await page.getByRole('group', { name: 'Show' }).getByRole('button', { name: new RegExp(`^${name}`) }).click();
 };
 
 const cards = (page: Page) => page.locator('[data-news-card] h2');
@@ -215,9 +221,9 @@ test('a view that failed once loads normally when the visitor comes back after t
   await expect(page.getByText('The news feed could not be loaded. Please try again.')).toBeVisible();
 
   failing = false;
-  await page.getByRole('button', { name: 'All news' }).click();
+  await showTopic(page, 'All news');
   await expect(cards(page)).toHaveCount(6);
-  await page.getByRole('button', { name: 'Sales', exact: true }).click();
+  await showTopic(page, 'Sales');
   await (await storeMenu(page)).getByRole('button', { name: /Wayfair/ }).click();
 
   await expect(cards(page)).toHaveText(['Wayfair sale 1', 'Wayfair sale 3']);

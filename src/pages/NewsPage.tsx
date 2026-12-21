@@ -6,6 +6,7 @@ import Header from '../components/layout/Header';
 import Footer from '../components/layout/Footer';
 import CallButton from '../components/ui/CallButton';
 import NewsScrollBar from '../components/ui/NewsScrollBar';
+import NewsTopicMenu from '../components/ui/NewsTopicMenu';
 import SaleFilters from '../components/ui/SaleFilters';
 import SalesSubscribeButton from '../components/ui/SalesSubscribeButton';
 import { LOCAL_SEO_CONTENT } from '../constants/localSEO';
@@ -54,11 +55,12 @@ const NEWS_PAGE_SCHEMA = {
   },
 };
 
-const TOPIC_FILTERS: Array<{ value: TopicFilter; label: string }> = [
-  { value: 'all', label: 'All news' },
-  { value: 'flat_pack', label: NEWS_TOPIC_LABELS.flat_pack },
-  { value: 'furniture_assembly', label: NEWS_TOPIC_LABELS.furniture_assembly },
-  { value: 'deals', label: NEWS_TOPIC_LABELS.deals },
+/** Sales first: it is where the page opens and what most visitors come for. */
+const TOPIC_FILTERS: Array<{ value: TopicFilter; label: string; description: string }> = [
+  { value: 'deals', label: NEWS_TOPIC_LABELS.deals, description: 'Furniture sales at local stores and online' },
+  { value: 'all', label: 'All news', description: 'Sales and furniture news together' },
+  { value: 'flat_pack', label: NEWS_TOPIC_LABELS.flat_pack, description: 'Retailer updates, new products and recalls' },
+  { value: 'furniture_assembly', label: NEWS_TOPIC_LABELS.furniture_assembly, description: 'Assembly tips and news' },
 ];
 
 const ORDER_OPTIONS: Array<{ value: NewsOrder; label: string }> = [
@@ -493,30 +495,7 @@ const NewsPage: React.FC = () => {
                 Furniture deals, sales and news
               </h2>
 
-              <div
-                className="mb-6 flex gap-7 overflow-x-auto border-b border-gray-200"
-                role="group"
-                aria-label="Filter news by topic"
-              >
-                {TOPIC_FILTERS.map((filter) => {
-                  const isActive = topic === filter.value;
-                  return (
-                    <button
-                      key={filter.value}
-                      type="button"
-                      aria-pressed={isActive}
-                      onClick={() => handleTopicChange(filter.value)}
-                      className={`-mb-px h-12 flex-none whitespace-nowrap border-b-[3px] px-0.5 text-base transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 ${
-                        isActive
-                          ? 'border-brand-gold font-bold text-brand-navy'
-                          : 'border-transparent font-medium text-gray-600 hover:border-blue-200 hover:text-brand-navy'
-                      }`}
-                    >
-                      {filter.label}
-                    </button>
-                  );
-                })}
-              </div>
+              <NewsTopicMenu options={TOPIC_FILTERS} value={topic} onChange={handleTopicChange} />
 
               {topic === 'deals' ? (
                 <SaleFilters
