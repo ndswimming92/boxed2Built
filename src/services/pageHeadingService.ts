@@ -27,10 +27,11 @@ export async function addHeadingOption(
   pagePath: string,
   slot: HeadingSlot,
   heading: string,
+  reason: string | null = null,
 ): Promise<PageHeadingOption> {
   const { data, error } = await supabase
     .from(TABLE)
-    .insert({ organization_id: organizationId, page_path: pagePath, slot, heading })
+    .insert({ organization_id: organizationId, page_path: pagePath, slot, heading, reason })
     .select('*')
     .single();
   if (error) fail('add the heading', error);

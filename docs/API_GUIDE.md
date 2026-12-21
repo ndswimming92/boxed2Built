@@ -157,6 +157,11 @@ providers follow the same pattern.
   for Business Profile (this approval is what's usually slow — often days to
   weeks; YouTube uploads don't need this and work as soon as the scope is
   granted, same Testing-mode + test-user story as Facebook below).
+- *Google Search Console* (searches on **Admin → Page Headings**): same Google
+  sign-in. In the same Google Cloud project enable the **Google Search Console
+  API** and add scope `https://www.googleapis.com/auth/webmasters.readonly`,
+  then use **Connect Search Console** on the Page Headings page. The Google
+  account must have access to boxed2built.com in Search Console.
 - *Facebook / Instagram*: Meta for Developers → create an app → add the
   Facebook Login product → redirect URI
   `<SUPABASE_URL>/functions/v1/facebook-oauth-callback` → note the App ID and
