@@ -204,7 +204,7 @@ const FAQPage: React.FC = () => {
           </div>
         </section>
 
-        <section className="py-12 bg-linear-to-br from-brand-navy to-brand-navy-deep text-white">
+        <section className="py-12 bg-brand-navy-deep text-white">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto text-center">
               <h2 className="text-2xl md:text-3xl font-bold mb-4">Still Have Questions?</h2>
