@@ -174,40 +174,40 @@ const AboutPage: React.FC = () => {
                   to see exactly how we work with families in Spring Hill.
                 </p>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="bg-white p-6 rounded-lg shadow-md border-l-4 border-blue-600">
+                  <div className="bg-white p-6 rounded-lg shadow-md border-l-4 border-brand-gold-cta">
                     <div className="flex items-center mb-3">
-                      <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mr-4">
-                        <Award className="text-blue-600" size={24} />
+                      <div className="w-12 h-12 bg-brand-navy-deep rounded-full flex items-center justify-center mr-4">
+                        <Award className="text-brand-gold-cta" size={24} />
                       </div>
                       <h3 className="text-base font-semibold text-gray-900">Professional Service</h3>
                     </div>
                     <p className="text-gray-700">From someone who actually enjoys the process and takes pride in quality work</p>
                   </div>
                   
-                  <div className="bg-white p-6 rounded-lg shadow-md border-l-4 border-green-600">
+                  <div className="bg-white p-6 rounded-lg shadow-md border-l-4 border-brand-gold-cta">
                     <div className="flex items-center mb-3">
-                      <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mr-4">
-                        <Clock className="text-green-600" size={24} />
+                      <div className="w-12 h-12 bg-brand-navy-deep rounded-full flex items-center justify-center mr-4">
+                        <Clock className="text-brand-gold-cta" size={24} />
                       </div>
                       <h3 className="text-base font-semibold text-gray-900">Punctual & Reliable</h3>
                     </div>
                     <p className="text-gray-700">Scheduling that respects your time and commitments</p>
                   </div>
                   
-                  <div className="bg-white p-6 rounded-lg shadow-md border-l-4 border-purple-600">
+                  <div className="bg-white p-6 rounded-lg shadow-md border-l-4 border-brand-gold-cta">
                     <div className="flex items-center mb-3">
-                      <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mr-4">
-                        <CheckCircle className="text-purple-600" size={24} />
+                      <div className="w-12 h-12 bg-brand-navy-deep rounded-full flex items-center justify-center mr-4">
+                        <CheckCircle className="text-brand-gold-cta" size={24} />
                       </div>
                       <h3 className="text-base font-semibold text-gray-900">Clean & Tidy</h3>
                     </div>
                     <p className="text-gray-700">Your space will look better than we found it</p>
                   </div>
                   
-                  <div className="bg-white p-6 rounded-lg shadow-md border-l-4 border-amber-600">
+                  <div className="bg-white p-6 rounded-lg shadow-md border-l-4 border-brand-gold-cta">
                     <div className="flex items-center mb-3">
-                      <div className="w-12 h-12 bg-amber-100 rounded-full flex items-center justify-center mr-4">
-                        <Users className="text-amber-600" size={24} />
+                      <div className="w-12 h-12 bg-brand-navy-deep rounded-full flex items-center justify-center mr-4">
+                        <Users className="text-brand-gold-cta" size={24} />
                       </div>
                       <h3 className="text-base font-semibold text-gray-900">Family-Focused</h3>
                     </div>

@@ -41,8 +41,8 @@ const HomeServices: React.FC = () => {
 
           <div className="lg:col-span-3 order-1 lg:order-2 grid grid-cols-1 gap-8">
             <div className="text-center lg:text-left">
-              <div className="w-14 h-14 bg-blue-100 rounded-full flex items-center justify-center mx-auto lg:mx-0 mb-3">
-                <Wrench className="text-blue-600" size={28} />
+              <div className="w-14 h-14 bg-brand-navy-deep rounded-full flex items-center justify-center mx-auto lg:mx-0 mb-3">
+                <Wrench className="text-brand-gold-cta" size={28} />
               </div>
               <h3 className="text-lg font-semibold text-gray-900 mb-2">Expert Assembly</h3>
               <p className="text-gray-700 text-sm">
@@ -59,8 +59,8 @@ const HomeServices: React.FC = () => {
             </div>
 
             <div className="text-center lg:text-left">
-              <div className="w-14 h-14 bg-green-100 rounded-full flex items-center justify-center mx-auto lg:mx-0 mb-3">
-                <Clock className="text-green-600" size={28} />
+              <div className="w-14 h-14 bg-brand-navy-deep rounded-full flex items-center justify-center mx-auto lg:mx-0 mb-3">
+                <Clock className="text-brand-gold-cta" size={28} />
               </div>
               <h3 className="text-lg font-semibold text-gray-900 mb-2">Save Your Time</h3>
               <p className="text-gray-700 text-sm">
@@ -74,8 +74,8 @@ const HomeServices: React.FC = () => {
             </div>
 
             <div className="text-center lg:text-left">
-              <div className="w-14 h-14 bg-green-100 rounded-full flex items-center justify-center mx-auto lg:mx-0 mb-3">
-                <CheckCircle className="text-green-600" size={28} />
+              <div className="w-14 h-14 bg-brand-navy-deep rounded-full flex items-center justify-center mx-auto lg:mx-0 mb-3">
+                <CheckCircle className="text-brand-gold-cta" size={28} />
               </div>
               <h3 className="text-lg font-semibold text-gray-900 mb-2">Local & Reliable</h3>
               <p className="text-gray-700 text-sm">
