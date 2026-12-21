@@ -77,7 +77,7 @@ const ServicesPage: React.FC = () => {
       <FAQSchema faqs={servicesFAQs} />
       <Header />
 
-      <main className="pt-20">
+      <main className="pt-10 xl:pt-20">
         {/* Page Header */}
         <section className="bg-linear-to-br from-blue-50 to-gray-100 py-12">
           <div className="container mx-auto px-4">
@@ -130,7 +130,7 @@ const ServicesPage: React.FC = () => {
                 </p>
               </div>
 
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row gap-4 justify-center">
                 <CallButton size="lg" pageSection="services_page_header" />
                 <Link
                   to="/contact"

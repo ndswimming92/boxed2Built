@@ -106,7 +106,7 @@ const ServiceAreaPage: React.FC<ServiceAreaPageProps> = ({ location }) => {
       <Header />
 
       <main className="min-h-screen">
-        <div className="bg-linear-to-br from-blue-50 via-white to-blue-50 pt-32 pb-16">
+        <div className="bg-linear-to-br from-blue-50 via-white to-blue-50 pt-22 xl:pt-32 pb-16">
           <div className="container mx-auto px-4">
             <Breadcrumbs
               items={[
@@ -365,7 +365,7 @@ const ServiceAreaPage: React.FC<ServiceAreaPageProps> = ({ location }) => {
           </section>
         )}
 
-        <section className="py-20 bg-linear-to-br from-brand-navy to-brand-navy-deep text-white">
+        <section className="py-20 bg-brand-navy-deep text-white">
           <div className="container mx-auto px-4">
             <div className="max-w-3xl mx-auto text-center">
               <h2 className="text-3xl md:text-4xl font-bold mb-6">
@@ -376,17 +376,13 @@ const ServiceAreaPage: React.FC<ServiceAreaPageProps> = ({ location }) => {
                 are happy with the work.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <CallButton
-                  size="lg"
-                  pageSection={`service_area_cta_${location.slug}`}
-                  className="bg-white text-blue-700 hover:bg-gray-100 hover:text-blue-800"
-                />
+                <CallButton size="lg" pageSection={`service_area_cta_${location.slug}`} />
                 <Link
                   to="/contact"
                   onClick={() => handleContactClick('cta_quote')}
-                  className="inline-flex items-center justify-center px-8 py-4 bg-transparent text-white font-semibold rounded-lg hover:bg-white/10 transition-colors border-2 border-white"
+                  className="inline-flex items-center justify-center px-8 py-4 bg-brand-gold-cta text-brand-navy-deep font-semibold rounded-lg hover:bg-brand-gold-cta-hover transition-colors shadow-md border-2 border-brand-gold-cta hover:border-brand-gold-cta-hover"
                 >
-                  Request a Quote
+                  Get a Free Quote
                   <ArrowRight className="ml-2 w-5 h-5" />
                 </Link>
               </div>

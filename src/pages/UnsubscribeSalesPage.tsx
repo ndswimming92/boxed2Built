@@ -42,7 +42,7 @@ const UnsubscribeSalesPage: React.FC = () => {
         <meta property="og:title" content="Unsubscribe from sales emails | Boxed2Built" />
       </Head>
       <Header />
-      <main className="pt-20">
+      <main className="pt-10 xl:pt-20">
         <section className="bg-gray-50 py-16">
           <div className="container mx-auto px-4">
             <div className="mx-auto max-w-lg rounded-lg border border-gray-200 bg-white p-8 text-center shadow-md">

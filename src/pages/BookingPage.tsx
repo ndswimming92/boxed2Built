@@ -763,7 +763,7 @@ function SignInGate({
           <title>Book a Time | Boxed2Built</title>
         </Head>
         <Header />
-        <main className="pt-28 sm:pt-20">
+        <main className="pt-18 sm:pt-10 xl:pt-20">
           <CenteredMessage
             fullScreen={false}
             icon={<CalendarDays className="w-6 h-6 text-slate-400" />}

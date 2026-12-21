@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import Breadcrumbs from '../components/ui/Breadcrumbs';
 import Header from '../components/layout/Header';
 import Footer from '../components/layout/Footer';
@@ -30,7 +31,7 @@ const GalleryPage: React.FC = () => {
         <meta name="twitter:description" content="See real furniture assembly results from Spring Hill, Franklin, and surrounding TN areas." />
       </Head>
       <Header />
-      <main className="pt-20">
+      <main className="pt-10 xl:pt-20">
         {/* Page Header */}
         <section className="bg-linear-to-br from-blue-50 to-gray-100 py-12">
           <div className="container mx-auto px-4">
@@ -147,8 +148,15 @@ const GalleryPage: React.FC = () => {
                 for a free quote.
               </p>
 
-              <div className="flex justify-center mb-6">
+              <div className="flex flex-col sm:flex-row gap-4 justify-center mb-6">
                 <CallButton size="lg" pageSection="gallery_page_cta" />
+                <Link
+                  to="/contact"
+                  className="inline-flex items-center justify-center px-8 py-4 bg-brand-gold-cta text-brand-navy-deep font-semibold rounded-lg hover:bg-brand-gold-cta-hover transition-colors shadow-md border-2 border-brand-gold-cta hover:border-brand-gold-cta-hover"
+                >
+                  Get a Free Quote
+                  <ArrowRight className="ml-2 w-5 h-5" />
+                </Link>
               </div>
               
               <p className="text-xs text-blue-50 font-medium">

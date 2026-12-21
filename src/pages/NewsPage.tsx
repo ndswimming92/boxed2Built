@@ -453,10 +453,10 @@ const NewsPage: React.FC = () => {
         <script type="application/ld+json">{JSON.stringify(NEWS_PAGE_SCHEMA)}</script>
       </Head>
       <Header />
-      <main className="pt-20">
+      <main className="pt-10 xl:pt-20">
         {/* Page Header */}
         {/* Kept short so the sales start near the top of the screen. The top
-            padding clears the fixed header, which is taller than main's pt-20. */}
+            padding clears the fixed header, which is taller than main's padding. */}
         <section className="bg-linear-to-br from-blue-50 to-gray-100 pt-12 pb-6 sm:pb-8">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto text-center">

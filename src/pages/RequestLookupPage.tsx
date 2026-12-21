@@ -162,7 +162,7 @@ const RequestLookupPage: React.FC = () => {
         <meta name="twitter:description" content="Look up your furniture assembly request details with Boxed2Built." />
       </Head>
       <Header />
-      <main className="pt-20 min-h-screen bg-gray-50">
+      <main className="pt-10 xl:pt-20 min-h-screen bg-gray-50">
         <section className="py-12 bg-linear-to-br from-blue-50 to-gray-100">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto">

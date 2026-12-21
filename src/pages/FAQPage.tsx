@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import EnhancedLocalBusinessSchema from '../components/seo/EnhancedLocalBusinessSchema';
 import FAQSchema from '../components/seo/FAQSchema';
 import Breadcrumbs from '../components/ui/Breadcrumbs';
@@ -67,7 +68,7 @@ const FAQPage: React.FC = () => {
       />
       <FAQSchema faqs={allFAQs} />
       <Header />
-      <main className="pt-20">
+      <main className="pt-10 xl:pt-20">
         <section className="bg-linear-to-br from-blue-50 to-gray-100 py-12">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto text-center">
@@ -203,7 +204,7 @@ const FAQPage: React.FC = () => {
           </div>
         </section>
 
-        <section className="py-12 bg-linear-to-br from-brand-navy to-brand-navy-deep text-white">
+        <section className="py-12 bg-brand-navy-deep text-white">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto text-center">
               <h2 className="text-2xl md:text-3xl font-bold mb-4">Still Have Questions?</h2>
@@ -211,8 +212,15 @@ const FAQPage: React.FC = () => {
                 We're here to help! Contact us today for personalized answers and a free consultation.
               </p>
 
-              <div className="flex justify-center mb-6">
+              <div className="flex flex-col sm:flex-row gap-4 justify-center mb-6">
                 <CallButton size="lg" pageSection="faq_page_cta" />
+                <Link
+                  to="/contact"
+                  className="inline-flex items-center justify-center px-8 py-4 bg-brand-gold-cta text-brand-navy-deep font-semibold rounded-lg hover:bg-brand-gold-cta-hover transition-colors shadow-md border-2 border-brand-gold-cta hover:border-brand-gold-cta-hover"
+                >
+                  Get a Free Quote
+                  <ArrowRight className="ml-2 w-5 h-5" />
+                </Link>
               </div>
 
               <button

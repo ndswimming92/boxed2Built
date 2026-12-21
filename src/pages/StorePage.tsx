@@ -95,7 +95,7 @@ const StorePage: React.FC = () => {
 
       <Header />
 
-      <main className="pt-40 pb-20">
+      <main className="pt-30 xl:pt-40 pb-20">
         <section className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="text-center">
             <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-blue-50 px-4 py-1.5 text-sm font-medium text-blue-700">
@@ -183,7 +183,7 @@ const StorePage: React.FC = () => {
             )}
           </div>
 
-          <div className="mt-16 rounded-3xl bg-linear-to-br from-brand-navy-deep via-brand-navy-dark to-brand-navy px-6 py-10 text-center text-white sm:px-10">
+          <div className="mt-16 rounded-3xl bg-brand-navy-deep px-6 py-10 text-center text-white sm:px-10">
             <h2 className="text-2xl font-bold sm:text-3xl">Want something custom printed?</h2>
             <p className="mx-auto mt-3 max-w-2xl text-blue-100">
               Replacement parts, jigs, signage, party favors, branded pieces for your business — if

@@ -262,32 +262,10 @@ const Testimonials: React.FC = () => {
 
         {/* Carousel Container */}
         <div className="relative max-w-[980px] mx-auto">
-          {/* Navigation Buttons */}
-          {showNav && (
-            <>
-              <button
-                onClick={goToPrevious}
-                className="absolute -left-2 top-[42%] -translate-y-1/2 z-20 flex h-12 w-12 items-center justify-center rounded-full bg-white border border-gray-200 text-gray-700 shadow-md transition hover:shadow-lg hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
-                aria-label="Previous review"
-                type="button"
-              >
-                <ChevronLeft size={22} />
-              </button>
-
-              <button
-                onClick={goToNext}
-                className="absolute -right-2 top-[42%] -translate-y-1/2 z-20 flex h-12 w-12 items-center justify-center rounded-full bg-white border border-gray-200 text-gray-700 shadow-md transition hover:shadow-lg hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
-                aria-label="Next review"
-                type="button"
-              >
-                <ChevronRight size={22} />
-              </button>
-            </>
-          )}
-
-          {/* Peek cards */}
+          {/* Peek cards. The heights are the smallest that fit a full 5-line
+              review at each width; narrow phones wrap the reviewer's name. */}
           <div
-            className="relative h-[388px] overflow-hidden"
+            className="relative h-[326px] min-[360px]:h-[308px] sm:h-[268px] overflow-hidden"
             aria-live={isAutoScrolling ? 'off' : 'polite'}
           >
             {cards.map(({ review, isCenter, wrapStyle }) => (
@@ -302,55 +280,63 @@ const Testimonials: React.FC = () => {
             ))}
           </div>
 
-          {/* Dots */}
+          {/* Dots, with the arrows either side on phones. From sm up the arrows
+              sit at the sides of the card instead (134px = half its height). */}
           {showNav && (
-            <div className="flex justify-center gap-2 mt-5">
-              {REVIEWS.map((_, index) => (
-                <button
-                  key={index}
-                  onClick={() => goToSlide(index)}
-                  className="flex items-center p-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 rounded-full"
-                  aria-label={`Go to review ${index + 1}`}
-                  aria-current={index === currentIndex ? 'true' : undefined}
-                  type="button"
-                >
-                  <span
-                    className={`block h-2 rounded-full transition-all duration-200 ${
-                      index === currentIndex ? 'w-[22px] bg-blue-600' : 'w-2 bg-gray-300'
-                    }`}
-                  />
-                </button>
-              ))}
+            <div className="flex items-center justify-center gap-2 mt-5">
+              <button
+                onClick={goToPrevious}
+                className="sm:absolute sm:-left-2 sm:top-[134px] sm:-translate-y-1/2 sm:z-20 flex h-11 w-11 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-full bg-white border border-gray-200 text-gray-700 shadow-md transition hover:shadow-lg hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+                aria-label="Previous review"
+                type="button"
+              >
+                <ChevronLeft size={22} />
+              </button>
+
+              <div className="flex flex-wrap justify-center sm:gap-2">
+                {REVIEWS.map((_, index) => (
+                  <button
+                    key={index}
+                    onClick={() => goToSlide(index)}
+                    className="flex items-center p-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 rounded-full"
+                    aria-label={`Go to review ${index + 1}`}
+                    aria-current={index === currentIndex ? 'true' : undefined}
+                    type="button"
+                  >
+                    <span
+                      className={`block h-2 rounded-full transition-all duration-200 ${
+                        index === currentIndex ? 'w-[22px] bg-brand-navy' : 'w-2 bg-gray-300'
+                      }`}
+                    />
+                  </button>
+                ))}
+              </div>
+
+              <button
+                onClick={goToNext}
+                className="sm:absolute sm:-right-2 sm:top-[134px] sm:-translate-y-1/2 sm:z-20 flex h-11 w-11 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-full bg-white border border-gray-200 text-gray-700 shadow-md transition hover:shadow-lg hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+                aria-label="Next review"
+                type="button"
+              >
+                <ChevronRight size={22} />
+              </button>
             </div>
           )}
 
           {/* Auto-scroll progress bar (hidden for reduced motion) */}
           {!prefersReducedMotion && showNav && (
-            <>
-              <div className="max-w-[220px] mx-auto mt-3.5 h-[3px] rounded-full bg-gray-200 overflow-hidden">
-                {isAutoScrolling && (
-                  <div
-                    key={`${currentIndex}-${cycleId}`}
-                    className="h-full rounded-full bg-blue-600"
-                    style={{
-                      width: '0%',
-                      animation: `rc-fill ${AUTOSCROLL_MS}ms linear forwards`,
-                    }}
-                  />
-                )}
-              </div>
-
-              <div className="flex justify-center mt-2.5">
-                <div className="flex items-center gap-1.5 text-xs text-gray-500">
-                  <span
-                    className={`w-[7px] h-[7px] rounded-full ${
-                      isAutoScrolling ? 'bg-green-500 animate-pulse' : 'bg-gray-400'
-                    }`}
-                  />
-                  {isAutoScrolling ? 'Auto-scrolling' : 'Paused'}
-                </div>
-              </div>
-            </>
+            <div className="max-w-[220px] mx-auto mt-3.5 h-[3px] rounded-full bg-gray-200 overflow-hidden">
+              {isAutoScrolling && (
+                <div
+                  key={`${currentIndex}-${cycleId}`}
+                  className="h-full rounded-full bg-brand-navy"
+                  style={{
+                    width: '0%',
+                    animation: `rc-fill ${AUTOSCROLL_MS}ms linear forwards`,
+                  }}
+                />
+              )}
+            </div>
           )}
         </div>
 

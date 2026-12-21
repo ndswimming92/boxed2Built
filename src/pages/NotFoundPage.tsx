@@ -35,7 +35,7 @@ const NotFoundPage: React.FC = () => (
 
     <Header />
 
-    <main className="pt-20">
+    <main className="pt-10 xl:pt-20">
       <section className="py-16 sm:py-24">
         <div className="container mx-auto px-4">
           <div className="mx-auto max-w-2xl text-center">

@@ -1,18 +1,56 @@
-import React from 'react';
-import { Check, Phone, Mail, Clock, Sparkles } from 'lucide-react';
+import React, { useId, useState } from 'react';
+import { Check, ChevronDown, Phone, Mail, Clock, Sparkles } from 'lucide-react';
 import SkeletonCard from '../ui/SkeletonCard';
 import InternalLink from '../ui/InternalLink';
 import { trackEvent } from '../../utils/analytics';
 import { useBusinessDataWithFallback } from '../../hooks/useBusinessData';
 import { formatPhoneForDisplay } from '../../services/communicationService';
 
-const CARD_ACCENTS = [
-  { border: 'border-t-brand-gold-cta', bg: 'bg-linear-to-br from-blue-50 to-white', includedBg: 'bg-blue-50/80', includedBorder: 'border-blue-200', check: 'text-blue-600', priceBg: 'bg-brand-navy-deep' },
-  { border: 'border-t-brand-gold-cta', bg: 'bg-linear-to-br from-teal-50 to-white', includedBg: 'bg-teal-50/80', includedBorder: 'border-teal-200', check: 'text-teal-600', priceBg: 'bg-brand-navy-deep' },
-  { border: 'border-t-brand-gold-cta', bg: 'bg-linear-to-br from-emerald-50 to-white', includedBg: 'bg-emerald-50/80', includedBorder: 'border-emerald-200', check: 'text-emerald-600', priceBg: 'bg-brand-navy-deep' },
-  { border: 'border-t-brand-gold-cta', bg: 'bg-linear-to-br from-amber-50 to-white', includedBg: 'bg-amber-50/80', includedBorder: 'border-amber-200', check: 'text-amber-600', priceBg: 'bg-brand-navy-deep' },
-  { border: 'border-t-brand-gold-cta', bg: 'bg-linear-to-br from-sky-50 to-white', includedBg: 'bg-sky-50/80', includedBorder: 'border-sky-200', check: 'text-sky-600', priceBg: 'bg-brand-navy-deep' },
-];
+const CARD_ACCENT = { border: 'border-t-brand-gold-cta', bg: 'bg-white', includedBg: 'bg-gray-50', includedBorder: 'border-gray-200', check: 'text-brand-navy-deep', priceBg: 'bg-brand-navy-deep' };
+
+/* On phones the list starts closed behind a tap row so the price cards stay
+   short; from sm up it is always open. The items are always in the page. */
+const IncludedList: React.FC<{ items: string[]; accent: typeof CARD_ACCENT; serviceName: string }> = ({
+  items,
+  accent,
+  serviceName,
+}) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const listId = useId();
+
+  return (
+    <div className={`rounded-lg sm:p-4 ${accent.includedBg} border ${accent.includedBorder}`}>
+      <button
+        type="button"
+        onClick={() => setIsOpen(!isOpen)}
+        aria-expanded={isOpen}
+        aria-controls={listId}
+        className="sm:hidden flex w-full min-h-[44px] items-center justify-between rounded-lg px-4 py-2.5 text-left text-sm font-bold text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+      >
+        <span>
+          What's Included<span className="sr-only"> in {serviceName}</span>
+        </span>
+        <ChevronDown
+          size={18}
+          className={`shrink-0 text-gray-600 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+          aria-hidden="true"
+        />
+      </button>
+      <p className="hidden sm:block text-sm font-bold text-gray-900 mb-3">What's Included:</p>
+      <ul
+        id={listId}
+        className={`${isOpen ? 'block' : 'hidden'} px-4 pt-1 pb-4 sm:block sm:p-0 text-sm text-gray-700 space-y-2`}
+      >
+        {items.map((item, idx) => (
+          <li key={idx} className="flex items-start gap-2.5">
+            <Check size={15} className={`${accent.check} mt-0.5 shrink-0`} strokeWidth={3} />
+            <span>{item}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+};
 
 const Services: React.FC = () => {
   const { data: businessData, loading } = useBusinessDataWithFallback();
@@ -87,8 +125,8 @@ const Services: React.FC = () => {
               />
             ))
           ) : (
-            services?.map((service, index) => {
-              const accent = CARD_ACCENTS[index % CARD_ACCENTS.length];
+            services?.map((service) => {
+              const accent = CARD_ACCENT;
               const isPopular = service.id === '3';
               return (
                 <div
@@ -107,7 +145,7 @@ const Services: React.FC = () => {
                     <h3 className="text-lg font-bold text-gray-900 mb-2">{service.type}</h3>
                     <p className="text-gray-600 mb-5 leading-relaxed">{service.description}</p>
 
-                    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-end mb-5 pb-5 border-b border-gray-200/80">
+                    <div className="flex flex-row justify-between items-end gap-4 mb-5 pb-5 border-b border-gray-200/80">
                       <div>
                         <span className="block text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">Starting at</span>
                         <span className={`inline-block text-2xl font-extrabold text-white ${accent.priceBg} px-3 py-1 rounded-lg`}>
@@ -116,7 +154,7 @@ const Services: React.FC = () => {
                       </div>
 
                       {(service.minPrice !== null || service.maxPrice !== null) && (
-                        <div className="mt-3 sm:mt-0 text-right">
+                        <div className="text-right">
                           <span className="block text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">Typical Range</span>
                           <span className="inline-block font-semibold text-gray-800 bg-gray-100 px-3 py-1 rounded-lg text-sm">
                             {service.minPrice !== null && service.maxPrice !== null
@@ -130,17 +168,7 @@ const Services: React.FC = () => {
                     </div>
 
                     {service.includedItems && service.includedItems.length > 0 && (
-                      <div className={`rounded-lg p-4 ${accent.includedBg} border ${accent.includedBorder}`}>
-                        <p className="text-sm font-bold text-gray-900 mb-3">What's Included:</p>
-                        <ul className="text-sm text-gray-700 space-y-2">
-                          {service.includedItems.map((item, idx) => (
-                            <li key={idx} className="flex items-start gap-2.5">
-                              <Check size={15} className={`${accent.check} mt-0.5 shrink-0`} strokeWidth={3} />
-                              <span>{item}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
+                      <IncludedList items={service.includedItems} accent={accent} serviceName={service.type} />
                     )}
 
                     <p className="mt-4 text-xs text-gray-400 italic">
@@ -154,7 +182,7 @@ const Services: React.FC = () => {
         </div>
 
         {/* Enhanced CTA Section with more local keywords */}
-        <div className="bg-linear-to-r from-brand-navy to-brand-navy-deep text-white p-8 rounded-lg shadow-lg mb-8">
+        <div className="bg-brand-navy-deep text-white p-8 rounded-lg shadow-lg mb-8">
           <div className="text-center mb-8">
               <InternalLink href="/about" trackingCategory="services_info">
             <p className="text-blue-50 text-lg max-w-3xl mx-auto">
@@ -171,7 +199,7 @@ const Services: React.FC = () => {
           <div className="flex flex-col md:flex-row gap-4 justify-center items-center mb-4">
             <a
               href={`tel:${phoneRaw}`}
-              className="bg-brand-gold-cta hover:bg-brand-gold-cta-hover text-brand-navy-deep px-6 py-3 rounded-lg font-medium shadow-md transition-colors flex items-center justify-center"
+              className="bg-brand-teal-cta hover:bg-brand-teal-cta-hover text-white px-6 py-3 rounded-lg font-medium shadow-md transition-colors flex items-center justify-center"
             >
               <Phone size={20} className="mr-2" />
               Call {phoneDisplay}
@@ -179,7 +207,7 @@ const Services: React.FC = () => {
             <a
               href="#"
               onClick={(e) => { e.preventDefault(); handleEmailClick(); }}
-              className="bg-brand-teal-cta hover:bg-brand-teal-cta-hover text-white px-6 py-3 rounded-lg font-medium shadow-md transition-colors flex items-center justify-center"
+              className="bg-brand-gold-cta hover:bg-brand-gold-cta-hover text-brand-navy-deep px-6 py-3 rounded-lg font-medium shadow-md transition-colors flex items-center justify-center"
             >
               <Mail size={20} className="mr-2" />
               Email Quote

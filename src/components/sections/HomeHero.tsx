@@ -83,7 +83,7 @@ const HomeHero: React.FC = () => {
 
   if (loading) {
     return (
-      <section className="relative pt-20 pb-6 md:pt-24 md:pb-12 bg-[#0E2748]">
+      <section className="relative pt-10 pb-6 md:pt-14 md:pb-12 xl:pt-24 bg-[#0E2748]">
         <div className="container mx-auto px-4">
           <div className="max-w-6xl mx-auto animate-pulse">
             <h1 className="sr-only">Furniture Assembly in Spring Hill, TN</h1>
@@ -117,7 +117,7 @@ const HomeHero: React.FC = () => {
   };
 
   return (
-    <section className="relative pt-20 pb-0 md:pt-24 md:pb-0 bg-[#0E2748] text-white overflow-hidden">
+    <section className="relative pt-10 pb-0 md:pt-14 md:pb-0 xl:pt-24 bg-[#0E2748] text-white overflow-hidden">
       <div className="container mx-auto px-4 relative z-10">
         <div className="max-w-6xl mx-auto pt-6 pb-12 md:pt-10 md:pb-16 lg:pb-20">
           <div className="flex flex-col lg:flex-row items-center gap-10 lg:gap-16">
