@@ -15,6 +15,13 @@ import { LOCAL_SEO_CONTENT, getFaqContentWithPhone } from '../constants/localSEO
 import { formatPhoneForDisplay, formatPhoneForSchema } from '../utils/phoneFormatting';
 import { useBusinessLoaderData } from '../hooks/useBusinessLoaderData';
 
+// Anchor id for each FAQ category. "build-day-process" is kept because other
+// pages link to it.
+const faqSectionId = (category: string): string =>
+  category === 'What to Expect on Build Day'
+    ? 'build-day-process'
+    : `faq-${category.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+
 const FAQPage: React.FC = () => {
   const businessData = useBusinessLoaderData();
 
@@ -105,13 +112,28 @@ const FAQPage: React.FC = () => {
         <section className="py-12 bg-white">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto">
+              <nav aria-label="FAQ sections" className="mb-10">
+                <ul className="flex flex-wrap gap-2">
+                  {faqContent.map((category) => (
+                    <li key={category.category}>
+                      <a
+                        href={`#${faqSectionId(category.category)}`}
+                        className="inline-flex min-h-[44px] items-center rounded-full border border-gray-300 bg-white px-4 text-sm font-medium text-brand-navy-deep hover:border-brand-navy-deep hover:bg-gray-50 transition-colors"
+                      >
+                        {category.category}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+
               {faqContent.map((category, categoryIndex) => (
                 <div
                   key={categoryIndex}
-                  className="mb-12"
-                  id={category.category === "What to Expect on Build Day" ? "build-day-process" : undefined}
+                  className="mb-12 scroll-mt-32"
+                  id={faqSectionId(category.category)}
                 >
-                  <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-6 pb-3 border-b-2 border-blue-600">
+                  <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-6 pb-3 border-b-2 border-brand-gold-cta">
                     {category.category}
                   </h2>
 
