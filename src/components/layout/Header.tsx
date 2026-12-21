@@ -248,6 +248,7 @@ const Header: React.FC = () => {
 
   return (
     <header
+      data-site-header
       ref={headerRef}
       className={`fixed left-0 right-0 z-50 transition-all duration-300
         ${isScrolled ? 'bg-white/95 py-2 shadow-md' : 'bg-white py-2 xl:py-4 shadow-sm'}

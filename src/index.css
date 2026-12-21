@@ -12,6 +12,20 @@
   }
 }
 
+/* Split public page titles into even lines so no single word is left alone on
+   the last one. Scoped to pages under the public site header, because admin and
+   the portal share this stylesheet. */
+@layer base {
+  [data-site-header] ~ main :is(h1, h2) {
+    text-wrap: balance;
+  }
+
+  /* Taglines nested in a title (Home, Gift Cards) keep their own line breaks. */
+  [data-site-header] ~ main :is(h1, h2) > .block {
+    text-wrap: wrap;
+  }
+}
+
 /* Fonts are loaded via Google Fonts in index.html */
 
 /* Custom animations */
