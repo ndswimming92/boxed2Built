@@ -61,7 +61,7 @@ const ContactPage: React.FC = () => {
       <Header />
       <main className="pt-20">
         {/* Page Header */}
-        <section className="bg-linear-to-br from-blue-50 to-gray-100 py-12">
+        <section className="bg-linear-to-br from-blue-50 to-gray-100 py-8 sm:py-12">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto text-center">
               <Breadcrumbs 
@@ -72,11 +72,11 @@ const ContactPage: React.FC = () => {
                 className="mb-6"
               />
               
-              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-6">
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-4 sm:mb-6">
   Furniture Assembly & Handyman Services in Spring Hill, TN
 </h1>
 
-<p className="text-lg sm:text-xl text-left sm:text-center text-gray-600 mb-8">
+<p className="text-lg sm:text-xl text-left sm:text-center text-gray-600 mb-2 sm:mb-8">
   Need help with furniture assembly in Spring Hill, TN? Boxed2Built offers reliable IKEA, Target, and Walmart assembly, plus wall mounting and small handyman services.
   Reach out for a free quote and scheduling in Spring Hill and nearby areas like Thompson’s Station, Franklin, and Columbia.
 </p>
@@ -92,7 +92,7 @@ const ContactPage: React.FC = () => {
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 justify-center">
                 
                 {/* Contact Details */}
-                <div>
+                <div className="order-2 lg:order-1">
                   <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-8">Get In Touch</h2>
                   
                   <div className="space-y-6 mb-8">
@@ -193,7 +193,7 @@ const ContactPage: React.FC = () => {
                 </div>
 
                 {/* Contact Form */}
-                <div>
+                <div className="order-1 lg:order-2">
                   <BookingCallout
                     pageSection="contact_page"
                     body="Skip the back-and-forth — see the days and start times we actually have open and take one. You'll get an email as soon as it's confirmed."
