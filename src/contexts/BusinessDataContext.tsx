@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState, useCallback, startTransition, ReactNode } from 'react';
 import { CompleteBusinessData } from '../lib/supabase';
+import { sameHeadings } from '../utils/pageHeadings';
 import { fetchBusinessData, primeBusinessDataCache } from '../hooks/businessDataStore';
 
 export interface BusinessDataContextValue {
@@ -56,7 +57,8 @@ export function BusinessDataProvider({ initialData, children }: BusinessDataProv
         prev.paymentMethods.length === fresh.paymentMethods.length &&
         prev.socialMedia.length === fresh.socialMedia.length &&
         prev.attributes.length === fresh.attributes.length &&
-        prev.reviews[0]?.id === fresh.reviews[0]?.id
+        prev.reviews[0]?.id === fresh.reviews[0]?.id &&
+        sameHeadings(prev.pageHeadings, fresh.pageHeadings)
       ) {
         return prev;
       }

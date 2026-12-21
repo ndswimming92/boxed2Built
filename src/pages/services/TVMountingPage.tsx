@@ -18,6 +18,8 @@ import { formatPhoneForDisplay } from '../../services/communicationService';
 import { LOCAL_SEO_CONTENT, FAQ_CONTENT } from '../../constants/localSEO';
 import { useBusinessLoaderData } from '../../hooks/useBusinessLoaderData';
 import { SERVICE_LOCATIONS, locationLabel, locationPath } from '../../constants/serviceLocations';
+import { usePageH1 } from '../../hooks/usePageH1';
+import { PAGE_H1S } from '../../constants/pageH1s';
 
 const TV_MOUNTING_SERVICES = [
   {
@@ -43,6 +45,7 @@ const TV_MOUNTING_SERVICES = [
 ];
 
 const TVMountingPage: React.FC = () => {
+  const h1 = usePageH1('/services/tv-mounting', PAGE_H1S['/services/tv-mounting']);
   const businessData = useBusinessLoaderData();
   const phoneDisplay = formatPhoneForDisplay((businessData?.info?.phone || '+16154034538').replace(/^\+1/, ''));
 
@@ -120,9 +123,7 @@ const TVMountingPage: React.FC = () => {
             />
 
             <div className="max-w-4xl mx-auto text-center mt-8">
-              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-6">
-                Professional TV Mounting Service in Spring Hill, TN
-              </h1>
+              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-6">{h1}</h1>
               <p className="text-xl md:text-2xl text-gray-700 mb-8 leading-relaxed">
                 Expert TV installation for all sizes and wall types. Safe, secure mounting with cable management included. Same-day service available.
               </p>

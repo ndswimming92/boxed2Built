@@ -32,6 +32,8 @@ import { useBusinessDataWithFallback } from '../hooks/useBusinessData';
 import { calculateRatingStats } from '../utils/ratingCalculations';
 import { formatPhoneForDisplay } from '../services/communicationService';
 import type { GiftCardDeliveryType } from '../types/giftCard';
+import { usePageH1 } from '../hooks/usePageH1';
+import { PAGE_H1S } from '../constants/pageH1s';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -70,6 +72,7 @@ function coverageHint(dollars: number): string {
 }
 
 const GiftCardsPage: React.FC = () => {
+  const h1 = usePageH1('/gift-cards', PAGE_H1S['/gift-cards']);
   const [form, setForm] = useState<FormState>(initialForm);
   const [customMode, setCustomMode] = useState(false);
   const [customInput, setCustomInput] = useState('');
@@ -219,7 +222,7 @@ const GiftCardsPage: React.FC = () => {
                     <Gift className="w-3.5 h-3.5" aria-hidden="true" /> Gift Cards
                   </span>
                   <h1 className="text-[2.25rem] leading-[1.08] md:text-5xl lg:text-[3.5rem] font-extrabold tracking-tight text-white mb-4 md:mb-5">
-                    Give the Gift of a Finished Room
+                    {h1}
                     <span className="block mt-3 md:mt-4 text-xl md:text-2xl lg:text-[1.65rem] leading-snug font-medium tracking-normal text-[#D7DFEC]">
                       Assembly, Mounting &amp; Setup Credit{' '}
                       <span className="font-bold text-white border-b-[3px] border-[#D9A441] pb-0.5 whitespace-nowrap">

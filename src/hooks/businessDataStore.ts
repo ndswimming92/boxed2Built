@@ -44,7 +44,8 @@ const fetchBusinessDataFromSupabase = async (): Promise<CompleteBusinessData | n
     { data: paymentMethods },
     { data: socialMedia },
     { data: reviews },
-    { data: attributes }
+    { data: attributes },
+    { data: pageHeadings }
   ] = await Promise.all([
     supabase
       .from('business_address')
@@ -88,7 +89,12 @@ const fetchBusinessDataFromSupabase = async (): Promise<CompleteBusinessData | n
     supabase
       .from('business_attributes')
       .select('*')
-      .eq('business_id', businessInfo.id)
+      .eq('business_id', businessInfo.id),
+    supabase
+      .from('page_heading_options')
+      .select('page_path, heading')
+      .eq('organization_id', businessInfo.organization_id)
+      .eq('is_live', true)
   ]);
 
   const dayOrder = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -105,7 +111,9 @@ const fetchBusinessDataFromSupabase = async (): Promise<CompleteBusinessData | n
     paymentMethods: paymentMethods || [],
     socialMedia: socialMedia || [],
     reviews: reviews || [],
-    attributes: attributes || []
+    attributes: attributes || [],
+    // A failed read must not swap a live heading back to the built-in one.
+    pageHeadings: pageHeadings ?? cachedBusinessData?.pageHeadings ?? []
   };
 
   cachedBusinessData = completeData;

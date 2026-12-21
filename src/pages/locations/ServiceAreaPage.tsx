@@ -31,6 +31,7 @@ import {
   locationUrl,
 } from '../../constants/serviceLocations';
 import { SERVICE_LANDING_PAGES } from '../../constants/serviceLandingPages';
+import { usePageH1 } from '../../hooks/usePageH1';
 
 interface ServiceAreaPageProps {
   location: ServiceLocation;
@@ -55,6 +56,7 @@ const CORE_SERVICE_LINKS = [
 ];
 
 const ServiceAreaPage: React.FC<ServiceAreaPageProps> = ({ location }) => {
+  const h1 = usePageH1(`/service-areas/${location.slug}`, location.h1);
   const businessData = useBusinessLoaderData();
   const phoneDisplay = formatPhoneForDisplay(
     (businessData?.info?.phone || '+16154034538').replace(/^\+1/, ''),
@@ -122,9 +124,7 @@ const ServiceAreaPage: React.FC<ServiceAreaPageProps> = ({ location }) => {
                 {location.county}
                 {location.isHomeBase && ' · Our home base'}
               </p>
-              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-6">
-                {location.h1}
-              </h1>
+              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-6">{h1}</h1>
               <p className="text-xl md:text-2xl text-gray-700 mb-8 leading-relaxed">
                 {location.heroSubtitle}
               </p>

@@ -22,8 +22,11 @@ import { formatPhoneForDisplay } from '../services/communicationService';
 import { LOCAL_SEO_CONTENT } from '../constants/localSEO';
 import { useBusinessLoaderData } from '../hooks/useBusinessLoaderData';
 import { hostRoomPriceLabel } from '../constants/hostPartners';
+import { usePageH1 } from '../hooks/usePageH1';
+import { PAGE_H1S } from '../constants/pageH1s';
 
 const PartnersPage: React.FC = () => {
+  const h1 = usePageH1('/partners', PAGE_H1S['/partners']);
   const businessData = useBusinessLoaderData();
   const phoneDisplay = formatPhoneForDisplay((businessData?.info?.phone || '+16154034538').replace(/^\+1/, ''));
 
@@ -143,9 +146,7 @@ const PartnersPage: React.FC = () => {
                 className="mb-6"
               />
 
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-6">
-                Partner with Boxed2Built
-              </h1>
+              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-6">{h1}</h1>
 
               <p className="text-base sm:text-lg md:text-2xl text-gray-600 mb-8 max-w-3xl mx-auto leading-relaxed">
                 Give your clients a stress-free move-in. We assemble furniture so buyers enjoy their new home day one.

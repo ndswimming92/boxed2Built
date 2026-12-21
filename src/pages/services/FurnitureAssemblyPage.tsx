@@ -19,8 +19,11 @@ import { LOCAL_SEO_CONTENT, PRIMARY_SERVICES, FAQ_CONTENT } from '../../constant
 import { useBusinessLoaderData } from '../../hooks/useBusinessLoaderData';
 import { SERVICE_LOCATIONS, locationLabel, locationPath } from '../../constants/serviceLocations';
 import { MARKETING_IMAGES, HALF_COLUMN_SIZES } from '../../constants/marketingImages';
+import { usePageH1 } from '../../hooks/usePageH1';
+import { PAGE_H1S } from '../../constants/pageH1s';
 
 const FurnitureAssemblyPage: React.FC = () => {
+  const h1 = usePageH1('/services/furniture-assembly', PAGE_H1S['/services/furniture-assembly']);
   const businessData = useBusinessLoaderData();
   const phoneDisplay = formatPhoneForDisplay((businessData?.info?.phone || '+16154034538').replace(/^\+1/, ''));
 
@@ -88,9 +91,7 @@ const FurnitureAssemblyPage: React.FC = () => {
             <div className="max-w-6xl mx-auto mt-8">
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
                 <div className="text-center lg:text-left">
-                  <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-4">
-                    Furniture Assembly in Spring Hill, TN
-                  </h1>
+                  <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-4">{h1}</h1>
                   <p className="text-xl font-medium text-brand-navy-deep mb-4">
                     Got furniture in a box? We build it.
                   </p>

@@ -34,6 +34,8 @@ import {
   type TopicFilter,
 } from '../utils/news';
 import type { NewsItem, SaleFilterRow } from '../types/news';
+import { usePageH1 } from '../hooks/usePageH1';
+import { PAGE_H1S } from '../constants/pageH1s';
 
 const NEWS_PAGE_SCHEMA = {
   '@context': 'https://schema.org',
@@ -211,6 +213,7 @@ const NewsCard: React.FC<{ item: NewsItem }> = ({ item }) => {
 };
 
 const NewsPage: React.FC = () => {
+  const h1 = usePageH1('/news', PAGE_H1S['/news']);
   const search = useSyncExternalStore(subscribeToLocation, getSearch, getServerSearch);
   // False while hydrating, so the first load waits for the real page link.
   const hydrated = useSyncExternalStore(subscribeNever, () => true, () => false);
@@ -474,9 +477,7 @@ const NewsPage: React.FC = () => {
                 <span className="h-2 w-2 rounded-full bg-emerald-600" aria-hidden="true" />
                 Updated daily
               </p>
-              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-3">
-                Furniture Deals &amp; Sales Near Spring Hill, TN
-              </h1>
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-3">{h1}</h1>
               <p className="text-base sm:text-lg text-left sm:text-center text-gray-600 mb-4">
                 The best place to find furniture deals and sales, checked and updated every
                 day. See what is on sale now at stores in and around Spring Hill, TN, and

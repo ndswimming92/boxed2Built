@@ -170,7 +170,8 @@ async function fetchBusinessDataAtBuildTime(): Promise<CompleteBusinessData> {
       { data: socialMedia },
       { data: reviews },
       { data: attributes },
-      { data: completedJobs }
+      { data: completedJobs },
+      { data: pageHeadings, error: headingsError }
     ] = await Promise.all([
       client.from('business_address').select('*').eq('business_id', businessInfo.id).maybeSingle(),
       client.from('service_areas').select('*').eq('business_id', businessInfo.id).eq('is_active', true).order('priority', { ascending: true }),
@@ -180,8 +181,13 @@ async function fetchBusinessDataAtBuildTime(): Promise<CompleteBusinessData> {
       client.from('social_media').select('*').eq('business_id', businessInfo.id).eq('is_active', true).order('display_order', { ascending: true }),
       client.from('customer_reviews').select('*').eq('business_id', businessInfo.id).eq('is_active', true).order('date_published', { ascending: false }),
       client.from('business_attributes').select('*').eq('business_id', businessInfo.id),
-      client.from('jobs').select('hours_worked').eq('business_id', businessInfo.id).eq('is_active', true).eq('is_test', false).not('date_completed', 'is', null)
+      client.from('jobs').select('hours_worked').eq('business_id', businessInfo.id).eq('is_active', true).eq('is_test', false).not('date_completed', 'is', null),
+      client.from('page_heading_options').select('page_path, heading').eq('organization_id', businessInfo.organization_id).eq('is_live', true)
     ]);
+
+    if (headingsError) {
+      console.warn('[SSG] Could not read page headings, using the built-in ones:', headingsError.message);
+    }
 
     // Calculate live hours saved from completed jobs (overrides the stored field)
     const liveHoursSaved = (completedJobs || []).reduce(
@@ -206,7 +212,8 @@ async function fetchBusinessDataAtBuildTime(): Promise<CompleteBusinessData> {
       paymentMethods: paymentMethods || [],
       socialMedia: socialMedia || [],
       reviews: reviews || [],
-      attributes: attributes || []
+      attributes: attributes || [],
+      pageHeadings: pageHeadings || []
     };
   } catch (err) {
     console.warn('[SSG] Error fetching business data, using fallback:', err);

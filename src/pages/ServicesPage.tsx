@@ -18,8 +18,11 @@ import { Head } from 'vite-react-ssg';
 import { LOCAL_SEO_CONTENT, FAQ_CONTENT } from '../constants/localSEO';
 import { useBusinessLoaderData } from '../hooks/useBusinessLoaderData';
 import { MARKETING_IMAGES, HALF_COLUMN_SIZES } from '../constants/marketingImages';
+import { usePageH1 } from '../hooks/usePageH1';
+import { PAGE_H1S } from '../constants/pageH1s';
 
 const ServicesPage: React.FC = () => {
+  const h1 = usePageH1('/services', PAGE_H1S['/services']);
   const businessData = useBusinessLoaderData();
 
   // Get high-value FAQ questions for services page
@@ -90,9 +93,7 @@ const ServicesPage: React.FC = () => {
                 className="mb-6"
               />
 
-              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-6">
-                Furniture Assembly Services in Spring Hill, TN
-              </h1>
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-6">{h1}</h1>
 
               <div className="space-y-6">
                 <p className="text-lg sm:text-xl text-left sm:text-center text-gray-600">

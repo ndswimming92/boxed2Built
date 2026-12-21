@@ -14,8 +14,11 @@ import { Head } from 'vite-react-ssg';
 import { LOCAL_SEO_CONTENT, getFaqContentWithPhone } from '../constants/localSEO';
 import { formatPhoneForDisplay, formatPhoneForSchema } from '../utils/phoneFormatting';
 import { useBusinessLoaderData } from '../hooks/useBusinessLoaderData';
+import { usePageH1 } from '../hooks/usePageH1';
+import { PAGE_H1S } from '../constants/pageH1s';
 
 const FAQPage: React.FC = () => {
+  const h1 = usePageH1('/faq', PAGE_H1S['/faq']);
   const businessData = useBusinessLoaderData();
 
   const phone = formatPhoneForSchema(businessData?.info?.phone);
@@ -80,9 +83,7 @@ const FAQPage: React.FC = () => {
                 className="mb-6"
               />
 
-              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-6">
-  Furniture Assembly FAQs in Spring Hill, TN
-</h1>
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-6">{h1}</h1>
 
 <p className="text-lg sm:text-xl text-left sm:text-center text-gray-600 mb-8">
   Find answers to common questions about our{' '}

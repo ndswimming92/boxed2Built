@@ -12,8 +12,11 @@ import { Head } from 'vite-react-ssg';
 import { LOCAL_SEO_CONTENT } from '../constants/localSEO';
 import { useBusinessLoaderData } from '../hooks/useBusinessLoaderData';
 import { MARKETING_IMAGES, HALF_COLUMN_SIZES } from '../constants/marketingImages';
+import { usePageH1 } from '../hooks/usePageH1';
+import { PAGE_H1S } from '../constants/pageH1s';
 
 const AboutPage: React.FC = () => {
+  const h1 = usePageH1('/about', PAGE_H1S['/about']);
   const businessData = useBusinessLoaderData();
 
   const [lightbox, setLightbox] = useState<LightboxImage | null>(null);
@@ -49,9 +52,7 @@ const AboutPage: React.FC = () => {
                 className="mb-6"
               />
               
-              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-6">
-                About Boxed2Built – Furniture Assembly in Spring Hill, TN
-              </h1>
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-6">{h1}</h1>
               <p className="text-xl text-gray-600 mb-8">
                 Locally owned and trusted for professional furniture assembly in Spring Hill, TN,
   serving nearby communities like Thompson’s Station, Franklin, and Columbia.

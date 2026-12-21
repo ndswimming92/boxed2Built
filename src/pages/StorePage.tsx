@@ -9,10 +9,13 @@ import LoadingSpinner from '../components/ui/LoadingSpinner';
 import { useCart } from '../contexts/CartContext';
 import { getShopSettings, listActiveProducts } from '../services/shopService';
 import type { ShopProduct, ShopSettings } from '../types/shop';
+import { usePageH1 } from '../hooks/usePageH1';
+import { PAGE_H1S } from '../constants/pageH1s';
 
 const ALL_CATEGORIES = 'All';
 
 const StorePage: React.FC = () => {
+  const h1 = usePageH1('/store', PAGE_H1S['/store']);
   const [products, setProducts] = useState<ShopProduct[]>([]);
   const [settings, setSettings] = useState<ShopSettings | null>(null);
   const [loading, setLoading] = useState(true);
@@ -101,9 +104,7 @@ const StorePage: React.FC = () => {
             <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-blue-50 px-4 py-1.5 text-sm font-medium text-blue-700">
               <Printer className="h-4 w-4" /> Printed in-house
             </div>
-            <h1 className="text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">
-              The Boxed2Built Print Shop
-            </h1>
+            <h1 className="text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">{h1}</h1>
             <p className="mx-auto mt-4 max-w-2xl text-lg leading-relaxed text-slate-600">
               Organizers, gadgets, and gifts designed and 3D printed right here in Spring Hill, TN.
               Ship them to your door or grab them at your next job.

@@ -19,6 +19,8 @@ import {
   locationUrl,
 } from '../../constants/serviceLocations';
 import { safeJsonLd } from '../../utils/safeJsonLd';
+import { usePageH1 } from '../../hooks/usePageH1';
+import { PAGE_H1S } from '../../constants/pageH1s';
 
 const HUB_FAQS = [
   {
@@ -44,6 +46,7 @@ const HUB_FAQS = [
 ];
 
 const ServiceAreasHubPage: React.FC = () => {
+  const h1 = usePageH1('/service-areas', PAGE_H1S['/service-areas']);
   const businessData = useBusinessLoaderData();
   const canonical = `${SITE_URL}/service-areas`;
 
@@ -102,9 +105,7 @@ const ServiceAreasHubPage: React.FC = () => {
               ]}
             />
             <div className="max-w-4xl mx-auto text-center mt-8">
-              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-6">
-                Furniture Assembly Service Areas in Middle Tennessee
-              </h1>
+              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-6">{h1}</h1>
               <p className="text-xl md:text-2xl text-gray-700 mb-8 leading-relaxed">
                 Based in Spring Hill, serving nine cities across Williamson, Maury and Marshall
                 counties and the Nashville metro — with no travel fee inside our standard area.
