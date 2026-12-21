@@ -9,7 +9,7 @@ import LoadingSpinner from '../components/ui/LoadingSpinner';
 import { useCart } from '../contexts/CartContext';
 import { getShopSettings, listActiveProducts } from '../services/shopService';
 import type { ShopProduct, ShopSettings } from '../types/shop';
-import { usePageH1 } from '../hooks/usePageH1';
+import { usePageH1 } from '../hooks/usePageHeadings';
 import { PAGE_H1S } from '../constants/pageH1s';
 
 const ALL_CATEGORIES = 'All';

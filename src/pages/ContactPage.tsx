@@ -16,7 +16,7 @@ import {
   LOCAL_SEO_CONTENT,
   getLocalSeoContentWithPhone
 } from '../constants/localSEO';
-import { usePageH1 } from '../hooks/usePageH1';
+import { usePageH1 } from '../hooks/usePageHeadings';
 import { PAGE_H1S } from '../constants/pageH1s';
 
 const ContactPage: React.FC = () => {

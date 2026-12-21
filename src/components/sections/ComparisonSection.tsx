@@ -1,5 +1,7 @@
 import React from 'react';
 import { MapPin, Smartphone, Check, X } from 'lucide-react';
+import { usePageH2s } from '../../hooks/usePageHeadings';
+import { PAGE_H2S } from '../../constants/pageH2s';
 
 const COMPARISON_ROWS = [
   {
@@ -25,13 +27,12 @@ const COMPARISON_ROWS = [
 ];
 
 const ComparisonSection: React.FC = () => {
+  const h2 = usePageH2s('/', PAGE_H2S['/']);
   return (
     <section className="py-16 bg-white">
       <div className="container mx-auto px-4">
         <div className="max-w-4xl mx-auto bg-linear-to-br from-blue-50 via-white to-emerald-50 border border-blue-100 rounded-2xl shadow-sm p-8 md:p-12">
-          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 leading-tight mb-4">
-            Why Choose Boxed2Built Instead of a Marketplace App?
-          </h2>
+          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 leading-tight mb-4">{h2.compare}</h2>
           <p className="text-lg text-gray-700 leading-relaxed mb-5">
             Marketplace apps can connect you with available providers, but Boxed2Built gives you a more personal local experience. You work directly with a Spring Hill-based furniture assembly service focused on clear quotes, careful workmanship, and helping busy families enjoy their homes sooner.
           </p>

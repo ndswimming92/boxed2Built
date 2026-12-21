@@ -34,7 +34,7 @@ import {
   type TopicFilter,
 } from '../utils/news';
 import type { NewsItem, SaleFilterRow } from '../types/news';
-import { usePageH1 } from '../hooks/usePageH1';
+import { usePageH1 } from '../hooks/usePageHeadings';
 import { PAGE_H1S } from '../constants/pageH1s';
 
 const NEWS_PAGE_SCHEMA = {

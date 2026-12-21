@@ -22,11 +22,13 @@ import { formatPhoneForDisplay } from '../services/communicationService';
 import { LOCAL_SEO_CONTENT } from '../constants/localSEO';
 import { useBusinessLoaderData } from '../hooks/useBusinessLoaderData';
 import { hostRoomPriceLabel } from '../constants/hostPartners';
-import { usePageH1 } from '../hooks/usePageH1';
+import { usePageH1, usePageH2s } from '../hooks/usePageHeadings';
+import { PAGE_H2S } from '../constants/pageH2s';
 import { PAGE_H1S } from '../constants/pageH1s';
 
 const PartnersPage: React.FC = () => {
   const h1 = usePageH1('/partners', PAGE_H1S['/partners']);
+  const h2 = usePageH2s('/partners', PAGE_H2S['/partners']);
   const businessData = useBusinessLoaderData();
   const phoneDisplay = formatPhoneForDisplay((businessData?.info?.phone || '+16154034538').replace(/^\+1/, ''));
 
@@ -174,9 +176,7 @@ const PartnersPage: React.FC = () => {
         <section className="py-10 md:py-12 bg-white">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto">
-              <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 mb-8 text-center">
-                For Realtors
-              </h2>
+              <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 mb-8 text-center">{h2.realtors}</h2>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-10">
                 <div className="text-center">
@@ -241,9 +241,7 @@ const PartnersPage: React.FC = () => {
         <section id="hosts" className="py-10 md:py-12 bg-gray-50">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto">
-              <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 mb-3 text-center">
-                For Airbnb Hosts, Landlords &amp; Property Managers
-              </h2>
+              <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 mb-3 text-center">{h2.hosts}</h2>
               <p className="text-sm sm:text-base text-gray-600 text-center max-w-2xl mx-auto mb-8">
                 Need a unit furnished in one visit? We unbox and assemble everything so it is ready for guests or tenants.
               </p>

@@ -8,6 +8,7 @@ const option = (id: string, page_path: string, heading: string, extra: Row = {})
   id,
   organization_id: 'org-1',
   page_path,
+  slot: 'h1',
   heading,
   reason: null,
   is_live: false,
@@ -28,7 +29,7 @@ async function stub(page: Page, rows: Row[]) {
     calls.push({ method: request.method(), body });
     if (url.pathname.includes('/rpc/')) {
       for (const row of rows) {
-        if (row.page_path !== body!.p_page_path) continue;
+        if (row.page_path !== body!.p_page_path || row.slot !== body!.p_slot) continue;
         row.is_live = row.id === body!.p_option_id;
         if (row.is_live) row.went_live_at = '2026-12-21T18:00:00Z';
       }
@@ -38,7 +39,7 @@ async function stub(page: Page, rows: Row[]) {
       if (rows.some((row) => row.heading === body!.heading)) {
         return route.fulfill({ status: 409, json: { code: '23505', message: 'duplicate key' } });
       }
-      const row = option('new', body!.page_path as string, body!.heading as string);
+      const row = option('new', body!.page_path as string, body!.heading as string, { slot: body!.slot });
       rows.push(row);
       return route.fulfill({ status: 201, json: row });
     }
@@ -53,6 +54,7 @@ async function stub(page: Page, rows: Row[]) {
 const seed = () => [
   option('a', '/', 'IKEA & Flat-Pack Assembly in Spring Hill, TN', { reason: 'Puts brand names in the heading.' }),
   option('b', '/', 'Furniture Assembly in Spring Hill & Middle Tennessee'),
+  option('d', '/', 'Local Furniture Assembler vs. Marketplace Apps', { slot: 'h2:compare' }),
   option('c', '/gallery', 'Furniture Assembly Photos From Spring Hill, TN'),
 ];
 
@@ -74,8 +76,8 @@ test('makes an option live and goes back to the original', async ({ page }) => {
   await page.getByRole('button', { name: 'Go back to this' }).click();
   await expect(live).toContainText('original heading');
   expect(calls.map((call) => call.body)).toEqual([
-    { p_organization_id: 'org-1', p_page_path: '/', p_option_id: 'a' },
-    { p_organization_id: 'org-1', p_page_path: '/', p_option_id: null },
+    { p_organization_id: 'org-1', p_page_path: '/', p_slot: 'h1', p_option_id: 'a' },
+    { p_organization_id: 'org-1', p_page_path: '/', p_slot: 'h1', p_option_id: null },
   ]);
 });
 
@@ -104,6 +106,31 @@ test('adds, edits and deletes options', async ({ page }) => {
   page.on('dialog', (dialog) => dialog.accept());
   await edited.getByRole('button', { name: /^Delete/ }).click();
   await expect(edited).toHaveCount(0);
+});
+
+test('changes a section heading without touching the main one', async ({ page }) => {
+  const calls = await stub(page, seed());
+  await page.goto('/tests/harness/page-headings.html');
+  await page.getByLabel('Heading', { exact: true }).selectOption('h2:compare');
+
+  const live = page.getByRole('region', { name: 'Live now' });
+  await expect(live).toContainText('Why Choose Boxed2Built Instead of a Marketplace App?');
+  await expect(page.getByRole('listitem')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Make live' }).click();
+  await expect(live).toContainText('Local Furniture Assembler vs. Marketplace Apps');
+  expect(calls[0].body).toEqual({ p_organization_id: 'org-1', p_page_path: '/', p_slot: 'h2:compare', p_option_id: 'd' });
+
+  await page.getByLabel('Heading', { exact: true }).selectOption('h1');
+  await expect(live).toContainText('original heading');
+});
+
+test('headings stop at 60 characters', async ({ page }) => {
+  await stub(page, seed());
+  await page.goto('/tests/harness/page-headings.html');
+  const input = page.getByLabel('Add your own heading');
+  await input.pressSequentially('x'.repeat(70));
+  await expect(input).toHaveValue('x'.repeat(60));
+  await expect(page.getByText('60 of 60 characters')).toBeVisible();
 });
 
 test('fits a phone', async ({ page }) => {

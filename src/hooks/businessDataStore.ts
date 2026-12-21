@@ -92,7 +92,7 @@ const fetchBusinessDataFromSupabase = async (): Promise<CompleteBusinessData | n
       .eq('business_id', businessInfo.id),
     supabase
       .from('page_heading_options')
-      .select('page_path, heading')
+      .select('page_path, slot, heading')
       .eq('organization_id', businessInfo.organization_id)
       .eq('is_live', true)
   ]);

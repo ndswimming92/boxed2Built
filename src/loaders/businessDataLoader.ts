@@ -182,7 +182,7 @@ async function fetchBusinessDataAtBuildTime(): Promise<CompleteBusinessData> {
       client.from('customer_reviews').select('*').eq('business_id', businessInfo.id).eq('is_active', true).order('date_published', { ascending: false }),
       client.from('business_attributes').select('*').eq('business_id', businessInfo.id),
       client.from('jobs').select('hours_worked').eq('business_id', businessInfo.id).eq('is_active', true).eq('is_test', false).not('date_completed', 'is', null),
-      client.from('page_heading_options').select('page_path, heading').eq('organization_id', businessInfo.organization_id).eq('is_live', true)
+      client.from('page_heading_options').select('page_path, slot, heading').eq('organization_id', businessInfo.organization_id).eq('is_live', true)
     ]);
 
     if (headingsError) {

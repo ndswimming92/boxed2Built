@@ -59,7 +59,7 @@ export const SERVICE_LOCATIONS: ServiceLocation[] = [
     isHomeBase: true,
     metaTitle: 'Furniture Assembly Spring Hill, TN | Boxed2Built',
     metaDescription:
-      'Boxed2Built is based in Spring Hill, TN. Professional IKEA, Wayfair, Target and Walmart furniture assembly plus TV mounting. Same-day often available — free quote.',
+      'Boxed2Built is based in Spring Hill, TN. IKEA, Wayfair, Target and Walmart furniture assembly plus TV mounting. Same-day often available — free quote.',
     h1: 'Furniture Assembly & TV Mounting in Spring Hill, TN',
     heroSubtitle:
       'We live and work here. Spring Hill is our home base, which means shorter lead times, same-day slots when the schedule allows, and no travel fee anywhere in 37174.',
@@ -133,7 +133,7 @@ export const SERVICE_LOCATIONS: ServiceLocation[] = [
     driveTime: 'About 20 minutes from our Spring Hill base',
     metaTitle: 'Furniture Assembly Franklin, TN | TV Mounting | Boxed2Built',
     metaDescription:
-      'Professional furniture assembly and TV mounting in Franklin, TN. IKEA, Pottery Barn, Wayfair and more — historic homes and new builds alike. Free quote, no trip fee.',
+      'Professional furniture assembly and TV mounting in Franklin, TN. IKEA, Pottery Barn, Wayfair and more, in historic and new homes. Free quote, no trip fee.',
     h1: 'Furniture Assembly & TV Mounting in Franklin, TN',
     heroSubtitle:
       'From 1890s homes off Main Street to brand-new builds in Berry Farms, we bring the right hardware for the wall you actually have. About 20 minutes from our Spring Hill shop.',
@@ -351,7 +351,7 @@ export const SERVICE_LOCATIONS: ServiceLocation[] = [
     zipCodes: ['37135'],
     coordinates: { latitude: '35.9526', longitude: '-86.6689' },
     driveTime: 'About 30 minutes from our Spring Hill base',
-    metaTitle: 'Furniture Assembly Nolensville, TN | TV Mounting | Boxed2Built',
+    metaTitle: 'Furniture Assembly Nolensville, TN | Boxed2Built',
     metaDescription:
       'Furniture assembly and TV mounting in Nolensville, TN 37135. Bent Creek, Silver Stream Farm and Summerlyn. Nursery setup, playsets, garage storage. Free quote.',
     h1: 'Furniture Assembly & TV Mounting in Nolensville, TN',
@@ -425,7 +425,7 @@ export const SERVICE_LOCATIONS: ServiceLocation[] = [
     driveTime: 'About 15 minutes from our Spring Hill base',
     metaTitle: 'Furniture Assembly Columbia, TN | TV Mounting | Boxed2Built',
     metaDescription:
-      'Furniture assembly and TV mounting in Columbia, TN 38401. Historic homes and new subdivisions, apartments and rentals. Fifteen minutes from Spring Hill — free quote.',
+      'Furniture assembly and TV mounting in Columbia, TN 38401. Historic homes, new subdivisions and rentals. Fifteen minutes from Spring Hill — free quote.',
     h1: 'Furniture Assembly & TV Mounting in Columbia, TN',
     heroSubtitle:
       'Maury County’s seat, fifteen minutes down the pike from us. Historic homes near the square, new subdivisions on the edges, and a lot of first apartments in between.',
@@ -497,7 +497,7 @@ export const SERVICE_LOCATIONS: ServiceLocation[] = [
     driveTime: 'About 45 minutes from our Spring Hill base',
     metaTitle: 'Furniture Assembly Nashville, TN | IKEA | Boxed2Built',
     metaDescription:
-      'Furniture assembly and TV mounting in Nashville, TN. IKEA and Wayfair flat-pack, condos, walk-ups and tight-turn apartments. Book a window that fits your building.',
+      'Furniture assembly and TV mounting in Nashville, TN. IKEA and Wayfair flat-pack, condos, walk-ups and tight apartments. Book a window that fits your building.',
     h1: 'Furniture Assembly & TV Mounting in Nashville, TN',
     heroSubtitle:
       'Condos, walk-ups, tall-and-skinnies and 1920s bungalows. Nashville assembly is as much a logistics problem as a build problem — we plan for both.',

@@ -32,7 +32,8 @@ import { useBusinessDataWithFallback } from '../hooks/useBusinessData';
 import { calculateRatingStats } from '../utils/ratingCalculations';
 import { formatPhoneForDisplay } from '../services/communicationService';
 import type { GiftCardDeliveryType } from '../types/giftCard';
-import { usePageH1 } from '../hooks/usePageH1';
+import { usePageH1, usePageH2s } from '../hooks/usePageHeadings';
+import { PAGE_H2S } from '../constants/pageH2s';
 import { PAGE_H1S } from '../constants/pageH1s';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -73,6 +74,7 @@ function coverageHint(dollars: number): string {
 
 const GiftCardsPage: React.FC = () => {
   const h1 = usePageH1('/gift-cards', PAGE_H1S['/gift-cards']);
+  const h2 = usePageH2s('/gift-cards', PAGE_H2S['/gift-cards']);
   const [form, setForm] = useState<FormState>(initialForm);
   const [customMode, setCustomMode] = useState(false);
   const [customInput, setCustomInput] = useState('');
@@ -201,7 +203,7 @@ const GiftCardsPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-50">
       <Head>
-        <title>Furniture Assembly Gift Cards | Spring Hill, TN | Boxed2Built</title>
+        <title>Furniture Assembly Gift Cards Spring Hill | Boxed2Built</title>
         <meta name="description" content="Give the gift of a stress-free move-in day. Boxed2Built service credit for furniture assembly and TV mounting in Spring Hill, TN. Perfect closing gift." />
         <link rel="canonical" href="https://boxed2built.com/gift-cards" />
         <meta property="og:url" content="https://boxed2built.com/gift-cards" />
@@ -505,7 +507,7 @@ const GiftCardsPage: React.FC = () => {
         <section className="bg-white py-14 md:py-20">
           <div className="container mx-auto px-4">
             <div className="max-w-6xl mx-auto">
-              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 text-center mb-10">How It Works</h2>
+              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 text-center mb-10">{h2.how}</h2>
               <ol className="grid md:grid-cols-3 gap-5">
                 <HowStep icon={CreditCard} title="1. Choose an amount" text="Pick $25 to $200, or any custom amount from $10 to $1,000, and who it's for." />
                 <HowStep icon={Mail} title="2. We email the code" text="The code goes to you or straight to your recipient, along with your note." />

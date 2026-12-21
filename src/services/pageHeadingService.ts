@@ -1,5 +1,5 @@
 import { supabase } from '../lib/supabase';
-import type { PageHeadingOption } from '../types/pageHeading';
+import type { HeadingSlot, PageHeadingOption } from '../types/pageHeading';
 
 const TABLE = 'page_heading_options';
 
@@ -25,11 +25,12 @@ export async function getHeadingOptions(organizationId: string): Promise<PageHea
 export async function addHeadingOption(
   organizationId: string,
   pagePath: string,
+  slot: HeadingSlot,
   heading: string,
 ): Promise<PageHeadingOption> {
   const { data, error } = await supabase
     .from(TABLE)
-    .insert({ organization_id: organizationId, page_path: pagePath, heading })
+    .insert({ organization_id: organizationId, page_path: pagePath, slot, heading })
     .select('*')
     .single();
   if (error) fail('add the heading', error);
@@ -64,15 +65,17 @@ export async function deleteHeadingOption(organizationId: string, id: string): P
   if (!data?.length) throw new Error('Failed to delete: you may not have permission to change this heading.');
 }
 
-/** Puts one option live on its page, or with `null` goes back to the built-in heading. */
+/** Puts one option live in its place on the page, or with `null` goes back to the built-in heading. */
 export async function setLiveHeading(
   organizationId: string,
   pagePath: string,
+  slot: HeadingSlot,
   optionId: string | null,
 ): Promise<void> {
   const { error } = await supabase.rpc('set_live_page_heading', {
     p_organization_id: organizationId,
     p_page_path: pagePath,
+    p_slot: slot,
     p_option_id: optionId,
   });
   if (error) fail('change the live heading', error);

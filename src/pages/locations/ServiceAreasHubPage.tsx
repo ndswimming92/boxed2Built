@@ -19,7 +19,8 @@ import {
   locationUrl,
 } from '../../constants/serviceLocations';
 import { safeJsonLd } from '../../utils/safeJsonLd';
-import { usePageH1 } from '../../hooks/usePageH1';
+import { usePageH1, usePageH2s } from '../../hooks/usePageHeadings';
+import { PAGE_H2S } from '../../constants/pageH2s';
 import { PAGE_H1S } from '../../constants/pageH1s';
 
 const HUB_FAQS = [
@@ -47,6 +48,7 @@ const HUB_FAQS = [
 
 const ServiceAreasHubPage: React.FC = () => {
   const h1 = usePageH1('/service-areas', PAGE_H1S['/service-areas']);
+  const h2 = usePageH2s('/service-areas', PAGE_H2S['/service-areas']);
   const businessData = useBusinessLoaderData();
   const canonical = `${SITE_URL}/service-areas`;
 
@@ -158,9 +160,7 @@ const ServiceAreasHubPage: React.FC = () => {
         <section className="py-16 bg-gray-50">
           <div className="container mx-auto px-4">
             <div className="max-w-6xl mx-auto">
-              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4 text-center">
-                Cities We Serve
-              </h2>
+              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4 text-center">{h2.cities}</h2>
               <p className="text-lg text-gray-700 mb-12 text-center max-w-2xl mx-auto">
                 Each city has its own page with local pricing detail, the neighborhoods we cover
                 and answers to the questions people there actually ask.

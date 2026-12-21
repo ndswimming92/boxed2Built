@@ -12,7 +12,7 @@ import { usePublicGalleryItems } from '../hooks/useGalleryItems';
 import { Head } from 'vite-react-ssg';
 import { LOCAL_SEO_CONTENT } from '../constants/localSEO';
 import { useBusinessLoaderData } from '../hooks/useBusinessLoaderData';
-import { usePageH1 } from '../hooks/usePageH1';
+import { usePageH1 } from '../hooks/usePageHeadings';
 import { PAGE_H1S } from '../constants/pageH1s';
 
 const GalleryPage: React.FC = () => {

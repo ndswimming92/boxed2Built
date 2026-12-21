@@ -12,11 +12,13 @@ import { Head } from 'vite-react-ssg';
 import { LOCAL_SEO_CONTENT } from '../constants/localSEO';
 import { useBusinessLoaderData } from '../hooks/useBusinessLoaderData';
 import { MARKETING_IMAGES, HALF_COLUMN_SIZES } from '../constants/marketingImages';
-import { usePageH1 } from '../hooks/usePageH1';
+import { usePageH1, usePageH2s } from '../hooks/usePageHeadings';
+import { PAGE_H2S } from '../constants/pageH2s';
 import { PAGE_H1S } from '../constants/pageH1s';
 
 const AboutPage: React.FC = () => {
   const h1 = usePageH1('/about', PAGE_H1S['/about']);
+  const h2 = usePageH2s('/about', PAGE_H2S['/about']);
   const businessData = useBusinessLoaderData();
 
   const [lightbox, setLightbox] = useState<LightboxImage | null>(null);
@@ -166,7 +168,7 @@ const AboutPage: React.FC = () => {
 
               {/* What You Can Expect */}
               <div className="mb-16">
-                <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-8">What You Can Expect</h2>
+                <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-8">{h2.expect}</h2>
                 <p className="text-gray-700 mb-6 leading-relaxed">
                   We believe transparency builds trust. From the moment you book to the final walkthrough, we keep you informed and comfortable.{' '}
                   <a href="/faq#build-day-process" className="text-blue-700 hover:text-blue-800 underline font-medium">
@@ -219,7 +221,7 @@ const AboutPage: React.FC = () => {
 
               {/* Serving Our Community */}
               <div className="bg-linear-to-r from-blue-50 to-green-50 p-8 rounded-lg shadow-md">
-                <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-6 text-center">Serving Our Community</h2>
+                <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-6 text-center">{h2.community}</h2>
 
                 <div className="max-w-md mx-auto mb-8">
                   <ClickableImage

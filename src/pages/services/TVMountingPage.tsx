@@ -18,7 +18,8 @@ import { formatPhoneForDisplay } from '../../services/communicationService';
 import { LOCAL_SEO_CONTENT, FAQ_CONTENT } from '../../constants/localSEO';
 import { useBusinessLoaderData } from '../../hooks/useBusinessLoaderData';
 import { SERVICE_LOCATIONS, locationLabel, locationPath } from '../../constants/serviceLocations';
-import { usePageH1 } from '../../hooks/usePageH1';
+import { usePageH1, usePageH2s } from '../../hooks/usePageHeadings';
+import { PAGE_H2S } from '../../constants/pageH2s';
 import { PAGE_H1S } from '../../constants/pageH1s';
 
 const TV_MOUNTING_SERVICES = [
@@ -46,6 +47,7 @@ const TV_MOUNTING_SERVICES = [
 
 const TVMountingPage: React.FC = () => {
   const h1 = usePageH1('/services/tv-mounting', PAGE_H1S['/services/tv-mounting']);
+  const h2 = usePageH2s('/services/tv-mounting', PAGE_H2S['/services/tv-mounting']);
   const businessData = useBusinessLoaderData();
   const phoneDisplay = formatPhoneForDisplay((businessData?.info?.phone || '+16154034538').replace(/^\+1/, ''));
 
@@ -187,9 +189,7 @@ const TVMountingPage: React.FC = () => {
         <section className="py-16 bg-gray-50">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto">
-              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-8 text-center">
-                TV Mounting Services & Pricing
-              </h2>
+              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-8 text-center">{h2.pricing}</h2>
               <p className="text-lg text-gray-700 mb-12 text-center">
                 Transparent pricing with no hidden fees. All services include professional installation, proper mounting hardware, and basic cable management.
               </p>
@@ -248,9 +248,7 @@ const TVMountingPage: React.FC = () => {
         <section className="py-16 bg-white">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto">
-              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-12 text-center">
-                Our TV Mounting Process
-              </h2>
+              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-12 text-center">{h2.process}</h2>
               <div className="space-y-8">
                 {[
                   {

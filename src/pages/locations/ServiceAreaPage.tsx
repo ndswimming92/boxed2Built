@@ -31,7 +31,8 @@ import {
   locationUrl,
 } from '../../constants/serviceLocations';
 import { SERVICE_LANDING_PAGES } from '../../constants/serviceLandingPages';
-import { usePageH1 } from '../../hooks/usePageH1';
+import { usePageH1, usePageH2s } from '../../hooks/usePageHeadings';
+import { cityPageH2s } from '../../constants/pageH2s';
 
 interface ServiceAreaPageProps {
   location: ServiceLocation;
@@ -57,6 +58,7 @@ const CORE_SERVICE_LINKS = [
 
 const ServiceAreaPage: React.FC<ServiceAreaPageProps> = ({ location }) => {
   const h1 = usePageH1(`/service-areas/${location.slug}`, location.h1);
+  const h2 = usePageH2s(`/service-areas/${location.slug}`, cityPageH2s(location.city));
   const businessData = useBusinessLoaderData();
   const phoneDisplay = formatPhoneForDisplay(
     (businessData?.info?.phone || '+16154034538').replace(/^\+1/, ''),
@@ -206,9 +208,7 @@ const ServiceAreaPage: React.FC<ServiceAreaPageProps> = ({ location }) => {
         <section className="py-16 bg-white">
           <div className="container mx-auto px-4">
             <div className="max-w-6xl mx-auto">
-              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4 text-center">
-                Services We Provide in {location.city}
-              </h2>
+              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4 text-center">{h2.services}</h2>
               <p className="text-lg text-gray-700 mb-12 text-center max-w-2xl mx-auto">
                 Same transparent pricing everywhere we work — no {location.city} surcharge and no
                 travel fee.
@@ -240,9 +240,7 @@ const ServiceAreaPage: React.FC<ServiceAreaPageProps> = ({ location }) => {
         <section className="py-16 bg-brand-navy-deep text-white">
           <div className="container mx-auto px-4">
             <div className="max-w-5xl mx-auto">
-              <h2 className="text-3xl md:text-4xl font-bold mb-4 text-center">
-                Most Requested in {location.city}
-              </h2>
+              <h2 className="text-3xl md:text-4xl font-bold mb-4 text-center">{h2.popular}</h2>
               <p className="text-lg text-blue-100 mb-10 text-center max-w-2xl mx-auto">
                 The jobs that fill our {location.city} calendar most weeks.
               </p>

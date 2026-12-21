@@ -929,7 +929,7 @@ export type TrackingState = {
 };
 
 export type CompleteBusinessData = {
-  /** H1s set live under Admin > Page Headings; pages not listed show their built-in one. */
+  /** Headings set live under Admin > Page Headings; pages not listed show their built-in one. */
   pageHeadings?: LivePageHeading[];
   info: BusinessInfo;
   address: BusinessAddress | null;

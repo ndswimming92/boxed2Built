@@ -91,7 +91,7 @@ export const SERVICE_LANDING_PAGES: ServiceLandingContent[] = [
     navDescription: 'PAX, MALM, KALLAX, BILLY & the rest',
     metaTitle: 'IKEA Furniture Assembly Spring Hill, TN | Boxed2Built',
     metaDescription:
-      'Professional IKEA furniture assembly in Spring Hill, TN. PAX wardrobes, MALM dressers, KALLAX and BILLY units built and anchored properly. Free quote — call today.',
+      'Professional IKEA furniture assembly in Spring Hill, TN. PAX wardrobes, MALM dressers, KALLAX and BILLY units built and anchored. Free quote — call today.',
     ogTitle: 'IKEA Furniture Assembly in Spring Hill, TN | Boxed2Built',
     ogDescription:
       'PAX, MALM, KALLAX, BILLY and the rest — assembled, anchored and cleaned up. Serving Spring Hill, Franklin, Brentwood, Columbia and Nashville.',
@@ -622,9 +622,9 @@ export const SERVICE_LANDING_PAGES: ServiceLandingContent[] = [
     slug: 'home-gym-equipment-assembly',
     navLabel: 'Home Gym & Backyard',
     navDescription: 'Treadmills, racks, trampolines & hoops',
-    metaTitle: 'Home Gym & Backyard Assembly in Spring Hill, TN | Boxed2Built',
+    metaTitle: 'Home Gym & Backyard Assembly Spring Hill, TN | Boxed2Built',
     metaDescription:
-      'Treadmill, exercise bike, power rack, trampoline and basketball hoop assembly in Spring Hill, TN. NordicTrack, Bowflex, Rogue, Lifetime and more. Starting at $200.',
+      'Treadmill, exercise bike, power rack, trampoline and basketball hoop assembly in Spring Hill, TN. NordicTrack, Bowflex, Rogue and more. Starting at $200.',
     ogTitle: 'Home Gym & Backyard Equipment Assembly in Spring Hill, TN | Boxed2Built',
     ogDescription:
       'Treadmills, bikes, power racks, trampolines and basketball hoops — built, leveled and packaging removed. Serving Spring Hill and Middle Tennessee.',

@@ -7,7 +7,7 @@ import { useHeroImage } from '../../hooks/useHeroImage';
 import { useBookingEnabled } from '../../hooks/useBookingPublicInfo';
 import { calculateRatingStats, getWrittenReviews } from '../../utils/ratingCalculations';
 import { formatPhoneForDisplay } from '../../services/communicationService';
-import { usePageH1 } from '../../hooks/usePageH1';
+import { usePageH1 } from '../../hooks/usePageHeadings';
 
 
 const HomeHero: React.FC = () => {

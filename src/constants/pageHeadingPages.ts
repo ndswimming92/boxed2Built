@@ -1,12 +1,16 @@
 import { PAGE_H1S } from './pageH1s';
 import type { StaticH1Path } from './pageH1s';
+import { PAGE_H2S, cityPageH2s, landingPageH2s } from './pageH2s';
 import { SERVICE_LANDING_PAGES } from './serviceLandingPages';
 import { SERVICE_LOCATIONS } from './serviceLocations';
 
 export interface HeadingPage {
   path: string;
   name: string;
+  /** Built-in H1. */
   builtIn: string;
+  /** Built-in H2s that can be changed, by section name. */
+  sections: Readonly<Record<string, string>>;
   /** Pages where a smaller line sits under the heading and stays as it is. */
   hasSubline?: boolean;
 }
@@ -15,10 +19,11 @@ const fixed = (path: StaticH1Path, name: string, hasSubline = false): HeadingPag
   path,
   name,
   builtIn: PAGE_H1S[path],
+  sections: (PAGE_H2S as Partial<Record<string, Readonly<Record<string, string>>>>)[path] ?? {},
   hasSubline,
 });
 
-/** Every public page whose H1 can be changed under Admin > Page Headings. Admin only: pulls in all page content. */
+/** Every public page whose headings can be changed under Admin > Page Headings. Admin only: pulls in all page content. */
 export const HEADING_PAGE_GROUPS: { name: string; pages: HeadingPage[] }[] = [
   {
     name: 'Main pages',
@@ -45,6 +50,7 @@ export const HEADING_PAGE_GROUPS: { name: string; pages: HeadingPage[] }[] = [
         path: `/services/${page.slug}`,
         name: page.h1.replace(/ in Spring Hill, TN$/, ''),
         builtIn: page.h1,
+        sections: landingPageH2s(page),
       })),
     ],
   },
@@ -54,6 +60,7 @@ export const HEADING_PAGE_GROUPS: { name: string; pages: HeadingPage[] }[] = [
       path: `/service-areas/${page.slug}`,
       name: page.city,
       builtIn: page.h1,
+      sections: cityPageH2s(page.city),
     })),
   },
 ];

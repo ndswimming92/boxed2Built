@@ -14,7 +14,7 @@ import { Head } from 'vite-react-ssg';
 import { LOCAL_SEO_CONTENT, getFaqContentWithPhone } from '../constants/localSEO';
 import { formatPhoneForDisplay, formatPhoneForSchema } from '../utils/phoneFormatting';
 import { useBusinessLoaderData } from '../hooks/useBusinessLoaderData';
-import { usePageH1 } from '../hooks/usePageH1';
+import { usePageH1 } from '../hooks/usePageHeadings';
 import { PAGE_H1S } from '../constants/pageH1s';
 
 const FAQPage: React.FC = () => {

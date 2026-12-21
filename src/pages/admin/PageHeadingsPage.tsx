@@ -11,7 +11,7 @@ import {
   setLiveHeading,
 } from '../../services/pageHeadingService';
 import type { PageHeadingOption } from '../../types/pageHeading';
-import { HEADING_LONG, HEADING_MAX, cleanHeading, competingPages } from '../../utils/pageHeadings';
+import { HEADING_MAX, cleanHeading, competingPages } from '../../utils/pageHeadings';
 import type { PageOnSite } from '../../utils/pageHeadings';
 
 const ALL_PAGES = HEADING_PAGE_GROUPS.flatMap((group) => group.pages);
@@ -29,13 +29,13 @@ const button =
 const primary = `${button} bg-emerald-700 text-white hover:bg-emerald-800`;
 const secondary = `${button} border border-slate-300 bg-white text-slate-700 hover:bg-slate-50`;
 
-function Warnings({ heading, path, site }: { heading: string; path: string; site: PageOnSite[] }) {
-  const rivals = competingPages(heading, path, site);
+function Warnings({ heading, path, slot, site }: { heading: string; path: string; slot: string; site: PageOnSite[] }) {
+  // Sections on different pages can share wording; only main headings compete.
+  const rivals = slot === 'h1' ? competingPages(heading, path, site) : [];
   const notes: string[] = [];
   if (rivals.length > 0) {
     notes.push(`Targets the same search as ${rivals.map((page) => page.name).join(', ')}, so the pages compete with each other.`);
   }
-  if (heading.length > HEADING_LONG) notes.push(`Long at ${heading.length} characters. It will take up a lot of a phone screen.`);
   return notes.map((note) => (
     <p key={note} className="mt-1.5 flex items-start gap-1.5 text-sm text-amber-800">
       <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
@@ -53,6 +53,7 @@ interface Loaded {
 export function PageHeadingsView({ organizationId }: { organizationId: string | null }) {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [path, setPath] = useState('/');
+  const [slot, setSlot] = useState('h1');
   const [draft, setDraft] = useState('');
   const [editing, setEditing] = useState<{ id: string; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -90,7 +91,7 @@ export function PageHeadingsView({ organizationId }: { organizationId: string | 
       ALL_PAGES.map((page) => ({
         path: page.path,
         name: page.name,
-        current: options.find((option) => option.page_path === page.path && option.is_live)?.heading ?? page.builtIn,
+        current: options.find((option) => option.page_path === page.path && option.slot === 'h1' && option.is_live)?.heading ?? page.builtIn,
       })),
     [options],
   );
@@ -106,9 +107,10 @@ export function PageHeadingsView({ organizationId }: { organizationId: string | 
   }
 
   const page = ALL_PAGES.find((item) => item.path === path) ?? ALL_PAGES[0];
-  const pageOptions = options.filter((option) => option.page_path === page.path);
+  const pageOptions = options.filter((option) => option.page_path === page.path && option.slot === slot);
+  const original = slot === 'h1' ? page.builtIn : page.sections[slot.slice(3)];
   const live = pageOptions.find((option) => option.is_live) ?? null;
-  const shown = live?.heading ?? page.builtIn;
+  const shown = live?.heading ?? original;
   const newHeading = cleanHeading(draft);
 
   const run = async (action: () => Promise<unknown>, done: string): Promise<boolean> => {
@@ -130,8 +132,9 @@ export function PageHeadingsView({ organizationId }: { organizationId: string | 
     }
   };
 
-  const pickPage = (next: string) => {
-    setPath(next);
+  const pick = (nextPath: string, nextSlot: string) => {
+    setPath(nextPath);
+    setSlot(nextSlot);
     setDraft('');
     setEditing(null);
     setError(null);
@@ -141,11 +144,11 @@ export function PageHeadingsView({ organizationId }: { organizationId: string | 
   const add = async (event: FormEvent) => {
     event.preventDefault();
     if (!newHeading) return;
-    if (newHeading.toLowerCase() === page.builtIn.toLowerCase()) {
-      setError('That is already the original heading for this page.');
+    if (newHeading.toLowerCase() === original.toLowerCase()) {
+      setError('That is already the original heading.');
       return;
     }
-    if (await run(() => addHeadingOption(organizationId, page.path, newHeading), 'Added to the list.')) setDraft('');
+    if (await run(() => addHeadingOption(organizationId, page.path, slot, newHeading), 'Added to the list.')) setDraft('');
   };
 
   const saveEdit = async (event: FormEvent) => {
@@ -162,7 +165,7 @@ export function PageHeadingsView({ organizationId }: { organizationId: string | 
   };
 
   const goLive = (optionId: string | null) =>
-    void run(() => setLiveHeading(organizationId, page.path, optionId), `The ${page.name} page heading is changed.`);
+    void run(() => setLiveHeading(organizationId, page.path, slot, optionId), `The heading on the ${page.name} page is changed.`);
 
   return (
     <div className="max-w-4xl">
@@ -171,7 +174,7 @@ export function PageHeadingsView({ organizationId }: { organizationId: string | 
         Page Headings
       </h1>
       <p className="mb-6 text-slate-600">
-        Choose the main heading (H1) for each page on your website. Give a change four to six weeks before judging it
+        Choose the main heading (H1) and section headings (H2) for each page on your website. Give a change four to six weeks before judging it
         in Google Search Console.
       </p>
 
@@ -182,8 +185,8 @@ export function PageHeadingsView({ organizationId }: { organizationId: string | 
         id="heading-page"
         value={page.path}
         disabled={busy}
-        onChange={(event) => pickPage(event.target.value)}
-        className="mb-6 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-900 focus:ring-2 focus:ring-emerald-500 sm:max-w-md"
+        onChange={(event) => pick(event.target.value, 'h1')}
+        className="mb-4 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-900 focus:ring-2 focus:ring-emerald-500 sm:max-w-md"
       >
         {HEADING_PAGE_GROUPS.map((group) => (
           <optgroup key={group.name} label={group.name}>
@@ -193,6 +196,24 @@ export function PageHeadingsView({ organizationId }: { organizationId: string | 
               </option>
             ))}
           </optgroup>
+        ))}
+      </select>
+
+      <label htmlFor="heading-slot" className="mb-1.5 block text-sm font-medium text-slate-700">
+        Heading
+      </label>
+      <select
+        id="heading-slot"
+        value={slot}
+        disabled={busy}
+        onChange={(event) => pick(page.path, event.target.value)}
+        className="mb-6 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-900 focus:ring-2 focus:ring-emerald-500 sm:max-w-md"
+      >
+        <option value="h1">Main heading (H1)</option>
+        {Object.entries(page.sections).map(([name, text]) => (
+          <option key={name} value={`h2:${name}`}>
+            Section (H2): {text}
+          </option>
         ))}
       </select>
 
@@ -213,8 +234,8 @@ export function PageHeadingsView({ organizationId }: { organizationId: string | 
           </a>
         </div>
         <p className="mt-2 text-xl font-bold text-slate-900 sm:text-2xl">{shown}</p>
-        <Warnings heading={shown} path={page.path} site={site} />
-        {page.hasSubline && (
+        <Warnings heading={shown} path={page.path} slot={slot} site={site} />
+        {slot === 'h1' && page.hasSubline && (
           <p className="mt-2 text-sm text-slate-600">The smaller line under this heading on the page stays the same.</p>
         )}
       </section>
@@ -231,12 +252,12 @@ export function PageHeadingsView({ organizationId }: { organizationId: string | 
         </p>
       )}
 
-      <h2 className="mb-3 text-lg font-semibold text-slate-900">Options for this page</h2>
+      <h2 className="mb-3 text-lg font-semibold text-slate-900">Options for this heading</h2>
       <ul className="mb-6 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
         {live && (
-          <li aria-label={page.builtIn} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <li aria-label={original} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
-              <p className="font-semibold text-slate-900">{page.builtIn}</p>
+              <p className="font-semibold text-slate-900">{original}</p>
               <p className="mt-1 text-sm text-slate-600">The original heading.</p>
             </div>
             <button type="button" className={`${secondary} shrink-0`} disabled={busy} onClick={() => goLive(null)}>
@@ -259,7 +280,7 @@ export function PageHeadingsView({ organizationId }: { organizationId: string | 
                   onChange={(event) => setEditing({ id: option.id, text: event.target.value })}
                   className="w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 focus:ring-2 focus:ring-emerald-500"
                 />
-                <Warnings heading={cleanHeading(editing.text)} path={page.path} site={site} />
+                <Warnings heading={cleanHeading(editing.text)} path={page.path} slot={slot} site={site} />
                 {option.is_live && (
                   <p className="mt-1.5 text-sm text-slate-600">This heading is live, so saving changes your website.</p>
                 )}
@@ -282,7 +303,7 @@ export function PageHeadingsView({ organizationId }: { organizationId: string | 
               <div className="min-w-0">
                 <p className="font-semibold text-slate-900">{option.heading}</p>
                 {option.reason && <p className="mt-1 text-sm text-slate-600">{option.reason}</p>}
-                {!option.is_live && <Warnings heading={option.heading} path={page.path} site={site} />}
+                {!option.is_live && <Warnings heading={option.heading} path={page.path} slot={slot} site={site} />}
                 {!option.is_live && option.went_live_at && (
                   <p className="mt-1 text-sm text-slate-600">
                     Last went live {dateFormat.format(new Date(option.went_live_at))}
@@ -341,7 +362,10 @@ export function PageHeadingsView({ organizationId }: { organizationId: string | 
             <Plus className="h-4 w-4" aria-hidden="true" /> Add to list
           </button>
         </div>
-        {newHeading && <Warnings heading={newHeading} path={page.path} site={site} />}
+        <p className="mt-1.5 text-sm text-slate-600">
+          {draft.length} of {HEADING_MAX} characters. Google tends to cut titles off past that.
+        </p>
+        {newHeading && <Warnings heading={newHeading} path={page.path} slot={slot} site={site} />}
       </form>
 
       <p className="mt-4 text-sm text-slate-600">
