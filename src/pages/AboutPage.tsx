@@ -36,7 +36,7 @@ const AboutPage: React.FC = () => {
         pageType="about"
       />
       <Header />
-      <main className="pt-20">
+      <main className="pt-10 xl:pt-20">
         {/* Page Header */}
         <section className="bg-linear-to-br from-blue-50 to-gray-100 py-12">
           <div className="container mx-auto px-4">

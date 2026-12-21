@@ -166,11 +166,20 @@ const Header: React.FC = () => {
   /* Publish the bottom edge of the fixed header stack (notification bar +
      header bar) as a CSS variable so sticky elements elsewhere (e.g. the quote
      form's progress bar/rail) can pin just below it without hardcoding the
-     offset. Header bar height is deterministic: h-20 row (80px) + py-2/py-4. */
+     offset. Header bar height is deterministic. Below xl: h-14 row (56px) +
+     py-2 = 72px, scrolled or not. From xl up: h-20 row (80px) + py-2/py-4. */
   useEffect(() => {
-    const headerBarHeight = isScrolled ? 96 : 112;
-    const offset = (notificationBarVisible ? notificationHeight : 0) + headerBarHeight;
-    document.documentElement.style.setProperty('--app-header-bottom', `${offset}px`);
+    const desktopQuery = window.matchMedia('(min-width: 1280px)');
+    const publishOffset = () => {
+      const desktopHeight = isScrolled ? 96 : 112;
+      const headerBarHeight = desktopQuery.matches ? desktopHeight : 72;
+      const offset = (notificationBarVisible ? notificationHeight : 0) + headerBarHeight;
+      document.documentElement.style.setProperty('--app-header-bottom', `${offset}px`);
+    };
+
+    publishOffset();
+    desktopQuery.addEventListener('change', publishOffset);
+    return () => desktopQuery.removeEventListener('change', publishOffset);
   }, [isScrolled, notificationBarVisible, notificationHeight]);
 
   useEffect(() => {
@@ -234,14 +243,14 @@ const Header: React.FC = () => {
      Logo sizing (Option 4 behavior)
   ----------------------------------------- */
   const logoClass = isScrolled
-    ? 'h-12 sm:h-14 md:h-16'
-    : 'h-16 sm:h-20 md:h-24';
+    ? 'h-12 xl:h-16'
+    : 'h-12 xl:h-24';
 
   return (
     <header
       ref={headerRef}
       className={`fixed left-0 right-0 z-50 transition-all duration-300
-        ${isScrolled ? 'bg-white/95 py-2 shadow-md' : 'bg-white py-4 shadow-sm'}
+        ${isScrolled ? 'bg-white/95 py-2 shadow-md' : 'bg-white py-2 xl:py-4 shadow-sm'}
       `}
       style={{
         top: notificationBarVisible ? `${notificationHeight}px` : '0',
@@ -251,7 +260,7 @@ const Header: React.FC = () => {
         {/* ----------------------------------------
             Header Row (relative for mobile centering)
         ----------------------------------------- */}
-        <div className="relative flex items-center h-20">
+        <div className="relative flex items-center h-14 xl:h-20">
           {/* Logo — centered on mobile, left on desktop */}
           <div
             className="

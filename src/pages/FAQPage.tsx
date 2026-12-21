@@ -68,7 +68,7 @@ const FAQPage: React.FC = () => {
       />
       <FAQSchema faqs={allFAQs} />
       <Header />
-      <main className="pt-20">
+      <main className="pt-10 xl:pt-20">
         <section className="bg-linear-to-br from-blue-50 to-gray-100 py-12">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto text-center">

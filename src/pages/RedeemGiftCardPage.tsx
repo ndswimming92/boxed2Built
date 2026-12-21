@@ -74,7 +74,7 @@ const RedeemGiftCardPage: React.FC = () => {
         <meta name="twitter:description" content="Check your gift card balance and apply credit toward your next service." />
       </Head>
       <Header />
-      <main className="pt-20 pb-20">
+      <main className="pt-10 xl:pt-20 pb-20">
         <section className="py-12 bg-linear-to-br from-blue-50 to-gray-100">
           <div className="max-w-2xl mx-auto px-4 sm:px-6">
             <Breadcrumbs
