@@ -58,19 +58,27 @@ async function refreshAccessToken(refreshToken: string): Promise<{ access_token:
 }
 
 /** Loads the stored YouTube credentials from Vault and refreshes them when stale. */
-export async function getYoutubeAccessToken(): Promise<AccessTokenResult> {
+export function getYoutubeAccessToken(): Promise<AccessTokenResult> {
+  return getGoogleAccessToken('youtube', 'YouTube');
+}
+
+/** Same for either connection made by the shared Google sign-in. */
+export async function getGoogleAccessToken(
+  provider: 'youtube' | 'google_business',
+  label: string,
+): Promise<AccessTokenResult> {
   const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
   const { data: connection, error: connErr } = await admin
     .from('integration_connections')
     .select('vault_secret_name')
-    .eq('provider', 'youtube')
+    .eq('provider', provider)
     .eq('status', 'connected')
     .order('created_at', { ascending: false })
     .limit(1)
     .maybeSingle();
   if (connErr || !connection?.vault_secret_name) {
-    return { ok: false, connected: false, status: 400, error: 'YouTube is not connected.' };
+    return { ok: false, connected: false, status: 400, error: `${label} is not connected.` };
   }
 
   const { data: secretJson, error: secretErr } = await admin.rpc('read_vault_secret', {
@@ -103,7 +111,7 @@ export async function getYoutubeAccessToken(): Promise<AccessTokenResult> {
     p_name: connection.vault_secret_name,
     p_secret: JSON.stringify(updated),
   });
-  if (updateErr) console.error('youtube token refresh failed to persist:', updateErr);
+  if (updateErr) console.error('google token refresh failed to persist:', updateErr);
   return { ok: true, accessToken: refreshed.access_token };
 }
 

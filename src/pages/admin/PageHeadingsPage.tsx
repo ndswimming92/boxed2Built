@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { AlertCircle, AlertTriangle, ExternalLink, Heading1, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import { HeadingSearchData } from '../../components/admin/HeadingSearchData';
 import { HEADING_PAGE_GROUPS } from '../../constants/pageHeadingPages';
 import {
   addHeadingOption,
@@ -367,6 +368,19 @@ export function PageHeadingsView({ organizationId }: { organizationId: string | 
         </p>
         {newHeading && <Warnings heading={newHeading} path={page.path} slot={slot} site={site} />}
       </form>
+
+      <HeadingSearchData
+        key={page.path}
+        path={page.path}
+        slot={slot}
+        current={shown}
+        existing={[original, ...pageOptions.map((option) => option.heading)]}
+        otherH1s={site.filter((item) => item.path !== page.path).map((item) => item.current)}
+        busy={busy}
+        onAdd={(heading, reason) =>
+          run(() => addHeadingOption(organizationId, page.path, slot, heading, reason), 'Added to the list.')
+        }
+      />
 
       <p className="mt-4 text-sm text-slate-600">
         Visitors see a new heading within a few seconds of opening the page. It is written into the page file Google

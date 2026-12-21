@@ -18,7 +18,23 @@ const option = (id: string, page_path: string, heading: string, extra: Row = {})
   ...extra,
 });
 
-async function stub(page: Page, rows: Row[]) {
+async function stub(page: Page, rows: Row[], searches: (body: Row) => unknown = () => ({ connected: false })) {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'boxed2built.auth.token',
+      JSON.stringify({
+        access_token: 'test-token',
+        refresh_token: 'test-refresh',
+        token_type: 'bearer',
+        expires_in: 3600,
+        expires_at: Math.floor(Date.now() / 1000) + 3600,
+        user: { id: 'user-1', email: 'admin@example.com' },
+      }),
+    );
+  });
+  await page.route('**/functions/v1/page-heading-searches', (route) =>
+    route.fulfill({ json: searches(route.request().postDataJSON() as Row) }),
+  );
   const calls: { method: string; body: unknown }[] = [];
   await page.route(/\/rest\/v1\/(rpc\/set_live_page_heading|page_heading_options)(\?|$)/, async (route) => {
     const request = route.request();
@@ -39,7 +55,7 @@ async function stub(page: Page, rows: Row[]) {
       if (rows.some((row) => row.heading === body!.heading)) {
         return route.fulfill({ status: 409, json: { code: '23505', message: 'duplicate key' } });
       }
-      const row = option('new', body!.page_path as string, body!.heading as string, { slot: body!.slot });
+      const row = option('new', body!.page_path as string, body!.heading as string, { slot: body!.slot, reason: body!.reason });
       rows.push(row);
       return route.fulfill({ status: 201, json: row });
     }
@@ -133,11 +149,67 @@ test('headings stop at 60 characters', async ({ page }) => {
   await expect(page.getByText('60 of 60 characters')).toBeVisible();
 });
 
+const searchData = (body: Row) =>
+  body.suggest
+    ? { headings: [{ heading: 'Furniture Assemblers Near Spring Hill, TN', reason: 'Based on "furniture assemblers near me".' }] }
+    : {
+        connected: true,
+        days: 90,
+        searches: [
+          { query: 'furniture assemblers near me', clicks: 2, impressions: 1240, position: 14.2 },
+          { query: 'ikea assembly spring hill tn', clicks: 6, impressions: 85, position: 5.1 },
+        ],
+      };
+
+test('offers to connect Search Console', async ({ page }) => {
+  await stub(page, seed());
+  await page.route('**/functions/v1/google-business-oauth-start', (route) =>
+    route.fulfill({ json: { url: '/tests/harness/page-headings.html?google' } }),
+  );
+  await page.goto('/tests/harness/page-headings.html');
+  await page.getByRole('button', { name: 'Connect Search Console' }).click();
+  await expect(page).toHaveURL(/\?google$/);
+});
+
+test('suggests headings from real searches and adds one, not live', async ({ page }) => {
+  const sent: Row[] = [];
+  const calls = await stub(page, seed(), (body) => {
+    sent.push(body);
+    return searchData(body);
+  });
+  await page.goto('/tests/harness/page-headings.html');
+  await expect(page.getByRole('row', { name: /furniture assemblers near me 1,240 2 14.2/ })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Suggest headings from searches' }).click();
+  const suggestions = page.getByRole('list', { name: 'Suggested headings' });
+  await expect(suggestions).toContainText('Based on "furniture assemblers near me".');
+  await page.screenshot({ path: 'test-results/page-headings-searches.png', fullPage: true });
+  expect(sent.at(-1)).toMatchObject({ suggest: true, page_path: '/', slot: 'h1' });
+  expect(sent.at(-1)!.existing).toContain('IKEA & Flat-Pack Assembly in Spring Hill, TN');
+
+  await suggestions.getByRole('button', { name: /^Add Furniture Assemblers/ }).click();
+  const added = page.getByRole('listitem', { name: 'Furniture Assemblers Near Spring Hill, TN' });
+  await expect(added.getByRole('button', { name: 'Make live' })).toBeVisible();
+  await expect(suggestions).toHaveCount(0);
+  expect(calls[0].body).toMatchObject({ slot: 'h1', reason: 'Based on "furniture assemblers near me".' });
+});
+
+test('shows a Search Console failure and keeps the rest of the page working', async ({ page }) => {
+  await stub(page, seed());
+  await page.route('**/functions/v1/page-heading-searches', (route) =>
+    route.fulfill({ status: 404, json: { error: 'No access to boxed2built.com in Search Console.' } }),
+  );
+  await page.goto('/tests/harness/page-headings.html');
+  await expect(page.getByRole('alert')).toContainText('No access to boxed2built.com');
+  await expect(page.getByRole('button', { name: 'Make live' }).first()).toBeEnabled();
+});
+
 test('fits a phone', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
-  await stub(page, seed());
+  await stub(page, seed(), searchData);
   await page.goto('/tests/harness/page-headings.html');
   await expect(page.getByRole('button', { name: 'Make live' }).first()).toBeVisible();
+  await expect(page.getByRole('table')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   await page.screenshot({ path: 'test-results/page-headings-phone.png', fullPage: true });
 });

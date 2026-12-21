@@ -18,6 +18,8 @@ const OAUTH_SCOPE = [
   'https://www.googleapis.com/auth/youtube.upload',
   'https://www.googleapis.com/auth/youtube.readonly',
   'https://www.googleapis.com/auth/yt-analytics.readonly',
+  // Read-only: the searches shown under Admin > Page Headings.
+  'https://www.googleapis.com/auth/webmasters.readonly',
 ].join(' ');
 
 function json(body: unknown, status = 200) {
