@@ -188,7 +188,7 @@ const Services: React.FC = () => {
         </div>
 
         {/* Enhanced CTA Section with more local keywords */}
-        <div className="bg-linear-to-r from-brand-navy to-brand-navy-deep text-white p-8 rounded-lg shadow-lg mb-8">
+        <div className="bg-brand-navy-deep text-white p-8 rounded-lg shadow-lg mb-8">
           <div className="text-center mb-8">
               <InternalLink href="/about" trackingCategory="services_info">
             <p className="text-blue-50 text-lg max-w-3xl mx-auto">
