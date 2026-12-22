@@ -203,6 +203,23 @@ test('shows the latest score, why, and page scores', async ({ page }) => {
   await page.screenshot({ path: 'test-results/site-review-desktop.png', fullPage: true });
 });
 
+test('the link at the top jumps to the suggested changes', async ({ page }) => {
+  await stubReview(page, { reviews: [REVIEW_NEW], pages: PAGES, suggestions: [S_HEADER, S_FOOTER, S_PR] });
+  await page.goto('/tests/harness/site-review.html');
+
+  const heading = page.getByRole('heading', { name: 'Suggested changes' });
+  const jump = page.getByRole('link', { name: 'Jump to suggested changes' });
+  await expect(jump).toBeInViewport();
+  await expect(heading).not.toBeInViewport();
+  await page.screenshot({ path: 'test-results/site-review-jump-before.png' });
+
+  await jump.click();
+  await expect(heading).toBeFocused();
+  // Lands near the top, but clear of the admin's sticky top bar (about 80px).
+  await expect.poll(async () => Math.round((await heading.boundingBox())!.y)).toBe(112);
+  await page.screenshot({ path: 'test-results/site-review-jump-after.png' });
+});
+
 test('approving writes only the status, and a pull request is left alone', async ({ page }) => {
   const writes = await stubReview(page, { reviews: [REVIEW_NEW], pages: PAGES, suggestions: [S_HEADER, S_FOOTER, S_PR] });
   await page.goto('/tests/harness/site-review.html');
