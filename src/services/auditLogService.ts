@@ -29,14 +29,14 @@ export interface AuditLog {
   table_name: string;
   record_id: string | null;
   record_identifier: string | null;
-  old_values: Record<string, any> | null;
-  new_values: Record<string, any> | null;
+  old_values: Record<string, unknown> | null;
+  new_values: Record<string, unknown> | null;
   changes_summary: string | null;
   ip_address: string | null;
   user_agent: string | null;
   status: LogStatus;
   error_message: string | null;
-  metadata: Record<string, any>;
+  metadata: Record<string, unknown>;
   created_at: string;
   organization_id: string;
 }
@@ -46,11 +46,13 @@ export interface LogActionParams {
   tableName: string;
   recordId?: string | null;
   recordIdentifier?: string | null;
-  oldValues?: Record<string, any> | null;
-  newValues?: Record<string, any> | null;
+  oldValues?: Record<string, unknown> | null;
+  newValues?: Record<string, unknown> | null;
   status?: LogStatus;
   errorMessage?: string | null;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
+  /** The organization the change belongs to. Left out, it is the user's first one. */
+  organizationId?: string;
 }
 
 export interface AuditLogFilters {
@@ -145,7 +147,7 @@ export async function logAction(params: LogActionParams): Promise<void> {
       return;
     }
 
-    const organizationId = await getOrganizationId();
+    const organizationId = params.organizationId ?? (await getOrganizationId());
     if (!organizationId) {
       console.warn('No organization found for audit log');
       return;
@@ -297,8 +299,8 @@ function generateChangesSummary(
   actionType: ActionType,
   tableName: string,
   recordIdentifier: string | null | undefined,
-  oldValues: Record<string, any> | null | undefined,
-  newValues: Record<string, any> | null | undefined
+  oldValues: Record<string, unknown> | null | undefined,
+  newValues: Record<string, unknown> | null | undefined
 ): string {
   const resourceName = recordIdentifier || 'record';
   const table = formatTableName(tableName);

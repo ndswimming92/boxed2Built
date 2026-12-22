@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertCircle, AlertTriangle, CheckCircle2, ExternalLink, RefreshCw, XCircle } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
-import { getComplianceFacts, getComplianceItems, saveComplianceItem } from '../../services/complianceService';
+import { getComplianceFacts, getComplianceItems, saveComplianceItem, type ItemChanges } from '../../services/complianceService';
 import {
   AUDIT_QUESTION,
   CHECKLIST,
@@ -99,7 +99,22 @@ function NoteField({ item, record, saving, onSave }: ItemProps) {
   const saved = record?.note ?? '';
   const [note, setNote] = useState(saved);
   const [open, setOpen] = useState(Boolean(saved));
+  const [base, setBase] = useState(saved);
+  const [replaced, setReplaced] = useState(false);
   const changed = note.trim() !== saved.trim();
+
+  // The saved note changed: by this page's own save, or by someone else and
+  // picked up by "Check again". Show it, unless that would lose unsaved typing.
+  if (saved !== base) {
+    setBase(saved);
+    if (note.trim() === base.trim()) {
+      setNote(saved);
+      setOpen(Boolean(saved));
+      setReplaced(false);
+    } else {
+      setReplaced(changed);
+    }
+  }
 
   if (!open) {
     return (
@@ -125,6 +140,26 @@ function NoteField({ item, record, saving, onSave }: ItemProps) {
         onChange={(event) => setNote(event.target.value)}
         className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500"
       />
+      {changed && replaced && (
+        <div role="status" className="mt-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+          <p>
+            {saved
+              ? 'This note was changed somewhere else while you were typing. Saving yours replaces it. It now says:'
+              : 'This note was removed somewhere else while you were typing. Saving yours puts a note back.'}
+          </p>
+          {saved && <p className="mt-1 whitespace-pre-wrap break-words font-medium">{saved}</p>}
+          <button
+            type="button"
+            onClick={() => {
+              setNote(saved);
+              setReplaced(false);
+            }}
+            className="mt-2 font-semibold underline underline-offset-2"
+          >
+            {saved ? 'Use the newer note' : 'Discard mine'}
+          </button>
+        </div>
+      )}
       {changed && (
         <button
           type="button"
@@ -324,21 +359,19 @@ export function ComplianceView({ organizationId }: { organizationId: string | nu
     async (item, changes) => {
       if (!organizationId) return false;
       const previous = records.get(item.key);
-      const status = changes.status ?? previous?.status ?? 'not_started';
+      const toSave: ItemChanges = { ...changes };
       // Only picking a status counts as checking it. Editing a note does not.
-      const confirmed_at =
-        changes.status === undefined
-          ? previous?.confirmed_at ?? null
-          : status === 'done' || status === 'not_applicable'
-            ? new Date().toISOString()
-            : null;
+      if (changes.status !== undefined) {
+        const settled = changes.status === 'done' || changes.status === 'not_applicable';
+        toSave.confirmed_at = settled ? new Date().toISOString() : null;
+      }
       setSavingKey(item.key);
       setSaveError(null);
       try {
         const saved = await saveComplianceItem(
           organizationId,
           item,
-          { status, note: changes.note === undefined ? previous?.note ?? null : changes.note, confirmed_at },
+          toSave,
           previous,
         );
         setLoaded((state) =>
