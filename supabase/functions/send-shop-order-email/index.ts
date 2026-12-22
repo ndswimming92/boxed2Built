@@ -49,6 +49,7 @@ interface OrderRow {
   order_number: string;
   customer_name: string;
   customer_email: string;
+  customer_phone: string | null;
   fulfillment_method: 'shipping' | 'pickup';
   shipping_line1: string | null;
   shipping_line2: string | null;
@@ -258,8 +259,8 @@ function buildAdminHtml(order: OrderRow, items: ItemRow[]): string {
               <td style="padding:6px 0;color:#0f172a;font-size:13px;font-weight:600;">${escapeHtml(order.customer_name)}</td></tr>
           <tr><td style="padding:6px 0;color:#64748b;font-size:13px;">Email</td>
               <td style="padding:6px 0;color:#0f172a;font-size:13px;">${escapeHtml(order.customer_email)}</td></tr>
-          ${(order as any).customer_phone ? `<tr><td style="padding:6px 0;color:#64748b;font-size:13px;">Phone</td>
-              <td style="padding:6px 0;color:#0f172a;font-size:13px;">${escapeHtml((order as any).customer_phone)}</td></tr>` : ''}
+          ${order.customer_phone ? `<tr><td style="padding:6px 0;color:#64748b;font-size:13px;">Phone</td>
+              <td style="padding:6px 0;color:#0f172a;font-size:13px;">${escapeHtml(order.customer_phone)}</td></tr>` : ''}
           <tr><td style="padding:6px 0;color:#64748b;font-size:13px;">Fulfillment</td>
               <td style="padding:6px 0;color:#0f172a;font-size:13px;font-weight:600;">${order.fulfillment_method === 'pickup' ? 'Local Pickup' : 'Shipping'}</td></tr>
           ${addressBlock}
@@ -306,7 +307,7 @@ function buildAdminText(order: OrderRow, items: ItemRow[]): string {
     '',
     `Customer: ${order.customer_name}`,
     `Email: ${order.customer_email}`,
-    ...((order as any).customer_phone ? [`Phone: ${(order as any).customer_phone}`] : []),
+    ...(order.customer_phone ? [`Phone: ${order.customer_phone}`] : []),
     `Fulfillment: ${order.fulfillment_method === 'pickup' ? 'Local Pickup' : 'Shipping'}`,
   ];
 

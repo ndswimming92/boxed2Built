@@ -13,7 +13,7 @@ export const organizationService = {
     if (!data || data.length === 0) return [];
 
     return data
-      .map((m: any) => m.organization)
+      .map((m) => m.organization as unknown as Organization)
       .filter(Boolean)
       .sort((a: Organization, b: Organization) =>
         new Date(b.created_at).getTime() - new Date(a.created_at).getTime()

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { supabase, Job, ServiceArea, PaymentMethod } from '../../lib/supabase';
+import { supabase, Job, JobStatus, ServiceArea, PaymentMethod } from '../../lib/supabase';
 import { X, Save, DollarSign, TrendingUp, Bold, Italic, List, Link as LinkIcon, Gift, MapPin } from 'lucide-react';
 import { REFERRAL_SOURCES, calculateNetProfit, calculateHourlyRate, formatCurrency } from '../../utils/jobCalculations';
 import { getDirectionsUrl, isSameAddress, normalizeAddress } from '../../utils/jobAddress';
@@ -395,7 +395,8 @@ export default function JobFormModal({ job, businessId, onClose, onSave, initial
       }
 
       onClose();
-    } catch (err: any) {
+    } catch (cause) {
+      const err = cause as Error;
       console.error('Error saving job:', err);
       if (err?.message?.includes('organization_id') && err?.message?.includes('null value')) {
         setError('Unable to create job because organization context is missing. Please refresh and try again.');
@@ -741,7 +742,7 @@ export default function JobFormModal({ job, businessId, onClose, onSave, initial
                 </div>
                 <select name="job_status"
                   value={formData.job_status || 'quoted'}
-                  onChange={(e) => setFormData({ ...formData, job_status: e.target.value as any })}
+                  onChange={(e) => setFormData({ ...formData, job_status: e.target.value as JobStatus })}
                   className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
                 >
                   {!isFree && <option value="quoted">Quoted</option>}

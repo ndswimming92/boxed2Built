@@ -97,9 +97,9 @@ const OptimizedImage: React.FC<OptimizedImageProps> = ({
       ) : (
         <picture className={fill ? 'block w-full h-full' : undefined}>
       {/* AVIF format - most efficient */}
-      {enableAvif && (sources as any).avif && (
+      {enableAvif && sources.avif && (
         <source
-          srcSet={(sources as any).avif.srcSet}
+          srcSet={sources.avif.srcSet}
           sizes={sizes}
           type="image/avif"
         />

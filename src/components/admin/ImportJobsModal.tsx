@@ -113,9 +113,9 @@ export default function ImportJobsModal({ businessId, onClose, onSuccess }: Impo
         onSuccess(validJobs.length);
         onClose();
       }, 2000);
-    } catch (err: any) {
+    } catch (err) {
       console.error('Error importing jobs:', err);
-      setError(err.message || 'Failed to import jobs');
+      setError((err as Error).message || 'Failed to import jobs');
     } finally {
       setImporting(false);
     }

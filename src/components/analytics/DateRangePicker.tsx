@@ -535,7 +535,7 @@ function formatInput(date: Date): string {
 function parseInput(value: string): Date | null {
   const trimmed = value.trim();
   if (!trimmed) return null;
-  const match = trimmed.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+  const match = trimmed.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{2,4})$/);
   if (!match) return null;
   const month = Number(match[1]);
   const day = Number(match[2]);

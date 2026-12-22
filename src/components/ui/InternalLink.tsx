@@ -22,7 +22,6 @@ const InternalLink: React.FC<InternalLinkProps> = ({
   title,
   'aria-label': ariaLabel,
   trackingCategory = 'internal_link',
-  rel,
   onClick,
   ...props
 }) => {

@@ -1,7 +1,7 @@
 declare global {
   interface Window {
-    gtag: (...args: any[]) => void;
-    dataLayer: any[];
+    gtag: (...args: unknown[]) => void;
+    dataLayer: unknown[];
     /** Set by the inline bootstrap in index.html; loads gtag.js once. */
     __loadGoogleAnalytics?: () => void;
   }

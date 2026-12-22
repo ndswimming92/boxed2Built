@@ -23,7 +23,7 @@ import { createInquiry } from '../services/inquiryService';
 import { createSavedRequest } from '../services/savedRequestService';
 import { logPublicAction } from '../services/auditLogService';
 import { isTestSubmission } from '../services/testIdentifierService';
-import ConfirmationModal from './ConfirmationModal';
+import ConfirmationModal, { type ConfirmationRequestData } from './ConfirmationModal';
 import ConfettiCanvas from './ConfettiCanvas';
 import { estimateTimeSaved, formatHoursRange } from '../utils/diyTimeSavings';
 import { useBusinessDataWithFallback } from '../hooks/useBusinessData';
@@ -247,7 +247,7 @@ const ContactForm: React.FC<ContactFormProps> = ({ sideRail = false, onProgressC
   const checkedCodeRef = useRef<string | null>(null);
 
   const [showConfirmationModal, setShowConfirmationModal] = useState(false);
-  const [confirmationData, setConfirmationData] = useState<any>(null);
+  const [confirmationData, setConfirmationData] = useState<(ConfirmationRequestData & { confirmationCode: string }) | null>(null);
   const [showConfetti, setShowConfetti] = useState(false);
   const { data: businessData } = useBusinessDataWithFallback();
   const phoneDisplay = formatPhoneForDisplay((businessData?.info?.phone || "+16154034538").replace(/^\+1/, ""));
@@ -1083,7 +1083,7 @@ const ContactForm: React.FC<ContactFormProps> = ({ sideRail = false, onProgressC
                   <label htmlFor="phone" className={labelCls}>Phone number {requiredMark}</label>
                   {isMounted ? (
                     <InputMask mask="(999) 999-9999" {...getFieldProps('phone')}>
-                      {(inputProps: any) => (
+                      {(inputProps: React.InputHTMLAttributes<HTMLInputElement>) => (
                         <input
                           {...inputProps}
                           id="phone"
