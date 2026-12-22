@@ -121,7 +121,7 @@ const ServiceAreaPage: React.FC<ServiceAreaPageProps> = ({ location }) => {
             />
 
             <div className="max-w-4xl mx-auto text-center mt-8">
-              <p className="inline-flex items-center gap-2 text-sm font-semibold text-blue-800 bg-blue-100 rounded-full px-4 py-1.5 mb-6">
+              <p className="inline-flex items-center gap-2 text-sm font-semibold text-brand-gold-dark bg-brand-gold-light border border-brand-gold-cta/40 rounded-full px-4 py-1.5 mb-6">
                 <MapPin className="w-4 h-4" />
                 {location.county}
                 {location.isHomeBase && ' · Our home base'}
@@ -191,8 +191,8 @@ const ServiceAreaPage: React.FC<ServiceAreaPageProps> = ({ location }) => {
               <div className="grid md:grid-cols-3 gap-8">
                 {location.highlights.map((highlight, index) => (
                   <div key={index} className="bg-white rounded-lg shadow-md p-6">
-                    <div className="inline-flex items-center justify-center w-12 h-12 bg-blue-100 rounded-full mb-4">
-                      <Sparkles className="w-6 h-6 text-blue-700" />
+                    <div className="inline-flex items-center justify-center w-12 h-12 bg-brand-navy-deep rounded-full mb-4">
+                      <Sparkles className="w-6 h-6 text-brand-gold-cta" />
                     </div>
                     <h3 className="text-xl font-semibold text-gray-900 mb-2">
                       {highlight.title}
@@ -219,13 +219,13 @@ const ServiceAreaPage: React.FC<ServiceAreaPageProps> = ({ location }) => {
                     key={service.href}
                     to={service.href}
                     onClick={() => handleContactClick(`service_${service.href}`)}
-                    className="group bg-gray-50 hover:bg-blue-50 border border-gray-200 hover:border-blue-200 rounded-lg p-6 transition-colors"
+                    className="group bg-gray-50 hover:bg-gray-100 border border-gray-200 hover:border-brand-gold-cta rounded-lg p-6 transition-colors"
                   >
                     <div className="flex items-start justify-between gap-3">
-                      <h3 className="text-lg font-semibold text-gray-900 group-hover:text-blue-800">
+                      <h3 className="text-lg font-semibold text-gray-900 group-hover:text-brand-navy-deep">
                         {service.title}
                       </h3>
-                      <ArrowRight className="w-5 h-5 text-blue-600 shrink-0 mt-1 group-hover:translate-x-1 transition-transform" />
+                      <ArrowRight className="w-5 h-5 text-brand-gold-dark shrink-0 mt-1 group-hover:translate-x-1 transition-transform" />
                     </div>
                     <p className="text-gray-600 text-sm mt-2 leading-relaxed">
                       {service.subtitle}
@@ -263,7 +263,7 @@ const ServiceAreaPage: React.FC<ServiceAreaPageProps> = ({ location }) => {
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto">
               <div className="flex items-center justify-center mb-4">
-                <HomeIcon className="w-9 h-9 text-blue-700 mr-3" />
+                <HomeIcon className="w-9 h-9 text-brand-gold-cta mr-3" />
                 <h2 className="text-3xl md:text-4xl font-bold text-gray-900">
                   {location.city} Neighborhoods We Serve
                 </h2>
@@ -337,15 +337,15 @@ const ServiceAreaPage: React.FC<ServiceAreaPageProps> = ({ location }) => {
                     <Link
                       key={nearbyLocation.slug}
                       to={locationPath(nearbyLocation.slug)}
-                      className="group flex items-center justify-between bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg px-5 py-4 transition-colors"
+                      className="group flex items-center justify-between bg-white hover:bg-gray-50 border border-gray-200 hover:border-brand-gold-cta shadow-sm rounded-lg px-5 py-4 transition-colors"
                     >
                       <div>
-                        <p className="text-blue-900 font-semibold text-sm">
+                        <p className="text-brand-navy-deep font-semibold text-sm">
                           Furniture Assembly in {locationLabel(nearbyLocation)}
                         </p>
-                        <p className="text-blue-700 text-xs mt-0.5">{nearbyLocation.county}</p>
+                        <p className="text-gray-600 text-xs mt-0.5">{nearbyLocation.county}</p>
                       </div>
-                      <ArrowRight className="w-4 h-4 text-blue-600 group-hover:translate-x-1 transition-transform shrink-0 ml-3" />
+                      <ArrowRight className="w-4 h-4 text-brand-gold-dark group-hover:translate-x-1 transition-transform shrink-0 ml-3" />
                     </Link>
                   ))}
                 </div>
