@@ -86,8 +86,8 @@ const RedeemGiftCardPage: React.FC = () => {
               className="mb-6"
             />
             <div className="text-center">
-              <div className="inline-flex w-12 h-12 rounded-full bg-emerald-50 items-center justify-center">
-                <Gift className="w-6 h-6 text-emerald-700" />
+              <div className="inline-flex w-12 h-12 rounded-full bg-brand-navy-deep items-center justify-center">
+                <Gift className="w-6 h-6 text-brand-gold-cta" />
               </div>
               <h1 className="mt-4 text-3xl sm:text-4xl font-bold text-slate-900">Redeem your gift card</h1>
               <p className="mt-3 text-slate-600">
