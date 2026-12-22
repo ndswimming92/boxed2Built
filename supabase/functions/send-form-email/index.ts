@@ -167,7 +167,26 @@ function smsOptInSection(p: ContactFormPayload): string {
           </tr>`;
 }
 
-function ownerNotificationContact(p: ContactFormPayload): string {
+// Customer photos are in private storage, so the owner's email carries a link that
+// expires. An email can be forwarded or sit in an inbox for years.
+const PHOTO_LINK_DAYS = 7;
+
+/** Null when there is no photo or no link could be made; the email then points to Admin instead. */
+async function ownerPhotoLink(supabase: SupabaseClient, path?: string): Promise<{ url: string } | null> {
+  if (!path) return null;
+  try {
+    const { data, error } = await supabase.storage
+      .from("furniture-photos")
+      .createSignedUrl(path, PHOTO_LINK_DAYS * 24 * 60 * 60);
+    if (error) throw error;
+    return { url: data.signedUrl };
+  } catch (err) {
+    console.error("Photo link failed:", err);
+    return null;
+  }
+}
+
+function ownerNotificationContact(p: ContactFormPayload, photoLink: { url: string } | null): string {
   const testBadge = p.isTest ? `<div style="background:#fef08a;border:1px solid #ca8a04;color:#713f12;padding:8px 12px;border-radius:6px;margin-bottom:16px;font-size:13px;font-weight:600;">TEST SUBMISSION — No action required</div>` : "";
   const safeName = escapeHtml(p.name);
   const safeEmail = escapeHtml(p.email);
@@ -258,7 +277,7 @@ function ownerNotificationContact(p: ContactFormPayload): string {
           </tr>` : ""}
           ${p.furnitureImagePath ? `<tr>
             <td style="padding:10px 0;border-bottom:1px solid #e5e7eb;"><span style="color:#6b7280;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;">Uploaded Photo</span></td>
-            <td style="padding:10px 0;border-bottom:1px solid #e5e7eb;text-align:right;"><a href="${escapeHtml(Deno.env.get("SUPABASE_URL") ?? "")}/storage/v1/object/public/furniture-photos/${escapeHtml(p.furnitureImagePath)}" style="color:#1d4ed8;font-size:14px;" target="_blank">View Photo</a></td>
+            <td style="padding:10px 0;border-bottom:1px solid #e5e7eb;text-align:right;"><a href="${escapeHtml(photoLink?.url ?? adminInquiryLink(Deno.env.get("SITE_URL") ?? "https://boxed2built.com", p.inquiryId))}" style="color:#1d4ed8;font-size:14px;" target="_blank">${photoLink ? "View Photo" : "View Photo in Admin"}</a>${photoLink ? `<span style="display:block;color:#6b7280;font-size:12px;margin-top:2px;">Link works for ${PHOTO_LINK_DAYS} days. After that, open the request in Admin.</span>` : ""}</td>
           </tr>` : ""}
           ${smsOptInSection(p)}
           ${safeReferralCode ? `<tr>
@@ -638,7 +657,7 @@ Deno.serve(async (req: Request) => {
         await sendEmail(
           OWNER_RECIPIENTS,
           `New Quote Request — ${p.name} (${p.furnitureType}, ${p.pieces} pc${p.pieces !== 1 ? "s" : ""})`,
-          ownerNotificationContact(p),
+          ownerNotificationContact(p, await ownerPhotoLink(supabase, p.furnitureImagePath)),
           p.email
         );
         emailResults.owner = true;
