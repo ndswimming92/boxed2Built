@@ -51,6 +51,10 @@ export default function CompletionsPage() {
     }
 
     try {
+      const trimmedSearchTerm = activeSearchTerm.trim();
+      // The phone number is on the job. !inner keeps only completions whose job
+      // matches, so the count and "Load more" stay right however many there are.
+      const phone = phonePattern(trimmedSearchTerm);
       let query = supabase
         .from('job_completions')
         .select(`
@@ -62,7 +66,7 @@ export default function CompletionsPage() {
           completion_checklist,
           photo_count,
           job_id,
-          job:jobs!job_id (
+          job:jobs!job_id${phone ? '!inner' : ''} (
             client_phone,
             final_price,
             payment_date,
@@ -72,23 +76,10 @@ export default function CompletionsPage() {
         .order('completed_at', { ascending: false })
         .range(start, end);
 
-      const trimmedSearchTerm = activeSearchTerm.trim();
       if (trimmedSearchTerm) {
-        const conditions = [containsAny(['customer_name'], trimmedSearchTerm)];
-        // The phone number is on the job, and one or() cannot cover two tables,
-        // so find the matching jobs first.
-        const phone = phonePattern(trimmedSearchTerm);
-        if (phone) {
-          const { data: jobs, error: jobsError } = await supabase
-            .from('jobs')
-            .select('id')
-            .filter('client_phone', 'match', phone)
-            .order('created_at', { ascending: false })
-            .limit(100);
-          if (jobsError) throw jobsError;
-          if (jobs.length > 0) conditions.push(`job_id.in.(${jobs.map((job) => job.id).join(',')})`);
-        }
-        query = query.or(conditions.join(','));
+        query = phone
+          ? query.filter('job.client_phone', 'match', phone)
+          : query.or(containsAny(['customer_name'], trimmedSearchTerm));
       }
 
       if (activeSatisfactionFilter === 'satisfied') {
