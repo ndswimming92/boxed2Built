@@ -6,6 +6,7 @@ import { archiveInquiry, deleteInquiry, markAsReachedOut } from '../../services/
 import { getInvoicesByInquiry } from '../../services/invoiceService';
 import { describeDiscount, formatMoney } from '../../utils/coupon';
 import { getClientById, type Client } from '../../services/clientService';
+import CustomerPhoto from '../CustomerPhoto';
 import InvoiceFormModal from './InvoiceFormModal';
 import ClientDetailModal from './ClientDetailModal';
 import InquiryPriceCard from './InquiryPriceCard';
@@ -405,22 +406,17 @@ export default function InquiryDetailModal({
               </h3>
               <div className="flex flex-wrap gap-4 items-start">
                 {inquiry.furniture_image_path && (
-                  <a
-                    href={`${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/furniture-photos/${inquiry.furniture_image_path}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block group"
+                  <CustomerPhoto
+                    path={inquiry.furniture_image_path}
+                    alt="Customer furniture photo"
+                    linkClassName="block group"
+                    imageClassName="h-36 w-auto rounded-lg border border-amber-300 object-cover group-hover:opacity-90 transition-opacity shadow-sm"
                   >
-                    <img
-                      src={`${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/furniture-photos/${inquiry.furniture_image_path}`}
-                      alt="Customer furniture photo"
-                      className="h-36 w-auto rounded-lg border border-amber-300 object-cover group-hover:opacity-90 transition-opacity shadow-sm"
-                    />
                     <p className="text-xs text-amber-700 mt-1.5 flex items-center gap-1">
                       <ExternalLink className="w-3 h-3" />
                       View full size
                     </p>
-                  </a>
+                  </CustomerPhoto>
                 )}
                 {inquiry.furniture_photo_url && (
                   <div className="flex-1 min-w-0">

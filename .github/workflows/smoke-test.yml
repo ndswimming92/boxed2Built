@@ -65,7 +65,9 @@ jobs:
           COVERED="$COVERED"'|src/lib/qrExport\.ts$'
           COVERED="$COVERED"'|src/components/admin/(ModelViewer|AdminLayout|NotificationBell|OrganizationSwitcher|InvoiceRowActions|InquiryDetailModal)\.tsx$'
           COVERED="$COVERED"'|src/components/ui/AnchoredPanel\.tsx$'
-          COVERED="$COVERED"'|src/components/ContactForm\.tsx$'
+          COVERED="$COVERED"'|src/components/(ContactForm|CustomerPhoto)\.tsx$'
+          COVERED="$COVERED"'|src/services/customerPhotoService\.ts$'
+          COVERED="$COVERED"'|src/pages/RequestLookupPage\.tsx$'
           COVERED="$COVERED"'|src/pages/admin/(InquiriesPage|CouponsPage|JobsPage|BookingsPage)\.tsx$'
           COVERED="$COVERED"'|src/pages/admin/NewsPage\.tsx$'
           COVERED="$COVERED"'|src/services/newsService\.ts$'
@@ -160,7 +162,7 @@ jobs:
           - name: Admin dashboard
             files: tests/dashboard.spec.ts tests/goals.spec.ts
           - name: Inquiries, coupons and referral QR codes
-            files: tests/inquiries-workflow.spec.ts tests/coupons.spec.ts tests/referral-qr.spec.ts
+            files: tests/inquiries-workflow.spec.ts tests/coupons.spec.ts tests/referral-qr.spec.ts tests/customer-photos.spec.ts
           - name: Job card - what it shows and its email panels
             files: tests/job-card.spec.ts
           - name: Job card - workflows (lost, cancel, complete, edit, invoices)

@@ -4,6 +4,7 @@ import { useLocation } from 'react-router-dom';
 import Header from '../components/layout/Header';
 import Footer from '../components/layout/Footer';
 import Breadcrumbs from '../components/ui/Breadcrumbs';
+import CustomerPhoto from '../components/CustomerPhoto';
 import FormField from '../components/ui/FormField';
 import ValidationMessage from '../components/ui/ValidationMessage';
 import { Search, Download, CheckCircle, CalendarCheck, Loader2, FileText, Clock, Image, Link, ExternalLink } from 'lucide-react';
@@ -388,22 +389,22 @@ const RequestLookupPage: React.FC = () => {
                             </p>
                             <div className="space-y-3">
                               {request.furniture_image_path && (
-                                <a
-                                  href={`${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/furniture-photos/${request.furniture_image_path}`}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="block group"
+                                <CustomerPhoto
+                                  path={request.furniture_image_path}
+                                  lookup={{
+                                    requestId: request.id,
+                                    email: request.client_email,
+                                    confirmationCode: request.confirmation_code,
+                                  }}
+                                  alt="Furniture photo you uploaded"
+                                  linkClassName="block group"
+                                  imageClassName="h-36 w-auto rounded-lg border border-gray-300 object-cover group-hover:opacity-90 transition-opacity"
                                 >
-                                  <img
-                                    src={`${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/furniture-photos/${request.furniture_image_path}`}
-                                    alt="Furniture photo you uploaded"
-                                    className="h-36 w-auto rounded-lg border border-gray-300 object-cover group-hover:opacity-90 transition-opacity"
-                                  />
                                   <p className="text-xs text-blue-600 mt-1 flex items-center gap-1">
                                     <ExternalLink size={11} />
                                     View full size
                                   </p>
-                                </a>
+                                </CustomerPhoto>
                               )}
                               {request.furniture_photo_url && (
                                 <a

@@ -214,11 +214,6 @@ export async function uploadBookingPhotos(businessKey: string, files: File[]): P
   return paths;
 }
 
-export function getBookingPhotoUrl(path: string): string {
-  const { data } = supabase.storage.from(FURNITURE_PHOTO_BUCKET).getPublicUrl(path);
-  return data.publicUrl;
-}
-
 // ── Admin: settings ──────────────────────────────────────────────────────────
 
 export async function getBookingSettings(businessId: string): Promise<BookingSettings | null> {
