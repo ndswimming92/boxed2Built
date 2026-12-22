@@ -71,19 +71,6 @@ export function playNotificationSound(): void {
   }
 }
 
-export function clearNotification(inquiryId: string): void {
-  if ('Notification' in window) {
-    const tag = `inquiry-${inquiryId}`;
-    if ('getNotifications' in Notification) {
-      navigator.serviceWorker?.ready.then((registration) => {
-        registration.getNotifications({ tag }).then((notifications: Notification[]) => {
-          notifications.forEach((notification) => notification.close());
-        });
-      });
-    }
-  }
-}
-
 export function getNotificationStatus(): {
   supported: boolean;
   permission: NotificationPermission;

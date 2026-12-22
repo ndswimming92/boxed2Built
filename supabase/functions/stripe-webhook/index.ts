@@ -3,6 +3,9 @@ import Stripe from 'npm:stripe@17.7.0';
 import { createClient } from 'npm:@supabase/supabase-js@2.49.1';
 import { markShopOrderPaid } from '../_shared/shopOrder.ts';
 
+// Supplied by Supabase. Keeps the function alive until the work is finished.
+declare const EdgeRuntime: { waitUntil(work: Promise<unknown>): void };
+
 const liveWebhookSecret = Deno.env.get('STRIPE_WEBHOOK_SECRET')!;
 const testWebhookSecret = Deno.env.get('STRIPE_TEST_WEBHOOK_SECRET') ?? '';
 
@@ -75,7 +78,7 @@ async function handleEvent(event: Stripe.Event, stripe: Stripe) {
   }
 
   const metadata =
-    ((stripeData as Record<string, unknown>).metadata as Record<string, string> | undefined) ?? {};
+    ((stripeData as unknown as Record<string, unknown>).metadata as Record<string, string> | undefined) ?? {};
   if (metadata.kind === 'gift_card') {
     await handleGiftCardEvent(event);
     return;
@@ -231,7 +234,7 @@ async function handleInvoicePaymentEvent(event: Stripe.Event) {
 }
 
 async function handleShopOrderEvent(event: Stripe.Event) {
-  const obj = event.data.object as Record<string, unknown>;
+  const obj = event.data.object as unknown as Record<string, unknown>;
   const metadata = (obj?.metadata as Record<string, string> | undefined) ?? {};
   const orderId = metadata.shop_order_id;
   if (!orderId) return;
@@ -268,7 +271,7 @@ async function handleShopOrderEvent(event: Stripe.Event) {
 }
 
 async function handleGiftCardEvent(event: Stripe.Event) {
-  const obj = event.data.object as Record<string, unknown>;
+  const obj = event.data.object as unknown as Record<string, unknown>;
   const metadata = (obj?.metadata as Record<string, string> | undefined) ?? {};
   const giftCardId = metadata.gift_card_id;
   if (!giftCardId) return;
