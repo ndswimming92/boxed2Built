@@ -9,6 +9,10 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
  * request's id, email and confirmation code, and all three must match. The id
  * is a random UUID that only a successful lookup returns, so this cannot be
  * used to guess codes around that lookup's rate limit.
+ *
+ * The photo's path is trusted because a database trigger,
+ * check_request_photo_is_new, only lets a request carry a photo that was just
+ * uploaded.
  */
 
 const corsHeaders = {
