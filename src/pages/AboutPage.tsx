@@ -148,7 +148,7 @@ const AboutPage: React.FC = () => {
                       We don't just build furniture—we build peace of mind, one piece at a time.
                     </p>
                   </div>
-                  <div>
+                  <div className="hidden sm:block">
                     <ClickableImage
                       src={MARKETING_IMAGES.timeForWhatMatters.src}
                       alt="Family enjoying time together while Boxed2Built handles furniture assembly"
@@ -223,7 +223,7 @@ const AboutPage: React.FC = () => {
               <div className="bg-linear-to-r from-blue-50 to-green-50 p-8 rounded-lg shadow-md">
                 <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-6 text-center">{h2.community}</h2>
 
-                <div className="max-w-md mx-auto mb-8">
+                <div className="hidden sm:block max-w-md mx-auto mb-8">
                   <ClickableImage
                     src={MARKETING_IMAGES.nurseryAssembly.src}
                     alt="Professional nursery furniture assembly by Boxed2Built - crib and dresser setup"

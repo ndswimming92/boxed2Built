@@ -22,7 +22,7 @@ const HomeServices: React.FC = () => {
         </div>
 
         <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-5 gap-10 items-center">
-          <div className="lg:col-span-2 order-2 lg:order-1">
+          <div className="hidden sm:block lg:col-span-2 order-2 lg:order-1">
             <ClickableImage
               src={MARKETING_IMAGES.livingRoomAssembly.src}
               alt="Professional living room furniture assembly by Boxed2Built in Spring Hill, TN"

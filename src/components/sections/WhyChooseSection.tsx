@@ -118,7 +118,7 @@ const WhyChooseSection: React.FC = () => {
               {...MARKETING_IMAGES.skipTheBuild}
               sizes={HALF_COLUMN_SIZES}
               alt="Skip the build — Boxed2Built assembles your flat-pack furniture so you can enjoy the room"
-              className="w-full rounded-xl shadow-lg block"
+              className="w-full rounded-xl shadow-lg hidden sm:block"
               loading="lazy"
             />
 
