@@ -200,27 +200,27 @@ const FAQPage: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <a
                   href="/services/furniture-assembly"
-                  className="group flex items-center justify-between bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg px-5 py-4 transition-colors"
+                  className="group flex items-center justify-between bg-white hover:bg-gray-50 border border-gray-200 hover:border-brand-gold-cta shadow-sm rounded-lg px-5 py-4 transition-colors"
                   onClick={() => trackEvent('link_click', 'faq_page', { event_category: 'navigation', event_label: 'faq_to_furniture_assembly', action_value: '/services/furniture-assembly' })}
                 >
-                  <span className="text-blue-800 font-medium text-sm">Furniture Assembly Service</span>
-                  <ArrowRight className="w-4 h-4 text-blue-600 group-hover:translate-x-1 transition-transform" />
+                  <span className="text-brand-navy-deep font-medium text-sm">Furniture Assembly Service</span>
+                  <ArrowRight className="w-4 h-4 text-brand-gold-dark group-hover:translate-x-1 transition-transform" />
                 </a>
                 <a
                   href="/services/tv-mounting"
-                  className="group flex items-center justify-between bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg px-5 py-4 transition-colors"
+                  className="group flex items-center justify-between bg-white hover:bg-gray-50 border border-gray-200 hover:border-brand-gold-cta shadow-sm rounded-lg px-5 py-4 transition-colors"
                   onClick={() => trackEvent('link_click', 'faq_page', { event_category: 'navigation', event_label: 'faq_to_tv_mounting', action_value: '/services/tv-mounting' })}
                 >
-                  <span className="text-blue-800 font-medium text-sm">TV Mounting Service</span>
-                  <ArrowRight className="w-4 h-4 text-blue-600 group-hover:translate-x-1 transition-transform" />
+                  <span className="text-brand-navy-deep font-medium text-sm">TV Mounting Service</span>
+                  <ArrowRight className="w-4 h-4 text-brand-gold-dark group-hover:translate-x-1 transition-transform" />
                 </a>
                 <a
                   href="/gallery"
-                  className="group flex items-center justify-between bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg px-5 py-4 transition-colors"
+                  className="group flex items-center justify-between bg-white hover:bg-gray-50 border border-gray-200 hover:border-brand-gold-cta shadow-sm rounded-lg px-5 py-4 transition-colors"
                   onClick={() => trackEvent('link_click', 'faq_page', { event_category: 'navigation', event_label: 'faq_to_gallery', action_value: '/gallery' })}
                 >
-                  <span className="text-blue-800 font-medium text-sm">See Our Completed Projects</span>
-                  <ArrowRight className="w-4 h-4 text-blue-600 group-hover:translate-x-1 transition-transform" />
+                  <span className="text-brand-navy-deep font-medium text-sm">See Our Completed Projects</span>
+                  <ArrowRight className="w-4 h-4 text-brand-gold-dark group-hover:translate-x-1 transition-transform" />
                 </a>
               </div>
             </div>
