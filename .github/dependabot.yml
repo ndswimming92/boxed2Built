@@ -25,6 +25,11 @@ updates:
       # vite-react-ssg supports React Router 7.
       - dependency-name: "react-router-dom"
         update-types: ["version-update:semver-major"]
+      # typescript-eslint@8.x declares peer typescript@>=4.8.4 <6.1.0, so newer
+      # releases (including 7.x) fail `npm ci` with ERESOLVE. Lift this once
+      # typescript-eslint widens the range.
+      - dependency-name: "typescript"
+        versions: [">=6.1.0"]
     groups:
       # Packages whose peerDependencies pin each other's major version. Bumped
       # separately, every PR fails `npm ci` with ERESOLVE (e.g. react-stripe-js@7
