@@ -187,7 +187,7 @@ const ServicesPage: React.FC = () => {
                     src={MARKETING_IMAGES.garageAssembly.src}
                     alt="Professional garage furniture and storage assembly by Boxed2Built"
                     onOpen={setLightbox}
-                    className="block w-full"
+                    className="hidden sm:block w-full"
                   >
                     <img
                       {...MARKETING_IMAGES.garageAssembly}
@@ -226,7 +226,7 @@ const ServicesPage: React.FC = () => {
                     src={MARKETING_IMAGES.outdoorLiving.src}
                     alt="Outdoor furniture assembly and patio setup by Boxed2Built"
                     onOpen={setLightbox}
-                    className="block w-full"
+                    className="hidden sm:block w-full"
                   >
                     <img
                       {...MARKETING_IMAGES.outdoorLiving}
