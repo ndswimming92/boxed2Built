@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase';
+
 import { containsAny } from '../utils/searchFilter';
 
 export type ClientStatus = 'lead' | 'active' | 'repeat' | 'dormant';

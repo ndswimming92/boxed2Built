@@ -155,8 +155,8 @@ jobs:
         include:
           - name: Model Studio (OpenSCAD, mesh, 3MF, 3D canvas)
             files: tests/model-studio.spec.ts
-          - name: Admin layout on a phone
-            files: tests/mobile-layout.spec.ts
+          - name: Admin layout on a phone, and admin search
+            files: tests/mobile-layout.spec.ts tests/admin-search.spec.ts
           - name: Admin dashboard
             files: tests/dashboard.spec.ts tests/goals.spec.ts
           - name: Inquiries, coupons and referral QR codes
@@ -171,8 +171,8 @@ jobs:
             files: tests/contact-form.spec.ts tests/news.spec.ts tests/grants.spec.ts tests/competitors.spec.ts tests/portal-login.spec.ts tests/portal-callback.spec.ts
           - name: Portal adoption account deletion and compliance page
             files: tests/portal-adoption.spec.ts tests/compliance.spec.ts
-          - name: Gift cards page and admin search
-            files: tests/gift-cards.spec.ts tests/admin-search.spec.ts
+          - name: Gift cards page
+            files: tests/gift-cards.spec.ts
     steps:
       - uses: actions/checkout@v7
 
