@@ -1,5 +1,5 @@
 import { Head } from 'vite-react-ssg';
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   Check,
@@ -17,7 +17,6 @@ import {
 import Header from '../components/layout/Header';
 import Footer from '../components/layout/Footer';
 import StarRating from '../components/ui/StarRating';
-import FormProgressRail from '../components/ui/FormProgressRail';
 import {
   GIFT_CARD_COVERAGE,
   GIFT_CARD_DENOMINATIONS,
@@ -44,6 +43,9 @@ const labelCls = 'block text-[13px] font-semibold text-[#0E2748] mb-1.5';
 const stepBadgeCls = 'w-[26px] h-[26px] shrink-0 rounded-full bg-[#0E2748] text-[#FBF8F1] text-[13px] font-bold inline-flex items-center justify-center';
 const requiredMark = <span className="text-[#B45309] font-bold">*</span>;
 
+/** Where the live card and checkout stick: just under the fixed header. */
+const stickyTop = { top: 'calc(var(--app-header-bottom, 96px) + 1rem)' };
+
 type FormState = {
   amount_cents: number;
   purchaser_name: string;
@@ -64,6 +66,15 @@ const initialForm: FormState = {
   personal_message: '',
 };
 
+/** Fields that can hold an error, in the order they appear on the page. */
+const FIELD_ORDER: (keyof FormState)[] = [
+  'amount_cents',
+  'purchaser_name',
+  'purchaser_email',
+  'recipient_name',
+  'recipient_email',
+];
+
 /** Short line under each amount tile, derived from the coverage list. */
 function coverageHint(dollars: number): string {
   const covered = GIFT_CARD_COVERAGE.filter((c) => dollars >= c.fromDollars);
@@ -82,6 +93,9 @@ const GiftCardsPage: React.FC = () => {
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
   const { showToast } = useToast();
   const customInputRef = useRef<HTMLInputElement>(null);
+  const phoneCardRef = useRef<HTMLDivElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const showSlimCard = useSlimCardVisible(phoneCardRef, formRef);
 
   const { data: businessData } = useBusinessDataWithFallback();
   const ratingStats = calculateRatingStats(businessData?.reviews || []);
@@ -134,17 +148,21 @@ const GiftCardsPage: React.FC = () => {
           ? 'Covers any single service'
           : `${coveredCount} of ${coverage.length} fully covered`;
 
-  // Required pieces filled, for the side rail (same meter as the quote form).
-  const progress = useMemo(() => {
-    const checks = [
-      amountInRange,
-      form.purchaser_name.trim().length > 0,
-      EMAIL_RE.test(form.purchaser_email),
+  // What's still needed before checkout, in form order. Drives the meter and the
+  // "Next" hint beside the live card.
+  const steps = useMemo(() => {
+    const list = [
+      { done: amountInRange, todo: 'pick an amount' },
+      { done: form.purchaser_name.trim().length > 0, todo: 'add your name' },
+      { done: EMAIL_RE.test(form.purchaser_email), todo: 'add your email' },
     ];
     if (form.delivery_type === 'recipient') {
-      checks.push(form.recipient_name.trim().length > 0, EMAIL_RE.test(form.recipient_email));
+      list.push(
+        { done: form.recipient_name.trim().length > 0, todo: "add the recipient's name" },
+        { done: EMAIL_RE.test(form.recipient_email), todo: "add the recipient's email" },
+      );
     }
-    return Math.round((checks.filter(Boolean).length / checks.length) * 100);
+    return list;
   }, [amountInRange, form]);
 
   const validate = (): boolean => {
@@ -166,7 +184,15 @@ const GiftCardsPage: React.FC = () => {
       if (!EMAIL_RE.test(form.recipient_email)) next.recipient_email = "Enter the recipient's email.";
     }
     setErrors(next);
-    return Object.keys(next).length === 0;
+
+    // The checkout button can be a screen away from the field that needs fixing,
+    // so take the customer to it.
+    const firstBad = FIELD_ORDER.find((key) => next[key]);
+    if (!firstBad) return true;
+    const field = document.getElementById(firstBad === 'amount_cents' ? 'custom_amount' : firstBad);
+    field?.focus({ preventScroll: true });
+    field?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return false;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -199,6 +225,11 @@ const GiftCardsPage: React.FC = () => {
     form.delivery_type === 'recipient'
       ? form.recipient_name || 'Someone special'
       : form.purchaser_name || 'Yourself';
+  const fromName = form.purchaser_name || 'You';
+  const isGift = form.delivery_type === 'recipient';
+  const note = isGift ? form.personal_message.trim() : '';
+  const notePreview = <NotePreview isGift={isGift} note={note} />;
+  const checkoutDisabled = submitting || form.amount_cents <= 0;
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -215,30 +246,30 @@ const GiftCardsPage: React.FC = () => {
       <Header />
       <main className="pt-16">
         {/* ── Hero: mirrors the homepage hero ─────────────────────────── */}
-        <section className="relative pt-10 md:pt-14 xl:pt-24 bg-[#0E2748] text-white overflow-hidden">
+        <section className="relative pt-6 md:pt-8 xl:pt-20 bg-[#0E2748] text-white overflow-hidden">
           <div className="container mx-auto px-4">
-            <div className="max-w-6xl mx-auto pt-6 pb-12 md:pt-10 md:pb-16 lg:pb-20">
-              <div className="flex flex-col lg:flex-row items-center gap-10 lg:gap-16">
-                <div className="w-full lg:w-[55%] min-w-0">
+            <div className="max-w-6xl mx-auto py-6 pb-9 md:pt-8 md:pb-11">
+              <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-7 lg:gap-12">
+                <div className="min-w-0 lg:max-w-[640px]">
                   <span className="inline-flex items-center gap-2 border border-[#D9A441] text-[#E9BE6A] text-xs font-bold tracking-[0.08em] uppercase px-3.5 py-1.5 rounded-full mb-5">
                     <Gift className="w-3.5 h-3.5" aria-hidden="true" /> Gift Cards
                   </span>
-                  <h1 className="text-[2.25rem] leading-[1.08] md:text-5xl lg:text-[3.5rem] font-extrabold tracking-tight text-white mb-4 md:mb-5">
+                  <h1 className="text-[2.25rem] leading-[1.08] md:text-5xl font-extrabold tracking-tight text-white mb-4">
                     {h1}
-                    <span className="block mt-3 md:mt-4 text-xl md:text-2xl lg:text-[1.65rem] leading-snug font-medium tracking-normal text-[#D7DFEC]">
+                    <span className="block mt-3 text-xl md:text-2xl leading-snug font-medium tracking-normal text-[#D7DFEC]">
                       Assembly, Mounting &amp; Setup Credit{' '}
                       <span className="font-bold text-white border-b-[3px] border-[#D9A441] pb-0.5 whitespace-nowrap">
                         That Never Expires
                       </span>
                     </span>
                   </h1>
-                  <p className="max-w-xl text-base md:text-[17px] leading-relaxed text-[#C9D2E6] mb-5">
+                  <p className="max-w-xl text-base md:text-[17px] leading-relaxed text-[#C9D2E6]">
                     The perfect housewarming, wedding, or thank-you gift. Credit toward furniture
                     assembly, TV mounting, and any Boxed2Built service in Spring Hill, TN.
                   </p>
 
                   {ratingStats.totalReviews > 0 && (
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-7 md:mb-8">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-4">
                       <StarRating rating={ratingStats.averageRating} size={20} />
                       <span className="text-sm md:text-base font-semibold text-white">
                         {ratingStats.averageRating.toFixed(1)} from {ratingStats.totalReviews} Google Reviews
@@ -246,7 +277,9 @@ const GiftCardsPage: React.FC = () => {
                     </div>
                   )}
 
-                  <div className="flex flex-col sm:flex-row flex-wrap gap-3 md:gap-3.5">
+                </div>
+
+                <div className="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0 lg:w-[260px]">
                     <button
                       type="button"
                       onClick={scrollToBuilder}
@@ -263,15 +296,6 @@ const GiftCardsPage: React.FC = () => {
                       <Phone className="w-5 h-5 shrink-0" aria-hidden="true" />
                       {phoneDisplay}
                     </a>
-                  </div>
-                </div>
-
-                {/* Live card preview in the homepage's gold offset frame */}
-                <div className="w-full lg:w-[45%] min-w-0">
-                  <div className="relative pt-3 pr-3 md:pt-[18px] md:pr-[18px] max-w-[520px] mx-auto">
-                    <div aria-hidden="true" className="absolute top-0 right-0 bottom-3 left-3 md:bottom-[18px] md:left-[18px] rounded-[26px] border-2 border-[#D9A441] pointer-events-none" />
-                    <GiftCardPreview amountLabel={amountLabel} forName={forName} fromName={form.purchaser_name || 'You'} />
-                  </div>
                 </div>
               </div>
             </div>
@@ -290,20 +314,30 @@ const GiftCardsPage: React.FC = () => {
         </section>
 
         {/* ── Builder ─────────────────────────────────────────────────── */}
-        <section id="build-gift-card" className="scroll-mt-24 py-12 md:py-16 bg-linear-to-b from-gray-50 to-white">
+        <section id="build-gift-card" className="scroll-mt-16 xl:scroll-mt-20 py-9 md:py-12 bg-linear-to-b from-gray-50 to-white">
           <div className="container mx-auto px-4">
-            <div className="max-w-3xl mx-auto">
-              <div className="text-center mb-10">
-                <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">Build Your Gift Card</h2>
-                <p className="text-xl text-gray-600">
-                  Three quick steps. Pay securely on Stripe, and the code goes straight to their inbox — or yours.
+            <div className="max-w-6xl mx-auto">
+              <div className="text-center mb-7 md:mb-8">
+                <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-2.5">Build Your Gift Card</h2>
+                <p className="text-base md:text-lg text-gray-600">
+                  Watch the card fill in as you go. Pay securely on Stripe, and we'll email the code.
                 </p>
               </div>
 
-              <div className="relative">
-                <FormProgressRail progress={progress} />
-                <div className="-mx-4 sm:mx-0 bg-[radial-gradient(1200px_500px_at_50%_-180px,#FBF8F1_0%,#F5EFE3_60%)] sm:rounded-3xl px-5 py-8 sm:px-6">
-                  <form onSubmit={handleSubmit} noValidate className="max-w-[760px] mx-auto flex flex-col gap-[22px]">
+              <div className="-mx-4 sm:mx-0 bg-[radial-gradient(1200px_500px_at_50%_-180px,#FBF8F1_0%,#F5EFE3_60%)] sm:rounded-3xl px-5 py-7 sm:px-6 lg:p-8">
+                {/* Below lg the full card leads the form, then a slim copy pins under
+                    the header once it scrolls away. */}
+                <div ref={phoneCardRef} data-testid="gift-card-preview-phone" className="lg:hidden max-w-[440px] mx-auto mb-6">
+                  <GiftCardPreview amountLabel={amountLabel} forName={forName} fromName={fromName} />
+                  {notePreview}
+                </div>
+                {/* Zero-height sticky lane, so pinning the slim card never moves the form. */}
+                <div className="lg:hidden sticky z-30 h-0" style={{ top: 'var(--app-header-bottom, 72px)' }} aria-hidden="true">
+                  <SlimCard visible={showSlimCard} amountLabel={amountLabel} forName={forName} fromName={fromName} note={note} />
+                </div>
+
+                <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_384px] lg:gap-8 lg:items-stretch">
+                  <form ref={formRef} id="gift-card-form" onSubmit={handleSubmit} noValidate className="max-w-[760px] lg:max-w-none mx-auto w-full min-w-0 flex flex-col gap-[22px]">
                     {/* Step 1 — amount + what it covers */}
                     <section className={cardCls} aria-labelledby="gc-amount-title">
                       <div className="flex items-center gap-2.5 mb-1 flex-wrap">
@@ -313,7 +347,7 @@ const GiftCardsPage: React.FC = () => {
                       </div>
                       <p className="text-sm text-gray-500 mb-[18px] sm:ml-9">Not sure? See what each amount covers below.</p>
 
-                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3" role="radiogroup" aria-labelledby="gc-amount-title">
+                      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 gap-3" role="radiogroup" aria-labelledby="gc-amount-title">
                         {GIFT_CARD_DENOMINATIONS.map((d) => {
                           const selected = !customMode && d.amountCents === form.amount_cents;
                           return (
@@ -332,6 +366,7 @@ const GiftCardsPage: React.FC = () => {
                           title="Custom"
                           sub={`${formatGiftCardDollars(GIFT_CARD_MIN_CENTS)} – ${formatGiftCardDollars(GIFT_CARD_MAX_CENTS)}`}
                           icon={PenLine}
+                          wide
                         />
                       </div>
 
@@ -469,34 +504,39 @@ const GiftCardsPage: React.FC = () => {
                       </section>
                     )}
 
-                    {/* Checkout bar — same navy bar as the quote form's summary */}
-                    <div className="flex items-center justify-between gap-4 flex-wrap bg-[#0E2748] rounded-[20px] px-6 py-5 shadow-[0_14px_34px_rgba(14,39,72,0.22)] text-white">
+                    {/* Checkout bar — same navy bar as the quote form's summary. From lg
+                        up the checkout sits under the live card instead. */}
+                    <div className="lg:hidden flex items-center justify-between gap-4 flex-wrap bg-[#0E2748] rounded-[20px] px-6 py-5 shadow-[0_14px_34px_rgba(14,39,72,0.22)] text-white">
                       <div>
                         <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[#C9D2E6]">Gift card total</p>
                         <p className="text-3xl font-extrabold tracking-tight">{amountLabel}</p>
                       </div>
-                      <button
-                        type="submit"
-                        disabled={submitting || form.amount_cents <= 0}
-                        className="group inline-flex w-full sm:w-auto min-h-[56px] items-center justify-center gap-2.5 rounded-xl bg-[#D9A441] hover:bg-[#E9BE6A] disabled:opacity-60 disabled:cursor-not-allowed text-[#0E2748] px-7 py-4 text-base md:text-lg font-extrabold shadow-[0_10px_24px_rgba(217,164,65,0.28)] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0E2748]"
-                      >
-                        {submitting ? (
-                          <>
-                            <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" /> Starting checkout…
-                          </>
-                        ) : (
-                          <>
-                            Continue to Checkout
-                            <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
-                          </>
-                        )}
-                      </button>
+                      <CheckoutButton submitting={submitting} disabled={checkoutDisabled} className="w-full sm:w-auto" />
                       <p className="basis-full text-xs text-[#C9D2E6] leading-relaxed">
                         You'll complete payment securely on Stripe. Your credit never expires and is redeemable
                         only for Boxed2Built services.
                       </p>
                     </div>
                   </form>
+
+                  {/* Live card + checkout, in view for the whole form */}
+                  <aside className="hidden lg:block" aria-label="Your gift card">
+                    <div className="sticky" style={stickyTop} data-testid="gift-card-preview">
+                      <GiftCardPreview amountLabel={amountLabel} forName={forName} fromName={fromName} />
+                      {notePreview}
+                      <div className={`${cardCls} mt-4 p-5!`}>
+                        <div className="flex items-baseline justify-between gap-3">
+                          <span className="text-sm font-semibold text-gray-600">Gift card total</span>
+                          <span className="text-2xl font-extrabold tracking-tight text-[#0E2748]">{amountLabel}</span>
+                        </div>
+                        <BuildProgress steps={steps} />
+                        <CheckoutButton submitting={submitting} disabled={checkoutDisabled} className="w-full" />
+                        <p className="mt-3 text-xs text-gray-500 leading-relaxed text-center">
+                          Secure payment on Stripe. Never expires. Redeemable only for Boxed2Built services.
+                        </p>
+                      </div>
+                    </div>
+                  </aside>
                 </div>
               </div>
             </div>
@@ -545,18 +585,18 @@ const GiftCardsPage: React.FC = () => {
 
 function inputCls(hasError: boolean, extra = ''): string {
   const base =
-    'w-full px-3.5 py-3 rounded-xl text-base text-gray-900 outline-none border-[1.5px] transition-[border-color,box-shadow] duration-200 placeholder:text-gray-400 focus:border-[#D9A441] focus:shadow-[0_0_0_3px_rgba(217,164,65,0.22)]';
+    'w-full scroll-mt-44 px-3.5 py-3 rounded-xl text-base text-gray-900 outline-none border-[1.5px] transition-[border-color,box-shadow] duration-200 placeholder:text-gray-400 focus:border-[#D9A441] focus:shadow-[0_0_0_3px_rgba(217,164,65,0.22)]';
   return `${base} ${hasError ? 'border-red-500 bg-red-50' : 'border-gray-300 bg-white'} ${extra}`;
 }
 
 function GiftCardPreview({ amountLabel, forName, fromName }: { amountLabel: string; forName: string; fromName: string }) {
   return (
-    <div className="relative rounded-3xl overflow-hidden shadow-[0_30px_60px_rgba(0,0,0,0.35)] bg-[#091C38] aspect-[1.586/1] p-6 sm:p-8 flex flex-col justify-between">
+    <div className="relative rounded-3xl overflow-hidden shadow-[0_18px_40px_rgba(9,28,56,0.28)] bg-[#091C38] text-white aspect-[1.65/1] p-5 sm:p-6 flex flex-col justify-between">
       <div className="flex items-start justify-between gap-4">
-        <img src="/boxed2built_logo_white.svg" alt="Boxed2Built" className="h-10 sm:h-12 w-auto opacity-95" />
+        <img src="/boxed2built_logo_white.svg" alt="Boxed2Built" className="h-10 xl:h-12 w-auto opacity-95" />
         <span className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.12em] text-[#E9BE6A]">Service Credit</span>
       </div>
-      <p className="text-6xl sm:text-7xl font-extrabold tracking-tight leading-none" aria-live="polite">{amountLabel}</p>
+      <p className="text-5xl sm:text-6xl lg:text-5xl xl:text-6xl font-extrabold tracking-tight leading-none">{amountLabel}</p>
       <div className="flex items-end justify-between gap-6 text-sm">
         <div className="min-w-0">
           <p className="text-[11px] uppercase tracking-widest text-[#9FB0CC]">For</p>
@@ -571,9 +611,142 @@ function GiftCardPreview({ amountLabel, forName, fromName }: { amountLabel: stri
   );
 }
 
+/** The note as it reads in the recipient's email. Always takes its space, so
+ *  typing or switching delivery never shoves the form around on a phone. */
+function NotePreview({ isGift, note }: { isGift: boolean; note: string }) {
+  const placeholder = isGift
+    ? 'Your personal note will show up here.'
+    : "We'll email the code to you, so you can hand it over yourself.";
+  return (
+    <div className="relative mt-3 rounded-2xl border border-[#ECE3D2] bg-white px-4 py-3">
+      <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#6B5B34]">
+        {isGift ? 'A message for them' : 'Sent to your inbox'}
+      </p>
+      <p
+        className={`mt-1 min-h-[40px] text-sm leading-5 whitespace-pre-line break-words line-clamp-2 lg:line-clamp-5 ${
+          note ? 'text-gray-800' : 'text-gray-500'
+        }`}
+      >
+        {note || placeholder}
+      </p>
+    </div>
+  );
+}
+
+/** Phone-size copy of the card, pinned under the header while the form scrolls. */
+function SlimCard({
+  visible,
+  amountLabel,
+  forName,
+  fromName,
+  note,
+}: {
+  visible: boolean;
+  amountLabel: string;
+  forName: string;
+  fromName: string;
+  note: string;
+}) {
+  return (
+    <div
+      data-testid="gift-card-slim"
+      className={`-mx-5 sm:-mx-6 sm:rounded-b-2xl bg-[#091C38] text-white border-b-2 border-[#D9A441] shadow-[0_8px_20px_rgba(9,28,56,0.25)] px-5 py-2.5 transition-[opacity,transform] duration-200 motion-reduce:transition-none ${
+        visible ? 'opacity-100' : 'invisible opacity-0 -translate-y-2 pointer-events-none'
+      }`}
+    >
+      <div className="flex items-center gap-3 max-w-[760px] mx-auto">
+        <img src="/boxed2built_logo_white.svg" alt="" className="h-9 w-auto shrink-0" />
+        <span className="text-2xl font-extrabold tracking-tight">{amountLabel}</span>
+        <div className="ml-auto min-w-0 text-right text-[13px] leading-[18px]">
+          <p className="truncate"><span className="text-[#9FB0CC]">For</span> <span className="font-semibold">{forName}</span></p>
+          <p className="truncate"><span className="text-[#9FB0CC]">From</span> <span className="font-semibold">{fromName}</span></p>
+        </div>
+      </div>
+      {note && <p className="max-w-[760px] mx-auto mt-1 truncate text-[13px] text-[#E9BE6A]">“{note}”</p>}
+    </div>
+  );
+}
+
+/** True while the full phone card is off the top and the form is still on screen. */
+function useSlimCardVisible(
+  cardRef: React.RefObject<HTMLElement | null>,
+  formRef: React.RefObject<HTMLElement | null>,
+): boolean {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const update = () => {
+      const card = cardRef.current?.getBoundingClientRect();
+      const form = formRef.current?.getBoundingClientRect();
+      if (!card || !form) return;
+      const headerBottom =
+        parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--app-header-bottom')) || 72;
+      // Let go before the bar would sit on top of the checkout button.
+      setVisible(card.bottom < headerBottom + 24 && form.bottom > headerBottom + 260);
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, [cardRef, formRef]);
+  return visible;
+}
+
+/** Meter plus the one thing to do next. */
+function BuildProgress({ steps }: { steps: { done: boolean; todo: string }[] }) {
+  const doneCount = steps.filter((s) => s.done).length;
+  const next = steps.find((s) => !s.done);
+  const percent = Math.round((doneCount / steps.length) * 100);
+  return (
+    <div className="mt-3 mb-4">
+      <div
+        className="h-1.5 rounded-full bg-[#ECE3D2] overflow-hidden"
+        role="progressbar"
+        aria-label="Gift card details completed"
+        aria-valuenow={percent}
+        aria-valuemin={0}
+        aria-valuemax={100}
+      >
+        <div
+          className={`h-full rounded-full transition-[width] duration-500 ease-out ${next ? 'bg-[#D9A441]' : 'bg-green-600'}`}
+          style={{ width: `${percent}%` }}
+        />
+      </div>
+      <p className={`mt-2 text-[13px] font-semibold ${next ? 'text-[#0E2748]' : 'text-green-700'}`}>
+        {next ? `Next: ${next.todo}` : 'Ready for checkout'}
+      </p>
+    </div>
+  );
+}
+
+/** Submits the builder from inside the form (phones) or beside it (lg and up). */
+function CheckoutButton({ submitting, disabled, className }: { submitting: boolean; disabled: boolean; className: string }) {
+  return (
+    <button
+      type="submit"
+      form="gift-card-form"
+      disabled={disabled}
+      className={`group inline-flex min-h-[56px] items-center justify-center gap-2.5 whitespace-nowrap rounded-xl bg-[#D9A441] hover:bg-[#E9BE6A] disabled:opacity-60 disabled:cursor-not-allowed text-[#0E2748] px-6 py-4 text-base xl:text-lg font-extrabold shadow-[0_10px_24px_rgba(217,164,65,0.28)] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0E2748] focus-visible:ring-offset-2 ${className}`}
+    >
+      {submitting ? (
+        <>
+          <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" /> Starting checkout…
+        </>
+      ) : (
+        <>
+          Continue to Checkout
+          <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
+        </>
+      )}
+    </button>
+  );
+}
+
 function TrustItem({ icon: Icon, label }: { icon: React.ElementType; label: string }) {
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-3 py-4 md:py-6 text-center">
+    <div className="flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-3 py-3.5 md:py-4 text-center">
       <Icon className="w-5 h-5 md:w-6 md:h-6 text-[#D9A441] shrink-0" aria-hidden="true" />
       <span className="text-xs md:text-base font-bold text-white">{label}</span>
     </div>
@@ -586,12 +759,15 @@ function AmountTile({
   title,
   sub,
   icon: Icon,
+  wide = false,
 }: {
   selected: boolean;
   onClick: () => void;
   title: string;
   sub: string;
   icon?: React.ElementType;
+  /** Full-width row under the preset tiles. */
+  wide?: boolean;
 }) {
   return (
     <button
@@ -599,7 +775,9 @@ function AmountTile({
       role="radio"
       aria-checked={selected}
       onClick={onClick}
-      className={`relative text-left rounded-2xl border-2 border-[#ECE3D2] px-4 py-4 min-h-[104px] flex flex-col gap-1 transition-[box-shadow,background-color] duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D9A441] ${
+      className={`relative text-left rounded-2xl border-2 border-[#ECE3D2] px-4 flex transition-[box-shadow,background-color] duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D9A441] ${
+        wide ? 'col-span-full items-center gap-x-4 py-3 pr-10' : 'flex-col gap-1 py-4 min-h-[104px]'
+      } ${
         selected
           ? 'bg-[#FBF8F1] shadow-[0_0_0_2px_#D9A441,0_8px_20px_rgba(217,164,65,0.18)]'
           : 'bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:shadow-[0_4px_12px_rgba(14,39,72,0.08)]'
