@@ -59,6 +59,7 @@ export async function saveComplianceItem(
       ? { status: previous.status, note: previous.note, confirmed_at: previous.confirmed_at }
       : null,
     newValues: { ...changes },
+    organizationId,
   });
   return saved;
 }

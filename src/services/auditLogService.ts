@@ -51,6 +51,8 @@ export interface LogActionParams {
   status?: LogStatus;
   errorMessage?: string | null;
   metadata?: Record<string, any>;
+  /** The organization the change belongs to. Left out, it is the user's first one. */
+  organizationId?: string;
 }
 
 export interface AuditLogFilters {
@@ -145,7 +147,7 @@ export async function logAction(params: LogActionParams): Promise<void> {
       return;
     }
 
-    const organizationId = await getOrganizationId();
+    const organizationId = params.organizationId ?? (await getOrganizationId());
     if (!organizationId) {
       console.warn('No organization found for audit log');
       return;

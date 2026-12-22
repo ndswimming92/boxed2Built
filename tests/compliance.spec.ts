@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { signInAsPortalCustomer } from './support/jobCardStubs';
 
 /**
  * Admin > Compliance. What these cover: live problems are shown first with what
@@ -25,6 +26,11 @@ const FACTS = {
 async function stub(page: Page, options: { rows?: Row[]; factsFail?: boolean; saveFails?: boolean } = {}) {
   const rows = (options.rows ?? []).map((row) => ({ ...row }));
   const writes: Row[] = [];
+  const audit: Row[] = [];
+  await page.route('**/rest/v1/admin_audit_logs*', (route) => {
+    audit.push(route.request().postDataJSON() as Row);
+    return route.fulfill({ status: 201, body: '' });
+  });
   await page.route('**/rest/v1/rpc/get_compliance_facts', (route) =>
     options.factsFail
       ? route.fulfill({ status: 403, json: { message: 'not allowed' } })
@@ -38,7 +44,7 @@ async function stub(page: Page, options: { rows?: Row[]; factsFail?: boolean; sa
     writes.push(body);
     return route.fulfill({ json: { id: `row-${body.item_key}`, updated_at: new Date().toISOString(), ...body } });
   });
-  return writes;
+  return Object.assign(writes, { rows, audit });
 }
 
 const open = (page: Page) => page.goto('/tests/harness/compliance.html');
@@ -99,6 +105,64 @@ test('marking an item done dates it, and editing its note keeps that date', asyn
   await expect(access.getByText('Check again', { exact: true })).toHaveCount(0);
   expect(writes[1]).toMatchObject({ status: 'done', note: 'Three people' });
   expect(writes[1].confirmed_at).not.toBe('2026-01-05T18:00:00Z');
+});
+
+const noted = (note: string | null) => ({
+  id: 'row-access-review',
+  organization_id: 'org-1',
+  item_key: 'access-review',
+  status: 'done',
+  note,
+  confirmed_at: new Date().toISOString(),
+  updated_at: new Date().toISOString(),
+});
+const recheck = (page: Page) => page.getByRole('button', { name: 'Check again', exact: true }).click();
+
+test('Check again shows a note that was changed somewhere else', async ({ page }) => {
+  const writes = await stub(page, { rows: [noted(null)] });
+  await open(page);
+  const access = page.getByRole('listitem', { name: 'Everyone with access still needs it' });
+  await expect(access.getByRole('button', { name: 'Add a note' })).toBeVisible();
+
+  writes.rows[0].note = 'Added on my phone';
+  await recheck(page);
+  await expect(access.getByLabel(/^Note/)).toHaveValue('Added on my phone');
+
+  writes.rows[0].note = 'Changed on my phone';
+  await recheck(page);
+  await expect(access.getByLabel(/^Note/)).toHaveValue('Changed on my phone');
+  await expect(access.getByRole('button', { name: 'Save note' })).toHaveCount(0);
+});
+
+test('Check again keeps unsaved typing and warns about the newer note', async ({ page }) => {
+  const writes = await stub(page, { rows: [noted('Old')] });
+  await open(page);
+  const access = page.getByRole('listitem', { name: 'Everyone with access still needs it' });
+  await access.getByLabel(/^Note/).fill('Half typed');
+  await expect(access.getByRole('status')).toHaveCount(0);
+
+  writes.rows[0].note = 'Changed on my phone';
+  await recheck(page);
+  await expect(access.getByLabel(/^Note/)).toHaveValue('Half typed');
+  await expect(access.getByRole('status')).toContainText('Changed on my phone');
+
+  await access.getByRole('button', { name: 'Use the newer note' }).click();
+  await expect(access.getByLabel(/^Note/)).toHaveValue('Changed on my phone');
+  await expect(access.getByRole('status')).toHaveCount(0);
+  await expect(access.getByRole('button', { name: 'Save note' })).toHaveCount(0);
+});
+
+test('a change is logged under the organization on screen, not the first one', async ({ page }) => {
+  await signInAsPortalCustomer(page);
+  await page.route('**/rest/v1/organization_members*', (route) =>
+    route.fulfill({ json: [{ organization_id: 'org-other' }] }),
+  );
+  const writes = await stub(page);
+  await open(page);
+  const backups = page.getByRole('listitem', { name: 'The database is backed up automatically' });
+  await backups.getByRole('combobox').selectOption('done');
+  await expect.poll(() => writes.audit.length).toBe(1);
+  expect(writes.audit[0]).toMatchObject({ organization_id: 'org-1', table_name: 'compliance_item_status' });
 });
 
 test('a failed check is an error, not a pass, and the checklist still works', async ({ page }) => {
