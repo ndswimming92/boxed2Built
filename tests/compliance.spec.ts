@@ -42,7 +42,14 @@ async function stub(page: Page, options: { rows?: Row[]; factsFail?: boolean; sa
     if (options.saveFails) return route.fulfill({ status: 403, json: { message: 'permission denied' } });
     const body = request.postDataJSON() as Row;
     writes.push(body);
-    return route.fulfill({ json: { id: `row-${body.item_key}`, updated_at: new Date().toISOString(), ...body } });
+    // As the database does it: columns that were not sent keep what they had.
+    let row = rows.find((existing) => existing.item_key === body.item_key);
+    if (!row) {
+      row = { id: `row-${body.item_key}`, status: 'not_started', note: null, confirmed_at: null };
+      rows.push(row);
+    }
+    Object.assign(row, body, { updated_at: new Date().toISOString() });
+    return route.fulfill({ json: row });
   });
   return Object.assign(writes, { rows, audit });
 }
@@ -99,11 +106,12 @@ test('marking an item done dates it, and editing its note keeps that date', asyn
   await access.getByLabel(/^Note/).fill('Three people');
   await access.getByRole('button', { name: 'Save note' }).click();
   await expect(access.getByRole('button', { name: 'Save note' })).toHaveCount(0);
-  expect(writes[0]).toMatchObject({ status: 'done', note: 'Three people', confirmed_at: '2026-01-05T18:00:00Z' });
+  expect(writes[0].note).toBe('Three people');
+  expect(writes.rows[0]).toMatchObject({ status: 'done', confirmed_at: '2026-01-05T18:00:00Z' });
 
   await access.getByRole('button', { name: 'I checked this today' }).click();
   await expect(access.getByText('Check again', { exact: true })).toHaveCount(0);
-  expect(writes[1]).toMatchObject({ status: 'done', note: 'Three people' });
+  expect(writes.rows[0]).toMatchObject({ status: 'done', note: 'Three people' });
   expect(writes[1].confirmed_at).not.toBe('2026-01-05T18:00:00Z');
 });
 
@@ -150,6 +158,24 @@ test('Check again keeps unsaved typing and warns about the newer note', async ({
   await expect(access.getByLabel(/^Note/)).toHaveValue('Changed on my phone');
   await expect(access.getByRole('status')).toHaveCount(0);
   await expect(access.getByRole('button', { name: 'Save note' })).toHaveCount(0);
+});
+
+test('changing a status on an old page keeps a newer note, and a note keeps a newer status', async ({ page }) => {
+  const writes = await stub(page, { rows: [noted('Old')] });
+  await open(page);
+  const access = page.getByRole('listitem', { name: 'Everyone with access still needs it' });
+  await expect(access.getByLabel(/^Note/)).toHaveValue('Old');
+
+  writes.rows[0].note = 'Changed on my phone';
+  await access.getByRole('combobox').selectOption('in_progress');
+  await expect(access.getByLabel(/^Note/)).toHaveValue('Changed on my phone');
+  expect(writes.rows[0]).toMatchObject({ status: 'in_progress', note: 'Changed on my phone', confirmed_at: null });
+
+  writes.rows[0].status = 'not_started';
+  await access.getByLabel(/^Note/).fill('Typed here');
+  await access.getByRole('button', { name: 'Save note' }).click();
+  await expect(access.getByRole('combobox')).toHaveValue('not_started');
+  expect(writes.rows[0]).toMatchObject({ status: 'not_started', note: 'Typed here' });
 });
 
 test('a change is logged under the organization on screen, not the first one', async ({ page }) => {
