@@ -90,6 +90,8 @@ jobs:
           COVERED="$COVERED"'|src/services/(inquiryService|referralQRService|couponService)\.ts$'
           COVERED="$COVERED"'|src/utils/(inquiryWorkflow|utmAttribution|coupon)\.ts$'
           COVERED="$COVERED"'|src/pages/GiftCardsPage\.tsx$'
+          COVERED="$COVERED"'|src/pages/admin/CompletionsPage\.tsx$'
+          COVERED="$COVERED"'|src/utils/searchFilter\.ts$'
           COVERED="$COVERED"'|src/services/giftCardService\.ts$'
           COVERED="$COVERED"'|src/pages/admin/PortalAdoptionPage\.tsx$'
           COVERED="$COVERED"'|src/services/portalAdoptionReportService\.ts$'
@@ -169,8 +171,8 @@ jobs:
             files: tests/contact-form.spec.ts tests/news.spec.ts tests/grants.spec.ts tests/competitors.spec.ts tests/portal-login.spec.ts tests/portal-callback.spec.ts
           - name: Portal adoption account deletion and compliance page
             files: tests/portal-adoption.spec.ts tests/compliance.spec.ts
-          - name: Gift cards page
-            files: tests/gift-cards.spec.ts
+          - name: Gift cards page and admin search
+            files: tests/gift-cards.spec.ts tests/admin-search.spec.ts
     steps:
       - uses: actions/checkout@v7
 

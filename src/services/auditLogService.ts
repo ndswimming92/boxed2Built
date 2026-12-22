@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase';
+import { containsAny } from '../utils/searchFilter';
 import { getRequestTraceContext } from '../utils/telemetry';
 
 export type ActionType =
@@ -406,11 +407,7 @@ export async function getAuditLogs(filters: AuditLogFilters = {}): Promise<{
     }
 
     if (filters.searchQuery) {
-      query = query.or(
-        `user_email.ilike.%${filters.searchQuery}%,` +
-        `record_identifier.ilike.%${filters.searchQuery}%,` +
-        `changes_summary.ilike.%${filters.searchQuery}%`
-      );
+      query = query.or(containsAny(['user_email', 'record_identifier', 'changes_summary'], filters.searchQuery));
     }
 
     const limit = filters.limit || 50;

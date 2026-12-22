@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase';
+import { containsAny } from '../utils/searchFilter';
 
 export type ClientStatus = 'lead' | 'active' | 'repeat' | 'dormant';
 export type ClientValueTier = 'standard' | 'high_value' | 'vip';
@@ -220,14 +221,12 @@ export async function getClientSegmentStats(organizationId: string): Promise<Cli
 
 // Search clients (excludes test accounts)
 export async function searchClients(organizationId: string, searchTerm: string): Promise<Client[]> {
-  const term = `%${searchTerm}%`;
-
   const { data, error } = await supabase
     .from('clients')
     .select('*')
     .eq('organization_id', organizationId)
     .eq('is_test', false)
-    .or(`name.ilike.${term},email.ilike.${term},phone.ilike.${term},address.ilike.${term}`)
+    .or(containsAny(['name', 'email', 'phone', 'address'], searchTerm))
     .order('last_contact_date', { ascending: false, nullsFirst: false });
 
   if (error) throw error;

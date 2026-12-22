@@ -1,4 +1,5 @@
 import { supabase, FormInquiry } from '../lib/supabase';
+import { containsAny } from '../utils/searchFilter';
 import type { AppliedCoupon } from '../types/coupon';
 
 export interface CreateInquiryData {
@@ -156,10 +157,7 @@ export async function getInquiries(
   }
 
   if (filters?.searchTerm) {
-    const term = filters.searchTerm.toLowerCase();
-    query = query.or(
-      `client_name.ilike.%${term}%,client_email.ilike.%${term}%,client_phone.ilike.%${term}%`
-    );
+    query = query.or(containsAny(['client_name', 'client_email', 'client_phone'], filters.searchTerm));
   }
 
   if (filters?.startDate) {

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase, JobCompletion } from '../../lib/supabase';
 import { CheckCircle2, Star, Eye, Calendar, User, DollarSign, Search, Filter, X, Image as ImageIcon, Download, Share2, ExternalLink, Plus, Loader2 } from 'lucide-react';
 import { downloadPhoto, sharePhoto, openPhotoInNewTab, isIOS, canShare } from '../../utils/photoDownload';
+import { containsAny, phonePattern } from '../../utils/searchFilter';
 import { optimizeImage, validateImageFile, snapshotFileToMemory, normalizeImageFile } from '../../utils/imageOptimizationUpload';
 
 const MAX_COMPLETION_PHOTOS = 10;
@@ -67,7 +68,21 @@ export default function CompletionsPage() {
 
       const trimmedSearchTerm = activeSearchTerm.trim();
       if (trimmedSearchTerm) {
-        query = query.or(`customer_name.ilike.%${trimmedSearchTerm}%,jobs.client_phone.ilike.%${trimmedSearchTerm}%`);
+        const conditions = [containsAny(['customer_name'], trimmedSearchTerm)];
+        // The phone number is on the job, and one or() cannot cover two tables,
+        // so find the matching jobs first.
+        const phone = phonePattern(trimmedSearchTerm);
+        if (phone) {
+          const { data: jobs, error: jobsError } = await supabase
+            .from('jobs')
+            .select('id')
+            .filter('client_phone', 'match', phone)
+            .order('created_at', { ascending: false })
+            .limit(100);
+          if (jobsError) throw jobsError;
+          if (jobs.length > 0) conditions.push(`job_id.in.(${jobs.map((job) => job.id).join(',')})`);
+        }
+        query = query.or(conditions.join(','));
       }
 
       if (activeSatisfactionFilter === 'satisfied') {
