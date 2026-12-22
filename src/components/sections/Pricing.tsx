@@ -14,8 +14,8 @@ const Pricing: React.FC = () => {
       <div className="container mx-auto px-4">
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-12">
-            <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-100 rounded-full mb-4">
-              <DollarSign className="text-blue-600" size={32} />
+            <div className="inline-flex items-center justify-center w-16 h-16 bg-brand-navy-deep rounded-full mb-4">
+              <DollarSign className="text-brand-gold-cta" size={32} />
             </div>
             <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
               Transparent Pricing
@@ -29,7 +29,7 @@ const Pricing: React.FC = () => {
             {pricingItems.map((item, index) => (
               <div
                 key={index}
-                className="bg-gray-50 border-2 border-gray-200 rounded-xl p-6 text-center hover:border-blue-600 hover:shadow-lg transition-all duration-200"
+                className="bg-gray-50 border-2 border-gray-200 rounded-xl p-6 text-center hover:border-brand-gold-cta hover:shadow-lg transition-all duration-200"
               >
                 <div className="text-sm font-medium text-gray-600 mb-2">{item.name}</div>
                 <div className="text-3xl font-bold text-brand-navy-deep mb-1">{item.price}</div>
@@ -38,34 +38,34 @@ const Pricing: React.FC = () => {
             ))}
           </div>
 
-          <div className="bg-blue-50 border border-blue-200 rounded-xl p-8">
+          <div className="bg-gray-50 border border-gray-200 rounded-xl p-8">
             <h3 className="text-xl font-bold text-gray-900 mb-4 text-center">
               What's Included In Every Service
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="flex items-start">
-                <CheckCircle size={20} className="text-green-600 mr-3 shrink-0 mt-1" />
+                <CheckCircle size={20} className="text-brand-navy-deep mr-3 shrink-0 mt-1" />
                 <div>
                   <div className="font-semibold text-gray-900">Complete Assembly</div>
                   <div className="text-sm text-gray-600">Professional setup from box to finished product</div>
                 </div>
               </div>
               <div className="flex items-start">
-                <CheckCircle size={20} className="text-green-600 mr-3 shrink-0 mt-1" />
+                <CheckCircle size={20} className="text-brand-navy-deep mr-3 shrink-0 mt-1" />
                 <div>
                   <div className="font-semibold text-gray-900">Packaging Removal</div>
                   <div className="text-sm text-gray-600">We clean up and remove all boxes and materials</div>
                 </div>
               </div>
               <div className="flex items-start">
-                <CheckCircle size={20} className="text-green-600 mr-3 shrink-0 mt-1" />
+                <CheckCircle size={20} className="text-brand-navy-deep mr-3 shrink-0 mt-1" />
                 <div>
                   <div className="font-semibold text-gray-900">Proper Placement</div>
                   <div className="text-sm text-gray-600">Positioned exactly where you want it</div>
                 </div>
               </div>
               <div className="flex items-start">
-                <CheckCircle size={20} className="text-green-600 mr-3 shrink-0 mt-1" />
+                <CheckCircle size={20} className="text-brand-navy-deep mr-3 shrink-0 mt-1" />
                 <div>
                   <div className="font-semibold text-gray-900">Quality Guarantee</div>
                   <div className="text-sm text-gray-600">30-day workmanship guarantee on every job</div>
