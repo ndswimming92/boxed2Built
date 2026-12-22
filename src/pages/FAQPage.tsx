@@ -5,8 +5,7 @@ import FAQSchema from '../components/seo/FAQSchema';
 import Breadcrumbs from '../components/ui/Breadcrumbs';
 import Header from '../components/layout/Header';
 import Footer from '../components/layout/Footer';
-import { ArrowRight, Phone, Mail } from 'lucide-react';
-import Button from '../components/ui/Button';
+import { ArrowRight, Mail } from 'lucide-react';
 import CallButton from '../components/ui/CallButton';
 import { trackEvent } from '../utils/analytics';
 
@@ -264,42 +263,7 @@ const FAQPage: React.FC = () => {
         <section className="py-12 bg-gray-50">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto">
-              <div className="bg-white p-8 rounded-lg shadow-md">
-                <h2 className="text-2xl font-bold text-gray-900 mb-4 text-center">
-                  Ready to Schedule Your Furniture Assembly?
-                </h2>
-                <p className="text-gray-700 text-center mb-6">
-                  Whether you need IKEA assembly, Target furniture assembly, or help with any other brand,
-                  we're here to make your life easier. Serving Spring Hill, Franklin, Columbia, Thompson's Station,
-                  Brentwood, and the surrounding Nashville Metro Area.
-                </p>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-2xl mx-auto">
-                  <div className="text-center p-4 bg-blue-50 rounded-lg">
-                    <Phone className="mx-auto mb-3 text-blue-600" size={32} />
-                    <h3 className="font-semibold text-gray-900 mb-2">Call Us</h3>
-                    <p className="text-sm text-gray-600 mb-3">Talk to us directly</p>
-                    <CallButton size="md" pageSection="faq_page_bottom" fullWidth={true} />
-                  </div>
-
-                  <div className="text-center p-4 bg-amber-50 rounded-lg">
-                    <Mail className="mx-auto mb-3 text-amber-600" size={32} />
-                    <h3 className="font-semibold text-gray-900 mb-2">Email Us</h3>
-                    <p className="text-sm text-gray-600 mb-3">Send your questions</p>
-                    <Button
-                      onClick={handleEmailClick}
-                      variant="secondary"
-                      size="md"
-                      trackingLabel="email-faq-bottom"
-                      className="w-full"
-                    >
-                      Email Us
-                    </Button>
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-8 text-center">
+              <div className="text-center">
                 <p className="text-gray-600 mb-4">
                   Learn more about our services and pricing:
                 </p>
