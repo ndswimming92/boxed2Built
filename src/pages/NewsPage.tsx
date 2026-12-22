@@ -532,24 +532,26 @@ const NewsPage: React.FC = () => {
         {/* Feed */}
         <section className="pt-4 pb-12 sm:pt-6 bg-white" aria-labelledby="news-feed-heading">
           <div className="container mx-auto px-4">
-            <div className="max-w-3xl mx-auto">
+            <div className="max-w-3xl lg:max-w-6xl mx-auto">
               <h2 id="news-feed-heading" className="sr-only">
                 Furniture deals, sales and news
               </h2>
 
-              <NewsTopicMenu options={TOPIC_FILTERS} value={topic} onChange={handleTopicChange} />
+              <div className="max-w-3xl mx-auto">
+                <NewsTopicMenu options={TOPIC_FILTERS} value={topic} onChange={handleTopicChange} />
 
-              {topic === 'deals' ? (
-                <SaleFilters
-                  rows={saleOptions}
-                  filters={filters}
-                  resultCount={loading ? null : total}
-                  onChange={handleSaleFiltersChange}
-                  sort={sortControl}
-                />
-              ) : (
-                <div className="mb-8 flex justify-end">{sortControl}</div>
-              )}
+                {topic === 'deals' ? (
+                  <SaleFilters
+                    rows={saleOptions}
+                    filters={filters}
+                    resultCount={loading ? null : total}
+                    onChange={handleSaleFiltersChange}
+                    sort={sortControl}
+                  />
+                ) : (
+                  <div className="mb-8 flex justify-end">{sortControl}</div>
+                )}
+              </div>
 
               <div aria-live="polite" aria-busy={loading}>
                 {loading ? (
@@ -624,7 +626,7 @@ const NewsPage: React.FC = () => {
                         </button>
                       </div>
                     )}
-                    <div ref={listRef} className="space-y-6">
+                    <div ref={listRef} className="grid gap-6 lg:grid-cols-2">
                       {items.map((item) => (
                         <NewsCard key={item.id} item={item} />
                       ))}
@@ -652,17 +654,19 @@ const NewsPage: React.FC = () => {
                 )}
               </div>
 
-              <p className="mt-10 pt-6 border-t border-gray-200 text-gray-600">
-                You will also find the latest flat pack furniture and furniture assembly news,
-                from retailer updates and new product lines to recalls and safety notices. Each
-                item is a short summary with a link to the original source.
-              </p>
-              <p className="mt-4 text-sm text-gray-500">
-                Summaries are prepared with AI assistance and reviewed before posting. They are
-                brief by design, so follow the source link for the full story. Sales are set by
-                the stores, not by Boxed2Built, and can change or end without notice, so confirm
-                the details with the store before you buy.
-              </p>
+              <div className="max-w-3xl mx-auto">
+                <p className="mt-10 pt-6 border-t border-gray-200 text-gray-600">
+                  You will also find the latest flat pack furniture and furniture assembly news,
+                  from retailer updates and new product lines to recalls and safety notices. Each
+                  item is a short summary with a link to the original source.
+                </p>
+                <p className="mt-4 text-sm text-gray-500">
+                  Summaries are prepared with AI assistance and reviewed before posting. They are
+                  brief by design, so follow the source link for the full story. Sales are set by
+                  the stores, not by Boxed2Built, and can change or end without notice, so confirm
+                  the details with the store before you buy.
+                </p>
+              </div>
             </div>
           </div>
         </section>
