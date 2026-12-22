@@ -1,6 +1,6 @@
 import React from 'react';
 import { useLocation } from 'react-router-dom';
-import { Mail, Phone, Star, Clock, MapPin, CreditCard, ArrowRight } from 'lucide-react';
+import { Mail, Phone, Star, Clock, MapPin, CreditCard, ArrowRight, ChevronDown } from 'lucide-react';
 import { Facebook, Instagram, Youtube, Linkedin } from '../ui/BrandIcons';
 import NAPConsistency from '../seo/NAPConsistency';
 import InternalLink from '../ui/InternalLink';
@@ -38,6 +38,46 @@ const GoogleGIcon: React.FC = () => (
     />
   </svg>
 );
+
+const FOOTER_HEADING_CLASS = 'font-semibold text-white text-sm uppercase tracking-wide';
+
+/* Footer group that folds into a tap row below md (phones) and shows as an
+   always-open column from md up. The content stays in the DOM either way so
+   the links remain crawlable; only its display changes. */
+const FooterCollapsible: React.FC<{
+  id: string;
+  heading: React.ReactNode;
+  mobileLabel: React.ReactNode;
+  headingClassName: string;
+  children: React.ReactNode;
+}> = ({ id, heading, mobileLabel, headingClassName, children }) => {
+  const [open, setOpen] = React.useState(false);
+  const panelId = `footer-group-${id}`;
+  return (
+    <div className="border-b border-gray-800 md:border-0">
+      <h3 className="md:hidden">
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={panelId}
+          onClick={() => setOpen((v) => !v)}
+          className={`${FOOTER_HEADING_CLASS} flex w-full min-h-[44px] items-center justify-between gap-3 py-2 text-left`}
+        >
+          {mobileLabel}
+          <ChevronDown
+            size={18}
+            aria-hidden="true"
+            className={`shrink-0 text-gray-400 transition-transform ${open ? 'rotate-180' : ''}`}
+          />
+        </button>
+      </h3>
+      <h3 className={`hidden md:flex ${headingClassName}`}>{heading}</h3>
+      <div id={panelId} className={`${open ? 'block' : 'hidden'} pb-4 md:block md:pb-0`}>
+        {children}
+      </div>
+    </div>
+  );
+};
 
 const serviceLinksSection = {
   title: 'Services',
@@ -352,11 +392,22 @@ const Footer: React.FC = () => {
 
           {/* Col 2: Hours + Service Areas + Payment */}
           <div className="space-y-6">
-            <div>
-              <h3 className="font-semibold text-white mb-3 text-sm uppercase tracking-wide flex items-center gap-2">
-                <Clock size={15} className="text-emerald-400" />
-                Business Hours
-              </h3>
+            <FooterCollapsible
+              id="hours"
+              headingClassName={`${FOOTER_HEADING_CLASS} mb-3 items-center gap-2`}
+              heading={
+                <>
+                  <Clock size={15} className="text-emerald-400" />
+                  Business Hours
+                </>
+              }
+              mobileLabel={
+                <span className="flex items-center gap-2">
+                  <Clock size={15} className="text-emerald-400" aria-hidden="true" />
+                  Business hours
+                </span>
+              }
+            >
               <ul className="space-y-1.5 text-sm text-gray-300">
                 {openDays.length > 0 ? (
                   openDays.map((hour, index) => (
@@ -381,7 +432,7 @@ const Footer: React.FC = () => {
                   </li>
                 )}
               </ul>
-            </div>
+            </FooterCollapsible>
 
             <div>
               <h3 className="font-semibold text-white mb-2 text-sm uppercase tracking-wide flex items-center gap-2">
@@ -509,12 +560,14 @@ const Footer: React.FC = () => {
 
         {/* Navigation Links — 4 cols */}
         <nav aria-label="Footer navigation" className="mb-8">
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-8 gap-y-7">
+          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-x-8 md:gap-y-7">
             {/* Services */}
-            <div>
-              <h3 className="font-semibold text-white mb-3 text-sm uppercase tracking-wide">
-                {serviceLinksSection.title}
-              </h3>
+            <FooterCollapsible
+              id="services"
+              headingClassName={`${FOOTER_HEADING_CLASS} mb-3`}
+              heading={serviceLinksSection.title}
+              mobileLabel={serviceLinksSection.title}
+            >
               <ul className="space-y-2 text-sm">
                 {serviceLinksSection.links.map((link) => (
                   <li key={link.href}>
@@ -528,13 +581,15 @@ const Footer: React.FC = () => {
                   </li>
                 ))}
               </ul>
-            </div>
+            </FooterCollapsible>
 
             {/* Service Areas — one link per local landing page */}
-            <div>
-              <h3 className="font-semibold text-white mb-3 text-sm uppercase tracking-wide">
-                {serviceAreaLinksSection.title}
-              </h3>
+            <FooterCollapsible
+              id="service-areas"
+              headingClassName={`${FOOTER_HEADING_CLASS} mb-3`}
+              heading={serviceAreaLinksSection.title}
+              mobileLabel={serviceAreaLinksSection.title}
+            >
               <ul className="space-y-2 text-sm">
                 {serviceAreaLinksSection.links.map((link) => (
                   <li key={link.href}>
@@ -548,7 +603,7 @@ const Footer: React.FC = () => {
                   </li>
                 ))}
               </ul>
-            </div>
+            </FooterCollapsible>
 
             {/* Company + Gift Cards */}
             {footerLinkSections
@@ -558,10 +613,13 @@ const Footer: React.FC = () => {
                 links: withoutBookingWhenClosed(section.links, bookingEnabled),
               }))
               .map((section) => (
-                <div key={section.title}>
-                  <h3 className="font-semibold text-white mb-3 text-sm uppercase tracking-wide">
-                    {section.title}
-                  </h3>
+                <FooterCollapsible
+                  key={section.title}
+                  id={section.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}
+                  headingClassName={`${FOOTER_HEADING_CLASS} mb-3`}
+                  heading={section.title}
+                  mobileLabel={section.title}
+                >
                   <ul className="space-y-2 text-sm">
                     {section.links.map((link) => (
                       <li key={link.href}>
@@ -575,14 +633,16 @@ const Footer: React.FC = () => {
                       </li>
                     ))}
                   </ul>
-                </div>
+                </FooterCollapsible>
               ))}
 
             {/* Support + Client Access — merged */}
-            <div>
-              <h3 className="font-semibold text-white mb-3 text-sm uppercase tracking-wide">
-                Help & Access
-              </h3>
+            <FooterCollapsible
+              id="help-access"
+              headingClassName={`${FOOTER_HEADING_CLASS} mb-3`}
+              heading="Help & Access"
+              mobileLabel="Help & Access"
+            >
               <ul className="space-y-2 text-sm">
                 {footerLinkSections
                   .filter((s) => s.title === 'Support')
@@ -628,7 +688,7 @@ const Footer: React.FC = () => {
                   </li>
                 ))}
               </ul>
-            </div>
+            </FooterCollapsible>
           </div>
         </nav>
 
