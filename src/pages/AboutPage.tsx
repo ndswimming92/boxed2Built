@@ -118,9 +118,9 @@ const AboutPage: React.FC = () => {
               </div>
 
               {/* Mission Statement */}
-              <div className="bg-blue-50 p-8 rounded-lg shadow-md mb-16">
+              <div className="bg-gray-50 border-l-4 border-brand-gold-cta p-8 rounded-lg shadow-md mb-16">
                 <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-6 text-center">Our Mission</h2>
-                <p className="text-2xl text-blue-600 font-medium text-center italic mb-6">
+                <p className="text-2xl text-brand-navy-deep font-medium text-center italic mb-6">
                   Turning boxes into comfort, one home at a time.
                 </p>
                 <p className="text-gray-700 leading-relaxed text-center max-w-3xl mx-auto">
@@ -144,7 +144,7 @@ const AboutPage: React.FC = () => {
                       shouldn't be one more thing weighing you down. At Boxed2Built, we step in to take the stress off your
                       shoulders—so you can spend more time making memories and less time making sense of confusing instructions.
                     </p>
-                    <p className="text-xl text-blue-600 font-medium italic">
+                    <p className="text-xl text-brand-navy-deep font-medium italic">
                       We don't just build furniture—we build peace of mind, one piece at a time.
                     </p>
                   </div>
@@ -220,7 +220,7 @@ const AboutPage: React.FC = () => {
               </div>
 
               {/* Serving Our Community */}
-              <div className="bg-linear-to-r from-blue-50 to-green-50 p-8 rounded-lg shadow-md">
+              <div className="bg-gray-50 p-8 rounded-lg shadow-md">
                 <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-6 text-center">{h2.community}</h2>
 
                 <div className="hidden sm:block max-w-md mx-auto mb-8">
@@ -262,7 +262,7 @@ const AboutPage: React.FC = () => {
                       'Nashville Metro'
                     ].map((area, index) => (
                       <div key={index} className="flex items-center justify-center bg-white p-3 rounded-lg shadow-sm">
-                        <CheckCircle size={16} className="text-green-700 mr-2" />
+                        <CheckCircle size={16} className="text-brand-navy-deep mr-2" />
                         <span className="text-sm font-medium text-gray-700">{area}</span>
                       </div>
                     ))}
