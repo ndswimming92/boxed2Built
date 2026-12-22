@@ -71,7 +71,7 @@ export default function InvoicesPage() {
       if (bizData) {
         setBusinessId(bizData.id);
         setBusinessInfo({
-          name: bizData.business_name || 'Boxed2Built',
+          name: bizData.name || 'Boxed2Built',
           address: bizData.address || '',
           phone: bizData.phone || '',
           email: bizData.email || '',

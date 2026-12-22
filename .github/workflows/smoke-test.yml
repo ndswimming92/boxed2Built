@@ -77,6 +77,7 @@ jobs:
           COVERED="$COVERED"'|src/utils/competitors\.ts$'
           COVERED="$COVERED"'|src/pages/admin/CompliancePage\.tsx$'
           COVERED="$COVERED"'|src/services/complianceService\.ts$'
+          COVERED="$COVERED"'|src/pages/InvoiceThankYouPage\.tsx$'
           COVERED="$COVERED"'|src/utils/compliance\.ts$'
           COVERED="$COVERED"'|src/pages/portal/(JobsPage|JobDetailPage)\.tsx$'
           COVERED="$COVERED"'|src/components/portal/PortalLayout\.tsx$'
@@ -168,7 +169,7 @@ jobs:
           - name: Contact form, news, grants, competitor watch and portal sign-in
             files: tests/contact-form.spec.ts tests/news.spec.ts tests/grants.spec.ts tests/competitors.spec.ts tests/portal-login.spec.ts tests/portal-callback.spec.ts
           - name: Portal adoption account deletion and compliance page
-            files: tests/portal-adoption.spec.ts tests/compliance.spec.ts
+            files: tests/portal-adoption.spec.ts tests/compliance.spec.ts tests/invoice-thank-you.spec.ts
           - name: Gift cards page
             files: tests/gift-cards.spec.ts
     steps:
