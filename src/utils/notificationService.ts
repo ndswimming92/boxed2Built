@@ -75,7 +75,7 @@ export function clearNotification(inquiryId: string): void {
   if ('Notification' in window) {
     const tag = `inquiry-${inquiryId}`;
     if ('getNotifications' in Notification) {
-      (navigator as any).serviceWorker?.ready.then((registration: any) => {
+      navigator.serviceWorker?.ready.then((registration) => {
         registration.getNotifications({ tag }).then((notifications: Notification[]) => {
           notifications.forEach((notification) => notification.close());
         });

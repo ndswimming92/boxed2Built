@@ -241,7 +241,7 @@ Deno.serve(async (req) => {
     if (topVideosRes.ok) {
       const rows = rowsToObjects(topVideosRes);
       const ids = rows.map((r) => r.video as string);
-      const titles = new Map<string, { title: string; thumbnail: string | null }>();
+      const titles = new Map<string, { title?: string; thumbnail: string | null }>();
       if (ids.length > 0) {
         const vids = await googleGet(`${DATA_API}/videos?part=snippet&id=${ids.join(',')}`, accessToken);
         if (vids.ok) {

@@ -130,10 +130,40 @@ export function googleErrorMessage(body: unknown, fallback: string): string {
   return err?.message || fallback;
 }
 
+type GoogleThumbnail = { url?: string };
+
+/** The parts of a YouTube item these functions read. Counts arrive as text. */
+interface GoogleItem {
+  id: string;
+  snippet?: {
+    title?: string;
+    publishedAt?: string;
+    thumbnails?: { default?: GoogleThumbnail; medium?: GoogleThumbnail };
+  };
+  statistics?: {
+    hiddenSubscriberCount?: boolean;
+    subscriberCount?: string;
+    viewCount?: string;
+    videoCount?: string;
+    likeCount?: string;
+    commentCount?: string;
+  };
+  contentDetails?: { duration?: string };
+}
+
+/** What the Google APIs called through googleGet send back. Each sends only some of these. */
+interface GoogleBody {
+  error?: { message?: string };
+  items?: GoogleItem[];
+  columnHeaders?: { name: string }[];
+  rows?: (string | number)[][];
+  siteEntry?: { siteUrl: string; permissionLevel: string }[];
+}
+
 export async function googleGet(
   url: string,
   accessToken: string,
-): Promise<{ ok: boolean; status: number; body: any }> {
+): Promise<{ ok: boolean; status: number; body: GoogleBody }> {
   const res = await fetch(url, { headers: { Authorization: `Bearer ${accessToken}` } });
   const body = await res.json().catch(() => ({}));
   return { ok: res.ok, status: res.status, body };

@@ -26,7 +26,7 @@ const EnhancedLocalBusinessSchema: React.FC<EnhancedLocalBusinessSchemaProps> = 
       "closes": hours.closes
     }));
 
-  const schemaData: any = {
+  const schemaData: { aggregateRating?: Record<string, unknown>; [key: string]: unknown } = {
     "@context": "https://schema.org",
     "@type": ["LocalBusiness", "HomeAndConstructionBusiness", "ProfessionalService"],
     "@id": `${info.website}/#localbusiness`,
@@ -73,7 +73,7 @@ const EnhancedLocalBusinessSchema: React.FC<EnhancedLocalBusinessSchemaProps> = 
 
   if (serviceAreas.length > 0) {
     schemaData.areaServed = serviceAreas.map(area => {
-      const areaData: any = {
+      const areaData: Record<string, unknown> = {
         "@type": "City",
         "name": area.city_name,
         "addressRegion": area.region,

@@ -50,9 +50,9 @@ Deno.serve(async (req) => {
         const testStripe = createStripeClient(true);
         event = await testStripe.webhooks.constructEventAsync(body, signature, testWebhookSecret);
         isTestMode = true;
-      } catch (testError: any) {
-        console.error(`Webhook signature verification failed for both live and test: ${testError.message}`);
-        return new Response(`Webhook signature verification failed: ${testError.message}`, { status: 400 });
+      } catch (testError) {
+        console.error(`Webhook signature verification failed for both live and test: ${(testError as Error).message}`);
+        return new Response(`Webhook signature verification failed: ${(testError as Error).message}`, { status: 400 });
       }
     }
 
@@ -61,9 +61,9 @@ Deno.serve(async (req) => {
     EdgeRuntime.waitUntil(handleEvent(event, stripe));
 
     return Response.json({ received: true });
-  } catch (error: any) {
+  } catch (error) {
     console.error('Error processing webhook:', error);
-    return Response.json({ error: error.message }, { status: 500 });
+    return Response.json({ error: (error as Error).message }, { status: 500 });
   }
 });
 

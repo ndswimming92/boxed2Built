@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
-import { supabase, JobCompletionReminder } from '../../lib/supabase';
+import { supabase, Job, JobCompletion, JobCompletionReminder } from '../../lib/supabase';
 import { Calendar, Bell, CheckCircle, X, Clock, AlertCircle, Filter, Search } from 'lucide-react';
 import ConfirmActionModal from '../../components/ui/ConfirmActionModal';
 import { useToast } from '../../contexts/ToastContext';
 
 type ReminderWithDetails = JobCompletionReminder & {
-  job: any;
-  job_completion: any;
+  job: Job | null;
+  job_completion: JobCompletion | null;
 };
 
 export default function RemindersPage() {
@@ -247,7 +247,7 @@ export default function RemindersPage() {
             <label className="block text-sm font-medium text-slate-700 mb-2">Status</label>
             <select name="statusFilter"
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value as any)}
+              onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
               className="w-full md:w-64 px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500"
             >
               <option value="all">All Reminders</option>

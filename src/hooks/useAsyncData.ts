@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type DependencyList } from 'react';
 
 interface UseAsyncDataOptions<T> {
   initialData?: T;
@@ -7,7 +7,7 @@ interface UseAsyncDataOptions<T> {
 
 export const useAsyncData = <T>(
   asyncFunction: () => Promise<T>,
-  dependencies: any[] = [],
+  dependencies: DependencyList = [],
   options: UseAsyncDataOptions<T> = {}
 ) => {
   const { initialData, delay = 0 } = options;

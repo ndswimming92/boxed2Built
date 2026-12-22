@@ -4,7 +4,13 @@ export interface ValidationResult {
   warnings: string[];
 }
 
-export const validateLocalBusinessSchema = (schemaData: any): ValidationResult => {
+/** Structured data parsed from a page. Nothing about its shape is known until it is checked. */
+type SchemaNode = Record<string, unknown> & {
+  address?: Record<string, unknown>;
+  acceptedAnswer?: Record<string, unknown>;
+};
+
+export const validateLocalBusinessSchema = (schemaData: SchemaNode): ValidationResult => {
   const errors: string[] = [];
   const warnings: string[] = [];
 
@@ -65,7 +71,7 @@ export const validateLocalBusinessSchema = (schemaData: any): ValidationResult =
   };
 };
 
-export const validateFAQSchema = (schemaData: any): ValidationResult => {
+export const validateFAQSchema = (schemaData: SchemaNode): ValidationResult => {
   const errors: string[] = [];
   const warnings: string[] = [];
 
@@ -80,7 +86,7 @@ export const validateFAQSchema = (schemaData: any): ValidationResult => {
   if (!schemaData.mainEntity || !Array.isArray(schemaData.mainEntity)) {
     errors.push('Missing or invalid mainEntity array');
   } else {
-    schemaData.mainEntity.forEach((question: any, index: number) => {
+    schemaData.mainEntity.forEach((question: SchemaNode, index: number) => {
       if (question['@type'] !== 'Question') {
         errors.push(`Question ${index + 1}: Invalid @type - should be Question`);
       }
@@ -102,7 +108,7 @@ export const validateFAQSchema = (schemaData: any): ValidationResult => {
   };
 };
 
-export const validateImageObjectSchema = (schemaData: any): ValidationResult => {
+export const validateImageObjectSchema = (schemaData: SchemaNode): ValidationResult => {
   const errors: string[] = [];
   const warnings: string[] = [];
 
@@ -117,7 +123,7 @@ export const validateImageObjectSchema = (schemaData: any): ValidationResult => 
   if (!schemaData.image || !Array.isArray(schemaData.image)) {
     errors.push('Missing or invalid image array');
   } else {
-    schemaData.image.forEach((img: any, index: number) => {
+    schemaData.image.forEach((img: SchemaNode, index: number) => {
       if (img['@type'] !== 'ImageObject') {
         errors.push(`Image ${index + 1}: Invalid @type - should be ImageObject`);
       }

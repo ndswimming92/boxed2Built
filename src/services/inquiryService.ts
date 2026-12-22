@@ -1,6 +1,9 @@
 import { supabase, FormInquiry } from '../lib/supabase';
 import type { AppliedCoupon } from '../types/coupon';
 
+/** An inquiry as the database returns it, with its saved request joined on. */
+type InquiryWithRequests = FormInquiry & { saved_requests?: Array<{ confirmation_code: string }> | null };
+
 export interface CreateInquiryData {
   business_id: string;
   organization_id: string;
@@ -179,7 +182,7 @@ export async function getInquiries(
     throw new Error(`Failed to fetch inquiries: ${error.message}`);
   }
 
-  const inquiries = (data || []).map((item: any) => ({
+  const inquiries = (data || []).map((item: InquiryWithRequests) => ({
     ...item,
     confirmation_code: item.saved_requests?.[0]?.confirmation_code || null,
     saved_requests: undefined,
@@ -539,7 +542,7 @@ export async function getRecentInquiries(
     return [];
   }
 
-  const inquiries = (data || []).map((item: any) => ({
+  const inquiries = (data || []).map((item: InquiryWithRequests) => ({
     ...item,
     confirmation_code: item.saved_requests?.[0]?.confirmation_code || null,
     saved_requests: undefined,

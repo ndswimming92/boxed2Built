@@ -15,7 +15,9 @@ test('stamps end time, local date and hours rounded to 0.1', () => {
 
 test('never returns fewer than 0.1 hours', () => {
   const now = new Date(2026, 9, 26, 18, 1);
-  assert.equal((calculateFinishedJobTimes(job, now) as any).hours_worked, 0.1);
+  const times = calculateFinishedJobTimes(job, now);
+  assert.ok('hours_worked' in times);
+  assert.equal(times.hours_worked, 0.1);
 });
 
 test('errors without a start time or before the start', () => {

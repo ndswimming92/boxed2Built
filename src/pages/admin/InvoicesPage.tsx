@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FileText, Plus, Search, Clock, CheckCircle, Briefcase } from 'lucide-react';
-import { supabase, Invoice } from '../../lib/supabase';
+import { supabase, Invoice, Job } from '../../lib/supabase';
 import {
   getAllInvoices,
   getInvoiceStats,
@@ -15,7 +15,7 @@ import InvoiceFormModal from '../../components/admin/InvoiceFormModal';
 import PaymentRecordModal from '../../components/admin/PaymentRecordModal';
 import InvoiceRowActions from '../../components/admin/InvoiceRowActions';
 import InvoiceEmailPreviewModal from '../../components/admin/InvoiceEmailPreviewModal';
-import { downloadInvoicePDF } from '../../utils/invoicePDFGenerator';
+import { downloadInvoicePDF, type InvoiceBusinessInfo } from '../../utils/invoicePDFGenerator';
 import ConfirmActionModal from '../../components/ui/ConfirmActionModal';
 import { useToast } from '../../contexts/ToastContext';
 import { usePrivacyMode } from '../../contexts/PrivacyModeContext';
@@ -41,8 +41,8 @@ export default function InvoicesPage() {
   const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
-  const [businessInfo, setBusinessInfo] = useState<any>(null);
-  const [jobsMap, setJobsMap] = useState<Map<string, any>>(new Map());
+  const [businessInfo, setBusinessInfo] = useState<InvoiceBusinessInfo | null>(null);
+  const [jobsMap, setJobsMap] = useState<Map<string, Job>>(new Map());
   const [invoiceToDelete, setInvoiceToDelete] = useState<Invoice | null>(null);
   const [deletingInvoiceId, setDeletingInvoiceId] = useState<string | null>(null);
   const [downloadingInvoiceId, setDownloadingInvoiceId] = useState<string | null>(null);
@@ -87,7 +87,7 @@ export default function InvoicesPage() {
 
         if (jobsData.data) {
           const map = new Map();
-          jobsData.data.forEach((job: any) => {
+          jobsData.data.forEach((job: Job) => {
             map.set(job.id, job);
           });
           setJobsMap(map);
@@ -168,7 +168,7 @@ ${invoice.notes}` : ''}`,
   const handleRecordPayment = async (invoice: Invoice) => {
     const fullInvoice = await getInvoice(invoice.id);
     if (fullInvoice) {
-      setSelectedInvoice(fullInvoice as any);
+      setSelectedInvoice(fullInvoice);
       setShowPaymentModal(true);
     }
     setOpenMenuId(null);
@@ -180,7 +180,7 @@ ${invoice.notes}` : ''}`,
       await markInvoiceAsSent(invoice.id);
       showToast({ type: 'success', message: `Invoice ${invoice.invoice_number} marked as sent.` });
       await fetchData();
-    } catch (error) {
+    } catch {
       showToast({ type: 'error', message: 'Failed to mark invoice as sent.' });
     } finally {
       setMarkingSentId(null);

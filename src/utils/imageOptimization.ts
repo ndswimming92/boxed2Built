@@ -11,6 +11,10 @@ export interface ResponsiveImageConfig {
 }
 
 export interface ResponsiveImageSources {
+  avif?: {
+    src: string;
+    srcSet: string;
+  };
   webp?: {
     src: string;
     srcSet: string;
@@ -40,7 +44,7 @@ export const generateResponsiveImageSources = (
     enableAvif = true
   } = options;
 
-  const sources: ResponsiveImageSources & { avif?: { src: string; srcSet: string } } = {
+  const sources: ResponsiveImageSources = {
     fallback: {
       src: baseUrl,
       srcSet: ''

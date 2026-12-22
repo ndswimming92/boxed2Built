@@ -94,8 +94,8 @@ export const getInvoiceInternalSearch = (content: string): string => {
 };
 
 export const trackInvoiceClick = (type: 'phone' | 'email', label: string): void => {
-  if (typeof window !== 'undefined' && typeof (window as Window & { gtag?: Function }).gtag === 'function') {
-    (window as Window & { gtag: Function }).gtag('event', `invoice_${type}_click`, {
+  if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
+    window.gtag('event', `invoice_${type}_click`, {
       event_category: 'invoice',
       event_label: label,
     });

@@ -11,6 +11,7 @@ import {
   calculateFinishedJobTimes,
 } from '../../utils/jobCalculations';
 import { getDirectionsUrl, hasSeparateWorkAddress, normalizeAddress, resolveWorkAddress } from '../../utils/jobAddress';
+import type { InvoiceBusinessInfo } from '../../utils/invoicePDFGenerator';
 import JobFormModal from '../../components/admin/JobFormModal';
 import ImportJobsModal from '../../components/admin/ImportJobsModal';
 import JobCompletionWizard from '../../components/admin/JobCompletionWizard';
@@ -61,7 +62,7 @@ export default function JobsPage() {
   const [loading, setLoading] = useState(true);
   const [businessId, setBusinessId] = useState<string | null>(null);
   const [showCalendarModal, setShowCalendarModal] = useState(false);
-  const [businessInfo, setBusinessInfo] = useState<any>(null);
+  const [businessInfo, setBusinessInfo] = useState<InvoiceBusinessInfo | null>(null);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<JobStatus | 'All' | 'Test'>('All');

@@ -7,7 +7,7 @@ export interface AdminNotification {
   title: string;
   body: string;
   link: string | null;
-  metadata: Record<string, any> | null;
+  metadata: Record<string, unknown> | null;
   is_read: boolean;
   created_at: string;
 }

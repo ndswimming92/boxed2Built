@@ -1,4 +1,4 @@
-import { supabase } from '../lib/supabase';
+import { supabase, type FormInquiry, type Invoice, type Job } from '../lib/supabase';
 
 export type ClientStatus = 'lead' | 'active' | 'repeat' | 'dormant';
 export type ClientValueTier = 'standard' | 'high_value' | 'vip';
@@ -51,9 +51,9 @@ export interface ClientNote {
 }
 
 export interface ClientHistory {
-  inquiries: any[];
-  jobs: any[];
-  invoices: any[];
+  inquiries: FormInquiry[];
+  jobs: Job[];
+  invoices: Invoice[];
 }
 
 export interface ClientSegmentStats {
@@ -356,7 +356,7 @@ export async function updateMarketingPreferences(
   clientId: string,
   emailOptIn: boolean
 ): Promise<void> {
-  const updates: any = {
+  const updates: Partial<Client> = {
     marketing_email_opt_in: emailOptIn
   };
 

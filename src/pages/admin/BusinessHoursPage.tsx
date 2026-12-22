@@ -101,7 +101,7 @@ export default function BusinessHoursPage() {
     }
   };
 
-  const updateHour = (index: number, field: keyof BusinessHours, value: any) => {
+  const updateHour = (index: number, field: keyof BusinessHours, value: BusinessHours[keyof BusinessHours]) => {
     const updated = [...hours];
     updated[index] = { ...updated[index], [field]: value };
     setHours(updated);

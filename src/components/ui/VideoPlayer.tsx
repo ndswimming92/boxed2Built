@@ -54,12 +54,14 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
   const getEmbedUrl = (url: string, platform: string): string => {
     switch (platform) {
-      case 'youtube':
+      case 'youtube': {
         const youtubeId = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\n?#]+)/)?.[1];
         return `https://www.youtube.com/embed/${youtubeId}?rel=0&modestbranding=1&autoplay=1`;
-      case 'vimeo':
+      }
+      case 'vimeo': {
         const vimeoId = url.match(/vimeo\.com\/(\d+)/)?.[1];
         return `https://player.vimeo.com/video/${vimeoId}?autoplay=1`;
+      }
       default:
         return url;
     }
