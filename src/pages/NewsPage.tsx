@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Head } from 'vite-react-ssg';
 import { ArrowRight, ChevronDown, ExternalLink, Newspaper } from 'lucide-react';
 import Breadcrumbs from '../components/ui/Breadcrumbs';
@@ -131,6 +131,23 @@ const NewsCard: React.FC<{ item: NewsItem }> = ({ item }) => {
   const endsOn = formatEndsOn(item.ends_on);
   const sourceUrl = safeExternalUrl(item.source_url);
   const isNew = isNewToday(item);
+  // On phones the summary is cut to 3 lines; a button opens the rest. The full
+  // text always stays in the page.
+  const summaryId = useId();
+  const summaryRef = useRef<HTMLParagraphElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [clamped, setClamped] = useState(false);
+
+  useEffect(() => {
+    const el = summaryRef.current;
+    if (!el || expanded) return;
+    const measure = () => setClamped(el.scrollHeight > el.clientHeight + 1);
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [expanded, item.summary]);
 
   return (
     <article
@@ -183,7 +200,31 @@ const NewsCard: React.FC<{ item: NewsItem }> = ({ item }) => {
       {/* Title and summary are plain text on purpose. They are written by an
           automated check, so they are never rendered as HTML. */}
       <h2 className="text-xl font-semibold text-gray-900 mb-2">{item.title}</h2>
-      <p className="text-gray-600 leading-relaxed mb-4">{item.summary}</p>
+      <div className="mb-4">
+        <p
+          ref={summaryRef}
+          id={summaryId}
+          className={`text-gray-600 leading-relaxed ${expanded ? '' : 'line-clamp-3 sm:line-clamp-none'}`}
+        >
+          {item.summary}
+        </p>
+        {(clamped || expanded) && (
+          <button
+            type="button"
+            aria-expanded={expanded}
+            aria-controls={summaryId}
+            onClick={() => setExpanded((open) => !open)}
+            className="sm:hidden inline-flex min-h-[44px] items-center gap-1 text-sm font-semibold text-brand-navy-deep"
+          >
+            {expanded ? 'Show less' : 'Show more'}
+            <ChevronDown
+              size={16}
+              aria-hidden="true"
+              className={`transition-transform ${expanded ? 'rotate-180' : ''}`}
+            />
+          </button>
+        )}
+      </div>
 
       {sourceUrl ? (
         <a

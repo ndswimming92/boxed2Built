@@ -30,7 +30,7 @@ const HomeFAQ: React.FC<HomeFAQProps> = ({
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-12">
             <div className="flex items-center justify-center mb-4">
-              <HelpCircle className="text-blue-600 mr-3" size={32} />
+              <HelpCircle className="text-brand-gold-cta mr-3" size={32} />
               <h2 className="text-3xl md:text-4xl font-bold text-gray-900">
                 {title}
               </h2>

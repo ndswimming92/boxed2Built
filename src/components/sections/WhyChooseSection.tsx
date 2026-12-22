@@ -33,12 +33,12 @@ const STEPS: Step[] = [
     connector: true
   },
   {
-    icon: <Armchair size={26} className="text-white" aria-hidden="true" />,
+    icon: <Armchair size={26} className="text-brand-gold" aria-hidden="true" />,
     eyebrow: 'Step 03',
     title: 'You Enjoy the Room',
     description:
       "Boxes broken down, packaging gone, furniture placed. You don't pay until you're happy with the build.",
-    accent: 'green',
+    accent: 'blue',
     connector: false
   }
 ];
@@ -52,7 +52,7 @@ const WhyChooseSection: React.FC = () => {
           {/* Left column — process */}
           <div>
             <div>
-              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-xs font-semibold tracking-[0.08em] uppercase mb-5">
+              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-gold-light border border-brand-gold text-brand-gold-dark text-xs font-semibold tracking-[0.08em] uppercase mb-5">
                 Why Boxed2Built
               </span>
               <h2 className="text-4xl md:text-[42px] font-extrabold text-gray-900 leading-tight tracking-tight mb-3.5 text-pretty">{h2.visit}</h2>
@@ -118,7 +118,7 @@ const WhyChooseSection: React.FC = () => {
               {...MARKETING_IMAGES.skipTheBuild}
               sizes={HALF_COLUMN_SIZES}
               alt="Skip the build — Boxed2Built assembles your flat-pack furniture so you can enjoy the room"
-              className="w-full rounded-xl shadow-lg block"
+              className="w-full rounded-xl shadow-lg hidden sm:block"
               loading="lazy"
             />
 
