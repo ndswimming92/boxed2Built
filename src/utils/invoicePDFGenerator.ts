@@ -7,7 +7,7 @@ interface InvoiceWithDetails extends Invoice {
   payments: InvoicePayment[];
 }
 
-interface BusinessInfo {
+export interface InvoiceBusinessInfo {
   name: string;
   address?: string;
   phone?: string;
@@ -53,7 +53,7 @@ async function loadLogoDataUrl(): Promise<string | null> {
 
 export async function generateInvoicePDF(
   invoice: InvoiceWithDetails,
-  businessInfo: BusinessInfo
+  businessInfo: InvoiceBusinessInfo
 ): Promise<Blob> {
   const { default: jsPDF } = await import('jspdf');
   const doc = new jsPDF();
@@ -484,7 +484,7 @@ function getStatusColors(status: string): { bg: [number, number, number]; text: 
   }
 }
 
-export async function downloadInvoicePDF(invoice: InvoiceWithDetails, businessInfo: BusinessInfo): Promise<void> {
+export async function downloadInvoicePDF(invoice: InvoiceWithDetails, businessInfo: InvoiceBusinessInfo): Promise<void> {
   const blob = await generateInvoicePDF(invoice, businessInfo);
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
@@ -496,7 +496,7 @@ export async function downloadInvoicePDF(invoice: InvoiceWithDetails, businessIn
   URL.revokeObjectURL(url);
 }
 
-export async function previewInvoicePDF(invoice: InvoiceWithDetails, businessInfo: BusinessInfo): Promise<void> {
+export async function previewInvoicePDF(invoice: InvoiceWithDetails, businessInfo: InvoiceBusinessInfo): Promise<void> {
   const blob = await generateInvoicePDF(invoice, businessInfo);
   const url = URL.createObjectURL(blob);
   window.open(url, '_blank');

@@ -289,33 +289,33 @@ const AboutPage: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <a
                   href="/services/furniture-assembly"
-                  className="group flex items-start gap-4 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg px-5 py-4 transition-colors"
+                  className="group flex items-start gap-4 bg-white hover:bg-gray-50 border border-gray-200 hover:border-brand-gold-cta shadow-sm rounded-lg px-5 py-4 transition-colors"
                 >
                   <div className="flex-1">
-                    <p className="text-blue-900 font-semibold text-sm mb-1">Furniture Assembly</p>
-                    <p className="text-blue-700 text-xs">IKEA, Target, Walmart &amp; more</p>
+                    <p className="text-brand-navy-deep font-semibold text-sm mb-1">Furniture Assembly</p>
+                    <p className="text-gray-600 text-xs">IKEA, Target, Walmart &amp; more</p>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-blue-500 mt-0.5 group-hover:translate-x-1 transition-transform shrink-0" />
+                  <ArrowRight className="w-4 h-4 text-brand-gold-dark mt-0.5 group-hover:translate-x-1 transition-transform shrink-0" />
                 </a>
                 <a
                   href="/services/tv-mounting"
-                  className="group flex items-start gap-4 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg px-5 py-4 transition-colors"
+                  className="group flex items-start gap-4 bg-white hover:bg-gray-50 border border-gray-200 hover:border-brand-gold-cta shadow-sm rounded-lg px-5 py-4 transition-colors"
                 >
                   <div className="flex-1">
-                    <p className="text-blue-900 font-semibold text-sm mb-1">TV Mounting</p>
-                    <p className="text-blue-700 text-xs">All sizes &amp; wall types</p>
+                    <p className="text-brand-navy-deep font-semibold text-sm mb-1">TV Mounting</p>
+                    <p className="text-gray-600 text-xs">All sizes &amp; wall types</p>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-blue-500 mt-0.5 group-hover:translate-x-1 transition-transform shrink-0" />
+                  <ArrowRight className="w-4 h-4 text-brand-gold-dark mt-0.5 group-hover:translate-x-1 transition-transform shrink-0" />
                 </a>
                 <a
                   href="/services"
-                  className="group flex items-start gap-4 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg px-5 py-4 transition-colors"
+                  className="group flex items-start gap-4 bg-white hover:bg-gray-50 border border-gray-200 hover:border-brand-gold-cta shadow-sm rounded-lg px-5 py-4 transition-colors"
                 >
                   <div className="flex-1">
-                    <p className="text-blue-900 font-semibold text-sm mb-1">All Services &amp; Pricing</p>
-                    <p className="text-blue-700 text-xs">Transparent, no hidden fees</p>
+                    <p className="text-brand-navy-deep font-semibold text-sm mb-1">All Services &amp; Pricing</p>
+                    <p className="text-gray-600 text-xs">Transparent, no hidden fees</p>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-blue-500 mt-0.5 group-hover:translate-x-1 transition-transform shrink-0" />
+                  <ArrowRight className="w-4 h-4 text-brand-gold-dark mt-0.5 group-hover:translate-x-1 transition-transform shrink-0" />
                 </a>
               </div>
             </div>

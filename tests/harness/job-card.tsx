@@ -13,6 +13,7 @@
  *   client       the client profile modal, where the reminder and follow-up
  *                panels live for each of a customer's jobs
  *   bookings     the Bookings page, whose rows carry the same drive-time card
+ *   completions  the Job Completions page
  *   portal-jobs  the customer portal's job list
  *   portal-job   the customer portal's job detail page
  * Anything else mounts the admin Jobs page.
@@ -28,6 +29,7 @@ import JobsPage from '../../src/pages/admin/JobsPage';
 import JobFollowupCard from '../../src/components/admin/JobFollowupCard';
 import ClientDetailModal from '../../src/components/admin/ClientDetailModal';
 import BookingsPage from '../../src/pages/admin/BookingsPage';
+import CompletionsPage from '../../src/pages/admin/CompletionsPage';
 import PortalJobsPage from '../../src/pages/portal/JobsPage';
 import PortalJobDetailPage from '../../src/pages/portal/JobDetailPage';
 
@@ -87,6 +89,8 @@ function Harness() {
         <ClientDetailModal client={CLIENT as never} onClose={() => undefined} />
       ) : view === 'bookings' ? (
         <BookingsPage />
+      ) : view === 'completions' ? (
+        <CompletionsPage />
       ) : (
         <JobsPage />
       )}

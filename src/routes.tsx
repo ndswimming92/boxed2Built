@@ -96,6 +96,7 @@ const ModelStudioPage = React.lazy(() => import('./pages/admin/ModelStudioPage')
 const ModelStudioDetailPage = React.lazy(() => import('./pages/admin/ModelStudioDetailPage'));
 const ApiKeysPage = React.lazy(() => import('./pages/admin/ApiKeysPage'));
 const SecurityPage = React.lazy(() => import('./pages/admin/SecurityPage'));
+const CompliancePage = React.lazy(() => import('./pages/admin/CompliancePage'));
 const ConnectionsPage = React.lazy(() => import('./pages/admin/ConnectionsPage'));
 const ClaudeUsagePage = React.lazy(() => import('./pages/admin/ClaudeUsagePage'));
 const YoutubeStatsPage = React.lazy(() => import('./pages/admin/YoutubeStatsPage'));
@@ -262,6 +263,7 @@ export const routes: RouteRecord[] = [
           { path: 'privacy-requests', Component: PrivacyRequestsPage },
           { path: 'api-keys', Component: ApiKeysPage },
           { path: 'security', Component: SecurityPage },
+          { path: 'compliance', Component: CompliancePage },
           { path: 'connections', Component: ConnectionsPage },
           { path: 'claude-usage', Component: ClaudeUsagePage },
           { path: 'social-metrics', Component: SocialMetricsPage },

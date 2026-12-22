@@ -18,7 +18,7 @@ const ServiceAreaSchema: React.FC<ServiceAreaSchemaProps> = ({
   }
 
   const schemaData = serviceAreas.map(area => {
-    const areaSchema: any = {
+    const areaSchema: { areaServed: Record<string, unknown>; [key: string]: unknown } = {
       "@context": "https://schema.org",
       "@type": "Service",
       "name": `${businessName} - ${area.city_name} Service Area`,

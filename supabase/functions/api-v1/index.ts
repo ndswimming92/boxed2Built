@@ -75,8 +75,7 @@ async function listOrGetById(
   columns: string,
   id: string | null,
   url: URL,
-  // deno-lint-ignore no-explicit-any
-  filters?: (q: any) => any,
+  filters?: <Q extends { eq(column: string, value: unknown): Q }>(q: Q) => Q,
 ): Promise<Response> {
   if (id) {
     if (!UUID_RE.test(id)) return json({ error: 'Invalid id' }, 400);
@@ -198,7 +197,7 @@ Deno.serve(async (req) => {
       await admin.from('api_request_logs').insert({
         api_key_id: key.id,
         method: req.method,
-        path: `/${segments.join('/')}` || '/',
+        path: `/${segments.join('/')}`,
         status_code: status,
         error: error ?? null,
         ip_address: req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? null,

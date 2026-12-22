@@ -77,6 +77,9 @@ jobs:
           COVERED="$COVERED"'|src/pages/admin/CompetitorsPage\.tsx$'
           COVERED="$COVERED"'|src/services/competitorService\.ts$'
           COVERED="$COVERED"'|src/utils/competitors\.ts$'
+          COVERED="$COVERED"'|src/pages/admin/CompliancePage\.tsx$'
+          COVERED="$COVERED"'|src/services/complianceService\.ts$'
+          COVERED="$COVERED"'|src/utils/compliance\.ts$'
           COVERED="$COVERED"'|src/pages/portal/(JobsPage|JobDetailPage)\.tsx$'
           COVERED="$COVERED"'|src/components/portal/PortalLayout\.tsx$'
           COVERED="$COVERED"'|src/components/admin/(JobFollowupCard|JobReminderCard|JobTravelCard|TravelEstimateCard|JobInvoicesList|JobContractorsList|JobContractorModal|JobFormModal|JobCompletionWizard|SatisfactionRating|SignatureCapture|MarkJobLostModal|CancelJobModal|AttachInvoiceModal|InvoiceFormModal|ImportJobsModal|JobCalendarFeedModal|ClientDetailModal)\.tsx$'
@@ -89,6 +92,8 @@ jobs:
           COVERED="$COVERED"'|src/services/(inquiryService|referralQRService|couponService)\.ts$'
           COVERED="$COVERED"'|src/utils/(inquiryWorkflow|utmAttribution|coupon)\.ts$'
           COVERED="$COVERED"'|src/pages/GiftCardsPage\.tsx$'
+          COVERED="$COVERED"'|src/pages/admin/CompletionsPage\.tsx$'
+          COVERED="$COVERED"'|src/utils/searchFilter\.ts$'
           COVERED="$COVERED"'|src/services/giftCardService\.ts$'
           COVERED="$COVERED"'|src/pages/admin/PortalAdoptionPage\.tsx$'
           COVERED="$COVERED"'|src/services/portalAdoptionReportService\.ts$'
@@ -152,8 +157,8 @@ jobs:
         include:
           - name: Model Studio (OpenSCAD, mesh, 3MF, 3D canvas)
             files: tests/model-studio.spec.ts
-          - name: Admin layout on a phone
-            files: tests/mobile-layout.spec.ts
+          - name: Admin layout on a phone, and admin search
+            files: tests/mobile-layout.spec.ts tests/admin-search.spec.ts
           - name: Admin dashboard
             files: tests/dashboard.spec.ts tests/goals.spec.ts
           - name: Inquiries, coupons and referral QR codes
@@ -166,8 +171,8 @@ jobs:
             files: tests/job-card-surfaces.spec.ts
           - name: Contact form, news, grants, competitor watch and portal sign-in
             files: tests/contact-form.spec.ts tests/news.spec.ts tests/grants.spec.ts tests/competitors.spec.ts tests/portal-login.spec.ts tests/portal-callback.spec.ts
-          - name: Portal adoption account deletion
-            files: tests/portal-adoption.spec.ts
+          - name: Portal adoption account deletion and compliance page
+            files: tests/portal-adoption.spec.ts tests/compliance.spec.ts
           - name: Gift cards page
             files: tests/gift-cards.spec.ts
     steps:

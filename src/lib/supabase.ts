@@ -776,14 +776,14 @@ export type JobCompletion = {
   completed_by: string | null;
   signature_data: string;
   signature_url: string | null;
-  completion_checklist: Record<string, any>;
+  completion_checklist: Array<{ label: string; checked: boolean }>;
   completion_photos: string[];
   admin_notes: string;
-  device_info: Record<string, any>;
+  device_info: Record<string, unknown>;
   customer_name: string;
   final_price: number | null;
   is_customer_satisfied: boolean;
-  location_captured: Record<string, any> | null;
+  location_captured: Record<string, unknown> | null;
   created_at: string;
   updated_at: string;
 };

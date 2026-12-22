@@ -102,14 +102,14 @@ Deno.serve(async (req: Request) => {
     const rawBody = await req.text();
     if (!(await verifySignature(req, rawBody))) return json({ error: "Invalid signature" }, 401);
 
-    let event: Record<string, any>;
+    let event: Record<string, unknown>;
     try {
       event = JSON.parse(rawBody);
     } catch {
       return json({ error: "Invalid JSON" }, 400);
     }
 
-    const p: Record<string, any> = event.payload ?? {};
+    const p = (event.payload ?? {}) as Record<string, unknown>;
     const field = str(event.field) ?? "unknown";
     // Template events for statuses Sent has no sub-type for omit `event`.
     const eventType = str(event.event) ?? str(hdr(req, "event-type")) ?? field;

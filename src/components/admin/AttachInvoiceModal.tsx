@@ -34,9 +34,9 @@ export default function AttachInvoiceModal({ job, businessId, onClose, onAttache
       setLoading(true);
       const data = await getUnattachedInvoices(businessId);
       setInvoices(data);
-    } catch (err: any) {
+    } catch (err) {
       console.error('Error fetching invoices:', err);
-      setError(err.message || 'Failed to load invoices');
+      setError((err as Error).message || 'Failed to load invoices');
     } finally {
       setLoading(false);
     }
@@ -96,9 +96,9 @@ export default function AttachInvoiceModal({ job, businessId, onClose, onAttache
       await attachInvoiceToJob(selectedInvoice.id, job.id);
       onAttached();
       onClose();
-    } catch (err: any) {
+    } catch (err) {
       console.error('Error attaching invoice:', err);
-      setError(err.message || 'Failed to attach invoice');
+      setError((err as Error).message || 'Failed to attach invoice');
     } finally {
       setAttaching(false);
     }

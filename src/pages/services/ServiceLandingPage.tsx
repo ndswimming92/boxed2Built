@@ -330,13 +330,13 @@ const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({ content }) => {
                   <Link
                     key={link.href}
                     to={link.href}
-                    className="group flex items-center justify-between bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg px-5 py-4 transition-colors"
+                    className="group flex items-center justify-between bg-white hover:bg-gray-50 border border-gray-200 hover:border-brand-gold-cta shadow-sm rounded-lg px-5 py-4 transition-colors"
                   >
                     <div>
-                      <p className="text-blue-900 font-semibold text-sm">{link.title}</p>
-                      <p className="text-blue-700 text-xs mt-0.5">{link.subtitle}</p>
+                      <p className="text-brand-navy-deep font-semibold text-sm">{link.title}</p>
+                      <p className="text-gray-600 text-xs mt-0.5">{link.subtitle}</p>
                     </div>
-                    <ArrowRight className="w-4 h-4 text-blue-600 group-hover:translate-x-1 transition-transform shrink-0 ml-3" />
+                    <ArrowRight className="w-4 h-4 text-brand-gold-dark group-hover:translate-x-1 transition-transform shrink-0 ml-3" />
                   </Link>
                 ))}
               </div>

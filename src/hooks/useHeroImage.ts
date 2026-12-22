@@ -68,9 +68,9 @@ export function useHeroImage() {
 
         const orderedData = HERO_IMAGE_IDS
           .map(id => data.find(item => item.id === id))
-          .filter(Boolean);
+          .filter((item) => item !== undefined);
 
-        const heroImages: HeroImage[] = orderedData.map((item: any) => ({
+        const heroImages: HeroImage[] = orderedData.map((item) => ({
           src: item.src,
           alt: item.alt || item.title || 'Completed furniture assembly by Boxed2Built',
           title: item.title,

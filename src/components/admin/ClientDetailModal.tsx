@@ -35,7 +35,7 @@ import { createQuoteFromJob } from '../../services/invoiceService';
 import { parseJobDate } from '../../services/analyticsCalculations';
 import InvoiceFormModal from './InvoiceFormModal';
 import JobFormModal from './JobFormModal';
-import type { Job } from '../../lib/supabase';
+import type { Invoice, Job } from '../../lib/supabase';
 import LoadingSpinner from '../ui/LoadingSpinner';
 import { usePrivacyMode } from '../../contexts/PrivacyModeContext';
 import { useAuth } from '../../contexts/AuthContext';
@@ -120,7 +120,7 @@ export default function ClientDetailModal({ client, onClose, onDeleted }: Client
    * before the edit — the one thing the preview exists to be trusted about.
    */
   const [invoiceRevision, setInvoiceRevision] = useState(0);
-  const [invoiceForEdit, setInvoiceForEdit] = useState<any | null>(null);
+  const [invoiceForEdit, setInvoiceForEdit] = useState<Invoice | null>(null);
   const [invoiceReviewed, setInvoiceReviewed] = useState(false);
   const [showInvoiceForm, setShowInvoiceForm] = useState(false);
   const [invoiceEmailOverride, setInvoiceEmailOverride] = useState('');
@@ -292,12 +292,12 @@ export default function ClientDetailModal({ client, onClose, onDeleted }: Client
    */
   const todayLocal = new Date().toLocaleDateString('en-CA');
   const upcomingScheduledJobs = (history?.jobs ?? [])
-    .filter((job: any) =>
+    .filter((job) =>
       job.is_active !== false &&
       typeof job.date_scheduled === 'string' &&
       job.date_scheduled >= todayLocal &&
       ['scheduled', 'accepted'].includes(String(job.job_status ?? '').toLowerCase()))
-    .sort((a: any, b: any) => String(a.date_scheduled).localeCompare(String(b.date_scheduled)));
+    .sort((a, b) => String(a.date_scheduled).localeCompare(String(b.date_scheduled)));
 
   /**
    * The jobs this client has that a post-job follow-up could cover: still
@@ -311,12 +311,12 @@ export default function ClientDetailModal({ client, onClose, onDeleted }: Client
    */
   const followupWindowStart = new Date(Date.now() - 90 * 86_400_000).toLocaleDateString('en-CA');
   const followupEligibleJobs = (history?.jobs ?? [])
-    .filter((job: any) =>
+    .filter((job) =>
       job.is_active !== false &&
       typeof job.date_scheduled === 'string' &&
       job.date_scheduled >= followupWindowStart &&
       ['scheduled', 'accepted', 'in_progress', 'completed'].includes(String(job.job_status ?? '').toLowerCase()))
-    .sort((a: any, b: any) => String(b.date_scheduled).localeCompare(String(a.date_scheduled)));
+    .sort((a, b) => String(b.date_scheduled).localeCompare(String(a.date_scheduled)));
 
   async function loadClientDetails() {
     try {
@@ -384,7 +384,8 @@ export default function ClientDetailModal({ client, onClose, onDeleted }: Client
       });
       setCurrentClient(updated);
       setEditingInfo(false);
-    } catch (error: any) {
+    } catch (cause) {
+      const error = cause as { code?: string; message?: string } | null;
       console.error('Error saving customer info:', error);
       if (error?.code === '23505' || error?.message?.includes('unique') || error?.message?.includes('duplicate')) {
         setSaveInfoError('This email is already associated with another customer. Use the Merge feature on the Customers page to combine duplicate records.');
@@ -543,7 +544,7 @@ export default function ClientDetailModal({ client, onClose, onDeleted }: Client
   // opened for review like any other — so nothing goes out unseen.
   async function openDocumentForm() {
     await resolveBusinessId();
-    const job = history?.jobs.find((j: any) => j.id === selectedJobId);
+    const job = history?.jobs.find((j) => j.id === selectedJobId);
     if (docMode === 'quote' && !selectedInvoiceId && job?.quoted_price != null) {
       setCreatingQuote(true);
       setInvoiceMessage(null);
@@ -759,11 +760,11 @@ export default function ClientDetailModal({ client, onClose, onDeleted }: Client
   const nestedDialogOpen = showJobForm || showInvoiceForm || showUploadModal;
 
   const allActivities = [
-    ...(history?.inquiries.map(i => ({ type: 'inquiry', date: i.created_at, data: i })) || []),
-    ...(history?.jobs.map(j => ({ type: 'job', date: j.created_at, data: j })) || []),
-    ...(history?.invoices.map(inv => ({ type: 'invoice', date: inv.created_at, data: inv })) || []),
+    ...(history?.inquiries.map(i => ({ type: 'inquiry' as const, date: i.created_at, data: i })) || []),
+    ...(history?.jobs.map(j => ({ type: 'job' as const, date: j.created_at, data: j })) || []),
+    ...(history?.invoices.map(inv => ({ type: 'invoice' as const, date: inv.created_at, data: inv })) || []),
     ...(currentClient.last_followup_email_sent_at
-      ? [{ type: 'followup_email', date: currentClient.last_followup_email_sent_at, data: null }]
+      ? [{ type: 'followup_email' as const, date: currentClient.last_followup_email_sent_at, data: null }]
       : [])
   ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
@@ -1217,7 +1218,7 @@ export default function ClientDetailModal({ client, onClose, onDeleted }: Client
             </div>
 
             <div className="space-y-4">
-              {upcomingScheduledJobs.map((job: any) => (
+              {upcomingScheduledJobs.map((job) => (
                 <div key={job.id}>
                   <p className="text-xs font-medium text-gray-600 mb-1.5">
                     {job.job_type || 'Job'} — {formatScheduledDate(job.date_scheduled)}
@@ -1245,7 +1246,7 @@ export default function ClientDetailModal({ client, onClose, onDeleted }: Client
             </div>
 
             <div className="space-y-4">
-              {followupEligibleJobs.map((job: any) => (
+              {followupEligibleJobs.map((job) => (
                 <div key={job.id}>
                   <p className="text-xs font-medium text-gray-600 mb-1.5">
                     {job.job_type || 'Job'} — {formatScheduledDate(job.date_scheduled)}
@@ -1302,7 +1303,7 @@ export default function ClientDetailModal({ client, onClose, onDeleted }: Client
                     className="w-full appearance-none px-3 py-2 pr-8 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm bg-white"
                   >
                     <option value="">— Choose a job —</option>
-                    {history.jobs.map((job: any) => (
+                    {history.jobs.map((job) => (
                       <option key={job.id} value={job.id}>
                         {job.job_type || 'Job'}
                         {job.quoted_price != null ? ` — $${Number(job.quoted_price).toFixed(0)}` : ''}
@@ -1343,7 +1344,7 @@ export default function ClientDetailModal({ client, onClose, onDeleted }: Client
 
                   {/* Status of the record behind the email */}
                   {(() => {
-                    const job = history.jobs.find((j: any) => j.id === selectedJobId);
+                    const job = history.jobs.find((j) => j.id === selectedJobId);
                     const buildable = docMode === 'quote' && !selectedInvoiceId && job?.quoted_price != null;
                     return (
                       <div className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm ${selectedInvoiceId ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}`}>

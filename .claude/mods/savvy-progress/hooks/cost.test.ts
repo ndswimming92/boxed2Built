@@ -14,6 +14,8 @@ const worker = async ($: Engine, on: On, model: string, request?: Usage) => {
   on('ui.open', () => ({ value: { isPlaced: true } }))
   on('agent.spawn', () => ({ model, agentId: 'a1' }))
   on('turn.complete', () => ({ text: '' }) as never)
+  // The engine expects a generator here, even one that only returns.
+  // eslint-disable-next-line require-yield
   on('turn.step', async function* () {
     return { turnId: 'turn', index: 0, answer: '', toolUses: [], stopReason: 'end_turn', usage: request ? { model, ...request } : null } as never
   })

@@ -101,7 +101,7 @@ const StorePage: React.FC = () => {
       <main className="pt-30 xl:pt-40 pb-20">
         <section className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="text-center">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-blue-50 px-4 py-1.5 text-sm font-medium text-blue-700">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-brand-gold-light px-4 py-1.5 text-sm font-medium text-brand-gold-dark">
               <Printer className="h-4 w-4" /> Printed in-house
             </div>
             <h1 className="text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">{h1}</h1>
@@ -192,7 +192,7 @@ const StorePage: React.FC = () => {
             </p>
             <a
               href="/contact"
-              className="mt-6 inline-flex items-center gap-2 rounded-lg bg-white px-6 py-3 font-semibold text-blue-700 shadow-md transition-colors hover:bg-blue-50"
+              className="mt-6 inline-flex items-center gap-2 rounded-lg bg-brand-gold-cta px-6 py-3 font-semibold text-brand-navy-deep shadow-md transition-colors hover:bg-brand-gold-cta-hover"
             >
               <ShoppingBag className="h-5 w-5" />
               Request a custom print
@@ -220,7 +220,7 @@ const Highlight: React.FC<{ icon: React.ElementType; title: string; text: string
   text,
 }) => (
   <div className="rounded-2xl border border-slate-200 bg-white p-5">
-    <Icon className="h-5 w-5 text-blue-700" />
+    <Icon className="h-5 w-5 text-brand-gold-dark" />
     <h3 className="mt-3 text-base font-semibold text-slate-900">{title}</h3>
     <p className="mt-1 text-sm leading-relaxed text-slate-600">{text}</p>
   </div>

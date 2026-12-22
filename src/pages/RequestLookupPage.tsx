@@ -259,8 +259,8 @@ const RequestLookupPage: React.FC = () => {
                       )}
                     </button>
 
-                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mt-6">
-                      <p className="text-sm text-blue-900">
+                    <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 mt-6">
+                      <p className="text-sm text-gray-800">
                         <strong>Need help?</strong> A booking reference (BK-…) works here too. If you can't find your code, please contact us at{' '}
                         <a href={`tel:${phoneRaw}`} className="text-blue-700 hover:text-blue-800 underline">
                           {phoneDisplay}
@@ -458,8 +458,8 @@ const RequestLookupPage: React.FC = () => {
                 )}
               </div>
 
-              <div className="mt-8 bg-green-50 border border-green-200 rounded-lg p-6">
-                <h3 className="font-bold text-green-900 mb-3">Questions About Your Request?</h3>
+              <div className="mt-8 bg-gray-50 border border-gray-200 rounded-lg p-6">
+                <h3 className="font-bold text-brand-navy-deep mb-3">Questions About Your Request?</h3>
                 <p className="text-sm text-gray-700 mb-4">
                   Our team is here to help! Contact us if you have any questions about your furniture assembly service.
                 </p>
@@ -472,7 +472,7 @@ const RequestLookupPage: React.FC = () => {
                   </a>
                   <a
                     href="mailto:nicholas.davidson@boxed2built.com"
-                    className="flex items-center justify-center gap-2 px-4 py-2 bg-white hover:bg-gray-50 text-green-700 border border-green-600 rounded-lg font-semibold transition-colors"
+                    className="flex items-center justify-center gap-2 px-4 py-2 bg-white hover:bg-gray-50 text-brand-navy-deep border border-brand-navy-deep rounded-lg font-semibold transition-colors"
                   >
                     Email Us
                   </a>

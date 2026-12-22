@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { 
+  type GAEventParams,
   trackPageView, 
   trackScrollDepth, 
   trackTimeOnPage, 
@@ -157,7 +158,7 @@ export const usePageTracking = (options: PageTrackingOptions = {}) => {
   }, [location.pathname, enableScrollTracking, enableTimeTracking, enableEngagementTracking, engagementThreshold, scrollThreshold]);
 
   return {
-    trackCustomEvent: (eventName: string, additionalParams?: any) => {
+    trackCustomEvent: (eventName: string, additionalParams?: GAEventParams) => {
       trackEvent(eventName, location.pathname, {
         event_category: 'custom',
         ...additionalParams

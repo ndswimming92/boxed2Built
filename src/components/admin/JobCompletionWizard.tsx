@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { X, ChevronLeft, ChevronRight, Check, Camera, FileText, PenTool, AlertCircle, Download, Share2, ExternalLink, Image as ImageIcon } from 'lucide-react';
+import { X, ChevronLeft, ChevronRight, Check, Camera, FileText, PenTool, AlertCircle, Download, Share2, ExternalLink, Image as ImageIcon, type LucideIcon } from 'lucide-react';
 import { supabase, Job } from '../../lib/supabase';
 import SignatureCapture from './SignatureCapture';
 import SatisfactionRating from './SatisfactionRating';
@@ -68,7 +68,7 @@ export default function JobCompletionWizard({ job, onClose, onSuccess }: JobComp
     finish: 'Notes & Follow-up',
   };
 
-  const stepIcons: Record<WizardStep, any> = {
+  const stepIcons: Record<WizardStep, LucideIcon> = {
     details: FileText,
     photos: Camera,
     signoff: PenTool,
@@ -304,9 +304,9 @@ export default function JobCompletionWizard({ job, onClose, onSuccess }: JobComp
       notifyJobCompleted(job.id);
 
       onSuccess();
-    } catch (err: any) {
+    } catch (err) {
       console.error('Error submitting completion:', err);
-      setError(err.message || 'Failed to submit completion');
+      setError((err as Error).message || 'Failed to submit completion');
     } finally {
       setSubmitting(false);
     }
@@ -665,7 +665,7 @@ export default function JobCompletionWizard({ job, onClose, onSuccess }: JobComp
                   <select
                     id="reminder-type"
                     value={reminderType}
-                    onChange={(e) => setReminderType(e.target.value as any)}
+                    onChange={(e) => setReminderType(e.target.value as typeof reminderType)}
                     className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   >
                     <option value="follow_up_call">Follow-up Call (1 week)</option>

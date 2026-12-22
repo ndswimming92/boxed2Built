@@ -151,7 +151,7 @@ export default function FocusAreaSelector({
           onMouseUp={handleMouseUp}
           onMouseLeave={(e) => {
             if (isDragging) {
-              handleMouseUp(e as any);
+              handleMouseUp(e);
             }
           }}
         >

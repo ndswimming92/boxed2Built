@@ -60,7 +60,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onView, onAdd }) => 
       </button>
 
       <div className="flex flex-col flex-1 p-5">
-        <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">
+        <p className="text-xs font-semibold uppercase tracking-wider text-brand-gold-dark">
           {product.category}
         </p>
         <h3 className="mt-1 text-lg font-bold text-slate-900 leading-snug">{product.name}</h3>
