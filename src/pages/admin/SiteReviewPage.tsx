@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
+  ArrowDown,
   ArrowDownRight,
   ArrowUpRight,
   CalendarClock,
@@ -475,6 +476,24 @@ export function SiteReviewView({ organizationId }: { organizationId: string | nu
             {stale ? '. The weekly review has not run since, so this may be out of date.' : ''}
           </p>
         )}
+        {organizationId && !error && review && (
+          <div className="mt-4">
+            <a
+              href="#changes"
+              onClick={(event) => {
+                event.preventDefault();
+                const heading = document.getElementById('changes');
+                heading?.focus({ preventScroll: true });
+                heading?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }}
+              className="inline-flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700"
+            >
+              <ListChecks className="w-4 h-4" aria-hidden="true" />
+              Jump to suggested changes
+              <ArrowDown className="w-4 h-4" aria-hidden="true" />
+            </a>
+          </div>
+        )}
       </div>
 
       {error && (
@@ -615,7 +634,7 @@ export function SiteReviewView({ organizationId }: { organizationId: string | nu
           </section>
 
           <section aria-labelledby="changes" className="mb-8">
-            <h2 id="changes" className="text-xl font-bold text-slate-900 flex items-center gap-2">
+            <h2 id="changes" tabIndex={-1} className="scroll-mt-28 outline-hidden text-xl font-bold text-slate-900 flex items-center gap-2">
               <ListChecks className="w-5 h-5 text-emerald-600" aria-hidden="true" />
               Suggested changes
             </h2>
