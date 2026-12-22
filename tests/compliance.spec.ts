@@ -1,0 +1,129 @@
+import { test, expect, type Page } from '@playwright/test';
+
+/**
+ * Admin > Compliance. What these cover: live problems are shown first with what
+ * to do, answers and statuses are saved with a date, editing a note does not
+ * count as re-checking, and a failed load is never shown as a pass.
+ */
+
+type Row = Record<string, unknown>;
+
+const FACTS = {
+  checked_at: '2026-12-22T18:00:00Z',
+  tables_total: 10,
+  tables_without_rls: 0,
+  photos_public: true,
+  photos_listable: true,
+  photos_total: 5,
+  documents_public: false,
+  past_retention: { inquiries: 0, customers: 0, jobs: 4, invoices: 0, photos: 0 },
+  admins: { total: 3, password_only: 1, with_passkey: 2 },
+  privacy_requests: { open: 0, late: 0 },
+  last_audit_entry_at: new Date().toISOString(),
+};
+
+async function stub(page: Page, options: { rows?: Row[]; factsFail?: boolean; saveFails?: boolean } = {}) {
+  const rows = (options.rows ?? []).map((row) => ({ ...row }));
+  const writes: Row[] = [];
+  await page.route('**/rest/v1/rpc/get_compliance_facts', (route) =>
+    options.factsFail
+      ? route.fulfill({ status: 403, json: { message: 'not allowed' } })
+      : route.fulfill({ json: FACTS }),
+  );
+  await page.route('**/rest/v1/compliance_item_status*', async (route) => {
+    const request = route.request();
+    if (request.method() === 'GET') return route.fulfill({ json: rows });
+    if (options.saveFails) return route.fulfill({ status: 403, json: { message: 'permission denied' } });
+    const body = request.postDataJSON() as Row;
+    writes.push(body);
+    return route.fulfill({ json: { id: `row-${body.item_key}`, updated_at: new Date().toISOString(), ...body } });
+  });
+  return writes;
+}
+
+const open = (page: Page) => page.goto('/tests/harness/compliance.html');
+
+test('problems come first, with what to do', async ({ page }) => {
+  await stub(page);
+  await open(page);
+  const checks = page.getByRole('region', { name: 'Live checks' }).getByRole('listitem');
+  await expect(checks.first()).toContainText('Customer photos are private');
+  await expect(checks.first()).toContainText('Fix now');
+  await expect(checks.first()).toContainText('5 customer photos can be opened by anyone');
+  await expect(page.getByText('3 of 7 need attention.')).toBeVisible();
+  await expect(page.getByText('Probably does not apply')).toBeVisible();
+  await page.screenshot({ path: 'test-results/compliance-desktop.png', fullPage: true });
+});
+
+test('answering the HIPAA question changes what is listed', async ({ page }) => {
+  const writes = await stub(page);
+  await open(page);
+  const question = page.getByRole('listitem', { name: /patient information for a healthcare/ });
+  const hipaaSection = page.getByRole('heading', { name: 'Needed for HIPAA' });
+  await expect(hipaaSection).toHaveCount(0);
+
+  await question.getByRole('button', { name: 'Yes', exact: true }).click();
+  await expect(hipaaSection).toBeVisible();
+
+  await question.getByRole('button', { name: 'No', exact: true }).click();
+  await expect(hipaaSection).toHaveCount(0);
+  await expect(page.getByText('Does not apply', { exact: true })).toBeVisible();
+  expect(writes.map((write) => write.status)).toEqual(['done', 'not_applicable']);
+  expect(writes[1].confirmed_at).toBeTruthy();
+});
+
+test('marking an item done dates it, and editing its note keeps that date', async ({ page }) => {
+  const writes = await stub(page, {
+    rows: [
+      {
+        id: 'row-access-review',
+        organization_id: 'org-1',
+        item_key: 'access-review',
+        status: 'done',
+        note: 'Two people',
+        confirmed_at: '2026-01-05T18:00:00Z',
+        updated_at: '2026-01-05T18:00:00Z',
+      },
+    ],
+  });
+  await open(page);
+
+  const access = page.getByRole('listitem', { name: 'Everyone with access still needs it' });
+  await expect(access.getByText('Check again', { exact: true })).toBeVisible();
+  await access.getByLabel(/^Note/).fill('Three people');
+  await access.getByRole('button', { name: 'Save note' }).click();
+  await expect(access.getByRole('button', { name: 'Save note' })).toHaveCount(0);
+  expect(writes[0]).toMatchObject({ status: 'done', note: 'Three people', confirmed_at: '2026-01-05T18:00:00Z' });
+
+  await access.getByRole('button', { name: 'I checked this today' }).click();
+  await expect(access.getByText('Check again', { exact: true })).toHaveCount(0);
+  expect(writes[1]).toMatchObject({ status: 'done', note: 'Three people' });
+  expect(writes[1].confirmed_at).not.toBe('2026-01-05T18:00:00Z');
+});
+
+test('a failed check is an error, not a pass, and the checklist still works', async ({ page }) => {
+  await stub(page, { factsFail: true });
+  await open(page);
+  await expect(page.getByRole('alert')).toContainText('Failed to run the live checks');
+  await expect(page.getByText('items in place')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Security basics' })).toBeVisible();
+});
+
+test('a failed save says so and leaves the status alone', async ({ page }) => {
+  await stub(page, { saveFails: true });
+  await open(page);
+  const backups = page.getByRole('listitem', { name: 'The database is backed up automatically' });
+  await backups.getByRole('combobox').selectOption('done');
+  await expect(page.getByRole('alert')).toContainText('Failed to save');
+  await expect(backups.getByRole('combobox')).toHaveValue('not_started');
+});
+
+test('nothing runs off the side of a phone', async ({ page }) => {
+  await stub(page);
+  await page.setViewportSize({ width: 320, height: 780 });
+  await open(page);
+  await expect(page.getByRole('heading', { name: 'Live checks' })).toBeVisible();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+  await page.screenshot({ path: 'test-results/compliance-phone.png', fullPage: true });
+});
