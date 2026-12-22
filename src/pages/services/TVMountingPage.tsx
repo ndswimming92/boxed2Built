@@ -449,43 +449,43 @@ const TVMountingPage: React.FC = () => {
               <div className="grid sm:grid-cols-2 gap-3 max-w-2xl mx-auto">
                 <Link
                   to="/services/furniture-assembly"
-                  className="group flex items-center justify-between bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg px-5 py-4 transition-colors"
+                  className="group flex items-center justify-between bg-white hover:bg-gray-50 border border-gray-200 hover:border-brand-gold-cta shadow-sm rounded-lg px-5 py-4 transition-colors"
                 >
                   <div>
-                    <p className="text-blue-900 font-semibold text-sm">Professional Furniture Assembly</p>
-                    <p className="text-blue-700 text-xs mt-0.5">IKEA, Target, Walmart &amp; all major brands</p>
+                    <p className="text-brand-navy-deep font-semibold text-sm">Professional Furniture Assembly</p>
+                    <p className="text-gray-600 text-xs mt-0.5">IKEA, Target, Walmart &amp; all major brands</p>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-blue-600 group-hover:translate-x-1 transition-transform shrink-0 ml-3" />
+                  <ArrowRight className="w-4 h-4 text-brand-gold-dark group-hover:translate-x-1 transition-transform shrink-0 ml-3" />
                 </Link>
                 <Link
                   to="/gallery"
-                  className="group flex items-center justify-between bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg px-5 py-4 transition-colors"
+                  className="group flex items-center justify-between bg-white hover:bg-gray-50 border border-gray-200 hover:border-brand-gold-cta shadow-sm rounded-lg px-5 py-4 transition-colors"
                 >
                   <div>
-                    <p className="text-blue-900 font-semibold text-sm">See Our Completed Projects</p>
-                    <p className="text-blue-700 text-xs mt-0.5">Browse our TV mounting and assembly gallery</p>
+                    <p className="text-brand-navy-deep font-semibold text-sm">See Our Completed Projects</p>
+                    <p className="text-gray-600 text-xs mt-0.5">Browse our TV mounting and assembly gallery</p>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-blue-600 group-hover:translate-x-1 transition-transform shrink-0 ml-3" />
+                  <ArrowRight className="w-4 h-4 text-brand-gold-dark group-hover:translate-x-1 transition-transform shrink-0 ml-3" />
                 </Link>
                 <Link
                   to="/about"
-                  className="group flex items-center justify-between bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg px-5 py-4 transition-colors"
+                  className="group flex items-center justify-between bg-white hover:bg-gray-50 border border-gray-200 hover:border-brand-gold-cta shadow-sm rounded-lg px-5 py-4 transition-colors"
                 >
                   <div>
-                    <p className="text-blue-900 font-semibold text-sm">About Our Team</p>
-                    <p className="text-blue-700 text-xs mt-0.5">Meet the experts behind Boxed2Built</p>
+                    <p className="text-brand-navy-deep font-semibold text-sm">About Our Team</p>
+                    <p className="text-gray-600 text-xs mt-0.5">Meet the experts behind Boxed2Built</p>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-blue-600 group-hover:translate-x-1 transition-transform shrink-0 ml-3" />
+                  <ArrowRight className="w-4 h-4 text-brand-gold-dark group-hover:translate-x-1 transition-transform shrink-0 ml-3" />
                 </Link>
                 <Link
                   to="/gift-cards"
-                  className="group flex items-center justify-between bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg px-5 py-4 transition-colors"
+                  className="group flex items-center justify-between bg-white hover:bg-gray-50 border border-gray-200 hover:border-brand-gold-cta shadow-sm rounded-lg px-5 py-4 transition-colors"
                 >
                   <div>
-                    <p className="text-blue-900 font-semibold text-sm">Gift Cards Available</p>
-                    <p className="text-blue-700 text-xs mt-0.5">Give the gift of professional installation</p>
+                    <p className="text-brand-navy-deep font-semibold text-sm">Gift Cards Available</p>
+                    <p className="text-gray-600 text-xs mt-0.5">Give the gift of professional installation</p>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-blue-600 group-hover:translate-x-1 transition-transform shrink-0 ml-3" />
+                  <ArrowRight className="w-4 h-4 text-brand-gold-dark group-hover:translate-x-1 transition-transform shrink-0 ml-3" />
                 </Link>
               </div>
             </div>
