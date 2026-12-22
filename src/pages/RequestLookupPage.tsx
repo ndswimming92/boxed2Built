@@ -174,12 +174,14 @@ const RequestLookupPage: React.FC = () => {
                 className="mb-6"
               />
 
-              <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
-                Look Up Your Request
-              </h1>
-              <p className="text-xl text-gray-600">
-                Enter your email and confirmation code to view your saved service request details.
-              </p>
+              <div className="max-w-3xl mx-auto text-center">
+                <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-4">
+                  Look Up Your Request
+                </h1>
+                <p className="text-xl text-gray-600">
+                  Enter your email and confirmation code to view your saved service request details.
+                </p>
+              </div>
             </div>
           </div>
         </section>
@@ -189,8 +191,8 @@ const RequestLookupPage: React.FC = () => {
             <div className="max-w-2xl mx-auto">
               <div className="bg-white rounded-lg shadow-lg p-8">
                 <div className="flex items-center justify-center mb-6">
-                  <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center">
-                    <Search size={32} className="text-blue-600" />
+                  <div className="w-16 h-16 bg-brand-navy-deep rounded-full flex items-center justify-center">
+                    <Search size={32} className="text-brand-gold-cta" />
                   </div>
                 </div>
 

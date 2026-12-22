@@ -15,7 +15,7 @@ import Testimonials from '../../components/sections/Testimonials';
 import { trackEvent } from '../../utils/analytics';
 import { Head } from 'vite-react-ssg';
 import { formatPhoneForDisplay } from '../../services/communicationService';
-import { LOCAL_SEO_CONTENT, FAQ_CONTENT } from '../../constants/localSEO';
+import { LOCAL_SEO_CONTENT } from '../../constants/localSEO';
 import { useBusinessLoaderData } from '../../hooks/useBusinessLoaderData';
 import { SERVICE_LOCATIONS, locationLabel, locationPath } from '../../constants/serviceLocations';
 import { usePageH1, usePageH2s } from '../../hooks/usePageHeadings';
@@ -51,9 +51,6 @@ const TVMountingPage: React.FC = () => {
   const businessData = useBusinessLoaderData();
   const phoneDisplay = formatPhoneForDisplay((businessData?.info?.phone || '+16154034538').replace(/^\+1/, ''));
 
-  const commonQuestions = FAQ_CONTENT.find(cat => cat.category === "Common Questions")?.questions || [];
-  const servicesAndPricing = FAQ_CONTENT.find(cat => cat.category === "Services & Pricing")?.questions || [];
-
   const tvMountingFAQs = [
     {
       question: "Do you provide the TV mounting bracket?",
@@ -71,9 +68,7 @@ const TVMountingPage: React.FC = () => {
       question: "Do you hide the cables?",
       answer: "Yes! We offer professional cable management including in-wall wire concealment where possible, or neat cable channels to keep your installation looking clean and professional."
     },
-    commonQuestions[2],
-    servicesAndPricing[0],
-  ].filter(Boolean);
+  ];
 
   const [lightbox, setLightbox] = useState<LightboxImage | null>(null);
 
