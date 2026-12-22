@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase';
+import { containsAny } from '../utils/searchFilter';
 import type {
   GiftCard,
   GiftCardRedemption,
@@ -93,7 +94,7 @@ export async function listGiftCards(options?: {
     const s = options.search.trim();
     if (s) {
       q = q.or(
-        `code.ilike.%${s}%,purchaser_email.ilike.%${s}%,recipient_email.ilike.%${s}%,purchaser_name.ilike.%${s}%,recipient_name.ilike.%${s}%`,
+        containsAny(['code', 'purchaser_email', 'recipient_email', 'purchaser_name', 'recipient_name'], s),
       );
     }
   }
