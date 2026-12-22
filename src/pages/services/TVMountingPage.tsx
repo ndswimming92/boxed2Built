@@ -209,23 +209,23 @@ const TVMountingPage: React.FC = () => {
                   </div>
                 ))}
               </div>
-              <div className="mt-8 bg-blue-50 border border-blue-200 rounded-lg p-6">
+              <div className="mt-8 bg-gray-50 border border-gray-200 rounded-lg p-6">
                 <h3 className="text-lg font-semibold text-gray-900 mb-3">Additional Services Available:</h3>
                 <ul className="space-y-2 text-gray-700">
                   <li className="flex items-start">
-                    <CheckCircle2 className="w-5 h-5 text-blue-700 mr-2 shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-5 h-5 text-brand-navy-deep mr-2 shrink-0 mt-0.5" />
                     <span>In-wall cable concealment and wire routing</span>
                   </li>
                   <li className="flex items-start">
-                    <CheckCircle2 className="w-5 h-5 text-blue-700 mr-2 shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-5 h-5 text-brand-navy-deep mr-2 shrink-0 mt-0.5" />
                     <span>TV stand assembly and setup</span>
                   </li>
                   <li className="flex items-start">
-                    <CheckCircle2 className="w-5 h-5 text-blue-700 mr-2 shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-5 h-5 text-brand-navy-deep mr-2 shrink-0 mt-0.5" />
                     <span>Sound bar and component mounting</span>
                   </li>
                   <li className="flex items-start">
-                    <CheckCircle2 className="w-5 h-5 text-blue-700 mr-2 shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-5 h-5 text-brand-navy-deep mr-2 shrink-0 mt-0.5" />
                     <span>Old TV removal and recycling coordination</span>
                   </li>
                 </ul>
@@ -331,7 +331,7 @@ const TVMountingPage: React.FC = () => {
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto">
               <div className="flex items-center justify-center mb-8">
-                <Monitor className="w-10 h-10 text-blue-700 mr-3" />
+                <Monitor className="w-10 h-10 text-brand-gold-cta mr-3" />
                 <h2 className="text-3xl md:text-4xl font-bold text-gray-900">
                   Mount Types We Install
                 </h2>
@@ -358,7 +358,7 @@ const TVMountingPage: React.FC = () => {
                     <h3 className="text-xl font-semibold text-gray-900 mb-3">{mount.type}</h3>
                     <p className="text-gray-600 mb-4">{mount.description}</p>
                     <div className="pt-4 border-t border-gray-200">
-                      <p className="text-sm text-blue-700 font-medium">{mount.ideal}</p>
+                      <p className="text-sm text-gray-600 font-medium">{mount.ideal}</p>
                     </div>
                   </div>
                 ))}
@@ -371,7 +371,7 @@ const TVMountingPage: React.FC = () => {
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto">
               <div className="flex items-center justify-center mb-8">
-                <Home className="w-10 h-10 text-blue-700 mr-3" />
+                <Home className="w-10 h-10 text-brand-gold-cta mr-3" />
                 <h2 className="text-3xl md:text-4xl font-bold text-gray-900">
                   Service Areas
                 </h2>

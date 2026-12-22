@@ -176,14 +176,14 @@ const ServiceAreasHubPage: React.FC = () => {
                       <h3 className="text-xl font-semibold text-gray-900 group-hover:text-blue-800">
                         {locationLabel(location)}
                       </h3>
-                      <ArrowRight className="w-5 h-5 text-blue-600 shrink-0 mt-1 group-hover:translate-x-1 transition-transform" />
+                      <ArrowRight className="w-5 h-5 text-brand-navy shrink-0 mt-1 group-hover:translate-x-1 transition-transform" />
                     </div>
                     <p className="text-sm text-gray-500 mb-3">{location.county}</p>
                     <p className="text-gray-600 text-sm leading-relaxed flex-1">
                       {location.heroSubtitle}
                     </p>
                     <p className="mt-4 pt-4 border-t border-gray-100 text-xs text-gray-500 flex items-center gap-2">
-                      <Clock className="w-3.5 h-3.5 text-blue-600" />
+                      <Clock className="w-3.5 h-3.5 text-brand-navy" />
                       {location.driveTime}
                     </p>
                     <p className="mt-2 text-xs text-gray-500">
@@ -225,8 +225,8 @@ const ServiceAreasHubPage: React.FC = () => {
                   },
                 ].map((item, index) => (
                   <div key={index} className="text-center">
-                    <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-100 rounded-full mb-4">
-                      <item.icon className="w-8 h-8 text-blue-700" />
+                    <div className="inline-flex items-center justify-center w-16 h-16 bg-brand-navy-deep rounded-full mb-4">
+                      <item.icon className="w-8 h-8 text-brand-gold-cta" />
                     </div>
                     <h3 className="text-xl font-semibold text-gray-900 mb-2">{item.title}</h3>
                     <p className="text-gray-600 leading-relaxed">{item.description}</p>
