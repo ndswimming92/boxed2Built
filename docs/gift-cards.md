@@ -75,6 +75,15 @@ App URLs and sender identity are hardcoded to match the rest of the codebase (`h
 - Detail view with redemption history, "Apply credit" form (amount + optional job/invoice + notes), "Resend email", and "Void card".
 - All mutations funnel through `redeem_gift_card()` / authenticated RLS to keep the audit trail consistent.
 
+## Builder page
+
+`/gift-cards` keeps a live preview of the card in view while the customer fills in the form:
+
+- **Desktop (1024px and up)**: the card, the note, the total and the checkout button sit beside the form and stick below the header.
+- **Phones and tablets**: the full card sits above step 1. Once it scrolls away, a slim copy pins under the header until the checkout bar arrives.
+
+`tests/gift-cards.spec.ts` covers both, plus the checkout request.
+
 ## Testing checklist
 
 1. Buy a $25 self-delivery card with a Stripe test card (`4242 4242 4242 4242`). Confirm:
