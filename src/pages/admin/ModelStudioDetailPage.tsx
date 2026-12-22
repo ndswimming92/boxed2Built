@@ -668,7 +668,7 @@ const ModelStudioDetailPage: React.FC = () => {
                 onClick={() =>
                   mesh &&
                   download(
-                    buildThreeMf(mesh, { name: model.name, profile }),
+                    buildThreeMf(mesh, { name: model.name, profile }).slice(),
                     `${safeName}.3mf`,
                     'model/3mf',
                   )
