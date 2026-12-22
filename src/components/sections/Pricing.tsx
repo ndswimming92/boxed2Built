@@ -25,11 +25,11 @@ const Pricing: React.FC = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-10">
             {pricingItems.map((item, index) => (
               <div
                 key={index}
-                className="bg-gray-50 border-2 border-gray-200 rounded-xl p-6 text-center hover:border-blue-600 hover:shadow-lg transition-all duration-200"
+                className="bg-gray-50 border-2 border-gray-200 rounded-xl p-4 sm:p-6 text-center hover:border-blue-600 hover:shadow-lg transition-all duration-200"
               >
                 <div className="text-sm font-medium text-gray-600 mb-2">{item.name}</div>
                 <div className="text-3xl font-bold text-brand-navy-deep mb-1">{item.price}</div>
