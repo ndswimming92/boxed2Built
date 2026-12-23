@@ -13,7 +13,7 @@
      normalised phone number when no valid email is present.
 
   2. New function `normalize_phone` — strips all non-digit characters so
-     "(615) 218-9760", "615-218-9760", and "6152189760" all match.
+     "(615) 555-0119", "615-555-0119", and "6155550119" all match.
 
   3. Updated trigger function `auto_upsert_client_from_job` — tries email
      first (existing path), then falls back to phone.

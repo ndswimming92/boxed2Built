@@ -9,8 +9,8 @@ const NOW = Date.parse('2026-10-20T15:00:00Z');
 
 const sub = (overrides: Partial<SaleSubscriber> = {}): SaleSubscriber => ({
   id: Math.random().toString(36).slice(2),
-  name: 'Kurt Zollner',
-  email: 'kurt@example.com',
+  name: 'Kit Sample',
+  email: 'kit@example.com',
   status: 'active',
   subscribed_at: '2026-10-20T14:00:00Z',
   unsubscribed_at: null,

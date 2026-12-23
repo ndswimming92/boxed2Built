@@ -14,7 +14,7 @@ function preview(overrides: Partial<JobReminderPreview> = {}): JobReminderPrevie
     subject: 'Reminder: your Furniture Assembly appointment is tomorrow at 11:30 AM',
     html: '<p>…</p>',
     text: '…',
-    recipient: 'kjzollner21@yahoo.com',
+    recipient: 'kit@example.com',
     status: 'scheduled',
     reason: 'too_early',
     sendAt: '2026-09-25T22:00:00.000Z',

@@ -18,13 +18,13 @@ const SEND_MOMENT = new Date('2026-09-25T22:00:00Z');
 function job(overrides: Partial<ReminderJob> = {}): ReminderJob {
   return {
     id: '3cf26ed0-d8aa-5efe-9ba4-e24ad532ff39',
-    client_name: 'Kurt Zollner',
+    client_name: 'Kit Sample',
     job_type: 'Furniture Assembly',
     job_description: null,
     date_scheduled: '2026-09-26',
     scheduled_start_time: '11:30',
     scheduled_end_time: '14:00',
-    client_address: '2014 Beamon Drive Franklin, TN 37064',
+    client_address: '2014 Sample Drive Franklin, TN 37064',
     service_address: null,
     location_city: 'Franklin',
     quoted_price: 285,
@@ -81,7 +81,7 @@ test('the arrival time is the banner, and it is the exact start time', () => {
 test('the address is shown for confirmation in both bodies', () => {
   const { html, text } = render();
   assert.match(html, /Please confirm the address/);
-  assert.match(html, /2014 Beamon Drive Franklin, TN 37064/);
+  assert.match(html, /2014 Sample Drive Franklin, TN 37064/);
   assert.match(text, /Please double-check that address/);
 });
 
@@ -189,7 +189,7 @@ test('the service address wins over the client address', () => {
 });
 
 test('small helpers behave at their edges', () => {
-  assert.equal(firstName('Kurt Zollner'), 'Kurt');
+  assert.equal(firstName('Kit Sample'), 'Kit');
   assert.equal(firstName('   '), 'there');
   assert.equal(joinList([]), '');
   assert.equal(joinList(['Cash']), 'Cash');

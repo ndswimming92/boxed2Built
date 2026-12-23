@@ -36,10 +36,10 @@ import PortalJobDetailPage from '../../src/pages/portal/JobDetailPage';
 const CLIENT = {
   id: 'client-1',
   organization_id: 'org-1',
-  name: 'Kurt Zollner',
-  email: 'kjzollner21@yahoo.com',
-  phone: '(423) 368-3950',
-  address: '2014 Beamon Drive Franklin, TN 37064',
+  name: 'Kit Sample',
+  email: 'kit@example.com',
+  phone: '(423) 555-0142',
+  address: '2014 Sample Drive Franklin, TN 37064',
   client_status: 'active',
   client_value_tier: 'high_value',
   marketing_email_opt_in: true,
@@ -84,7 +84,7 @@ function Harness() {
   return (
     <div className="min-h-screen bg-slate-50 p-6">
       {view === 'followup' ? (
-        <JobFollowupCard jobId="job-1" clientName="Kurt Zollner" />
+        <JobFollowupCard jobId="job-1" clientName="Kit Sample" />
       ) : view === 'client' ? (
         <ClientDetailModal client={CLIENT as never} onClose={() => undefined} />
       ) : view === 'bookings' ? (

@@ -42,9 +42,9 @@ export interface ReminderJob {
 export interface ReminderBusiness {
   name: string;
   email: string | null;
-  /** Display form, e.g. '(423) 368-3950'. */
+  /** Display form, e.g. '(423) 555-0142'. */
   phone: string | null;
-  /** tel: form, e.g. '+14233683950'. */
+  /** tel: form, e.g. '+14235550142'. */
   phoneHref: string | null;
   timeZone: string;
   /** Active payment methods, in display order. */
@@ -73,7 +73,7 @@ export function escapeHtml(input: string): string {
     .replaceAll("'", '&#39;');
 }
 
-/** "Kurt Zollner" -> "Kurt". Falls back to "there" rather than an empty greeting. */
+/** "Kit Sample" -> "Kit". Falls back to "there" rather than an empty greeting. */
 export function firstName(clientName: string): string {
   return clientName.trim().split(/\s+/)[0] || 'there';
 }

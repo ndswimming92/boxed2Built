@@ -26,7 +26,7 @@ const sale = (overrides: Partial<DigestSale> = {}): DigestSale => ({
 
 test('the digest names the sale count and links every sale, the site and the unsubscribe page', () => {
   const email = renderDigestEmail({
-    name: 'Kurt Zollner',
+    name: 'Kit Sample',
     sales: [sale(), sale({ id: '2', title: 'Arhaus sale', store_name: 'Arhaus', sale_scope: 'local' })],
     unsubscribeUrl: UNSUB,
     siteUrl: SITE,
@@ -34,7 +34,7 @@ test('the digest names the sale count and links every sale, the site and the uns
 
   assert.equal(email.subject, '2 new furniture sales near Spring Hill');
   for (const part of [email.html, email.text]) {
-    assert.match(part, /Kurt/);
+    assert.match(part, /Kit/);
     assert.match(part, /Lovesac: up to 25% off sitewide/);
     assert.match(part, /Arhaus sale/);
     assert.ok(part.includes(UNSUB));
@@ -44,7 +44,7 @@ test('the digest names the sale count and links every sale, the site and the uns
 });
 
 test('a single sale gets the store in the subject', () => {
-  const email = renderDigestEmail({ name: 'Kurt', sales: [sale()], unsubscribeUrl: UNSUB, siteUrl: SITE });
+  const email = renderDigestEmail({ name: 'Kit', sales: [sale()], unsubscribeUrl: UNSUB, siteUrl: SITE });
   assert.equal(email.subject, 'New furniture sale: Lovesac');
 });
 
@@ -64,7 +64,7 @@ test('sale text is escaped, and a non-http source link is not made clickable', (
 
 test('a long summary is cut at a word boundary', () => {
   const email = renderDigestEmail({
-    name: 'Kurt',
+    name: 'Kit',
     sales: [sale({ summary: 'word '.repeat(200) })],
     unsubscribeUrl: UNSUB,
     siteUrl: SITE,
@@ -73,10 +73,10 @@ test('a long summary is cut at a word boundary', () => {
 });
 
 test('the welcome email greets by first name and carries the unsubscribe link', () => {
-  const email = renderWelcomeEmail({ name: 'Kurt Zollner', unsubscribeUrl: UNSUB, siteUrl: SITE });
+  const email = renderWelcomeEmail({ name: 'Kit Sample', unsubscribeUrl: UNSUB, siteUrl: SITE });
   assert.match(email.subject, /subscribed/i);
-  assert.match(email.html, /Kurt/);
-  assert.ok(!email.html.includes('Zollner'));
+  assert.match(email.html, /Kit/);
+  assert.ok(!email.html.includes('Sample'));
   assert.ok(email.html.includes(UNSUB));
   assert.ok(email.text.includes(UNSUB));
 });

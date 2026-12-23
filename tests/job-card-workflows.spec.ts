@@ -54,7 +54,7 @@ test.describe('mark a job lost', () => {
     await expect(page.getByRole('heading', { name: 'Mark Job as Lost' })).toBeVisible();
     await expect(page.getByText('This will remove the job from your active pipeline')).toBeVisible();
     await expect(page.getByText('Customer:')).toBeVisible();
-    await expect(page.getByText('Kurt Zollner').last()).toBeVisible();
+    await expect(page.getByText('Kit Sample').last()).toBeVisible();
     await expect(page.getByText('Quoted Price:')).toBeVisible();
     await expect(page.getByText('$300')).toBeVisible();
     // The quote went out on the 11th. Read as UTC midnight it showed the 10th.
@@ -112,7 +112,7 @@ test.describe('mark a job lost', () => {
 
     await expect(page.getByRole('heading', { name: 'Mark Job as Lost' })).toHaveCount(0);
     expect(mounted.writes).toHaveLength(0);
-    await expect(header(page, 'Kurt Zollner')).toContainText('Quoted');
+    await expect(header(page, 'Kit Sample')).toContainText('Quoted');
   });
 
   test('a refused update is shown and the job stays put', async ({ page }) => {
@@ -179,7 +179,7 @@ test.describe('cancel a job', () => {
     await page.getByRole('button', { name: 'Filters' }).click();
     await page.getByLabel('Show lost and cancelled jobs').check();
 
-    await expect(header(page, 'Kurt Zollner')).toContainText('Cancelled');
+    await expect(header(page, 'Kit Sample')).toContainText('Cancelled');
   });
 });
 
@@ -209,8 +209,8 @@ test.describe('the completion wizard', () => {
 
     await expect(page.getByRole('heading', { name: 'Job Details & Checklist' })).toBeVisible();
     await expect(page.getByText('Step 1 of 4')).toBeVisible();
-    await expect(page.getByText('Kurt Zollner').last()).toBeVisible();
-    await expect(page.getByText('(423) 368-3950').last()).toBeVisible();
+    await expect(page.getByText('Kit Sample').last()).toBeVisible();
+    await expect(page.getByText('(423) 555-0142').last()).toBeVisible();
     await expect(page.getByText('Furniture Assembly').last()).toBeVisible();
   });
 
@@ -291,7 +291,7 @@ test.describe('the completion wizard', () => {
     const [completion] = writesTo(mounted, 'job_completions', 'POST');
     expect(rowOf(completion)).toMatchObject({
       job_id: 'job-1',
-      customer_name: 'Kurt Zollner',
+      customer_name: 'Kit Sample',
       final_price: 350,
       admin_notes: 'Customer wants the shelf moved next visit.',
       is_customer_satisfied: true,
@@ -305,7 +305,7 @@ test.describe('the completion wizard', () => {
     });
 
     // And it is a finished card now.
-    await expect(header(page, 'Kurt Zollner')).toContainText('Completed');
+    await expect(header(page, 'Kit Sample')).toContainText('Completed');
   });
 
   test('a follow-up reminder is created when asked for', async ({ page }) => {
@@ -350,7 +350,7 @@ test.describe('the completion wizard', () => {
     await expect(page.getByText('Job completed successfully!')).toBeVisible();
     const [review] = writesTo(mounted, 'customer_reviews', 'POST');
     expect(rowOf(review)).toMatchObject({
-      author_name: 'Kurt Zollner',
+      author_name: 'Kit Sample',
       review_body: 'Great work, very tidy.',
       rating_value: 5,
       is_verified: true,
@@ -422,9 +422,9 @@ test.describe('editing a job', () => {
   test('opens with the job\'s own details filled in', async ({ page }) => {
     await openEdit(page);
 
-    await expect(field(page, 'client_name')).toHaveValue('Kurt Zollner');
-    await expect(field(page, 'client_phone')).toHaveValue('(423) 368-3950');
-    await expect(field(page, 'client_email')).toHaveValue('kjzollner21@yahoo.com');
+    await expect(field(page, 'client_name')).toHaveValue('Kit Sample');
+    await expect(field(page, 'client_phone')).toHaveValue('(423) 555-0142');
+    await expect(field(page, 'client_email')).toHaveValue('kit@example.com');
     await expect(field(page, 'date_scheduled')).toHaveValue('2026-09-26');
     await expect(field(page, 'hours_worked')).toHaveValue('4.5');
   });
@@ -438,9 +438,9 @@ test.describe('editing a job', () => {
     await expect(page.getByRole('heading', { name: 'Edit Job' })).toHaveCount(0);
     const [update] = writesTo(mounted, 'jobs', 'PATCH');
     expect(update.url).toContain('id=eq.job-1');
-    expect(update.body).toMatchObject({ client_name: 'Kurt Zollner', client_phone: '(615) 555-0100' });
+    expect(update.body).toMatchObject({ client_name: 'Kit Sample', client_phone: '(615) 555-0100' });
 
-    await expect(header(page, 'Kurt Zollner')).toContainText('(615) 555-0100');
+    await expect(header(page, 'Kit Sample')).toContainText('(615) 555-0100');
   });
 
   test('saving a scheduled job emails the customer the calendar invite', async ({ page }) => {
@@ -502,7 +502,7 @@ test.describe('editing a job', () => {
 
     await expect(page.getByText('row-level security')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Edit Job' })).toBeVisible();
-    expect(mounted.db.jobs[0].client_phone).toBe('(423) 368-3950');
+    expect(mounted.db.jobs[0].client_phone).toBe('(423) 555-0142');
   });
 
   test('Cancel closes the form without saving', async ({ page }) => {
@@ -527,8 +527,8 @@ test.describe('copying a job', () => {
     await page.getByTitle('Copy job').click();
 
     await expect(page.getByRole('heading', { name: 'Copy Job' })).toBeVisible();
-    await expect(page.locator('input[name="client_name"]')).toHaveValue('Kurt Zollner');
-    await expect(page.locator('input[name="client_email"]')).toHaveValue('kjzollner21@yahoo.com');
+    await expect(page.locator('input[name="client_name"]')).toHaveValue('Kit Sample');
+    await expect(page.locator('input[name="client_email"]')).toHaveValue('kit@example.com');
     // A new visit: nothing about the last one carries over.
     await expect(page.locator('input[name="date_scheduled"]')).toHaveValue('');
     await expect(page.locator('input[name="date_quoted"]')).toHaveValue('');
@@ -541,8 +541,8 @@ test.describe('copying a job', () => {
     const [created] = writesTo(mounted, 'jobs', 'POST');
     expect(rowOf(created)).toMatchObject({
       business_id: 'biz-1',
-      client_name: 'Kurt Zollner',
-      client_email: 'kjzollner21@yahoo.com',
+      client_name: 'Kit Sample',
+      client_email: 'kit@example.com',
       job_type: 'Furniture Assembly',
       repeat_client: true,
       date_completed: null,
@@ -550,7 +550,7 @@ test.describe('copying a job', () => {
     });
     // The original is untouched.
     expect(writesTo(mounted, 'jobs', 'PATCH')).toHaveLength(0);
-    await expect(page.getByRole('heading', { level: 3, name: 'Kurt Zollner' })).toHaveCount(2);
+    await expect(page.getByRole('heading', { level: 3, name: 'Kit Sample' })).toHaveCount(2);
   });
 });
 
@@ -640,10 +640,10 @@ test.describe('invoices on a job', () => {
     await page.getByTitle('Create invoice from job').click();
 
     await expect(page.getByRole('heading', { name: 'Create Invoice' })).toBeVisible();
-    await expect(page.locator('input[name="clientName"]')).toHaveValue('Kurt Zollner');
-    await expect(page.locator('input[name="clientEmail"]')).toHaveValue('kjzollner21@yahoo.com');
-    await expect(page.locator('input[name="clientPhone"]')).toHaveValue('(423) 368-3950');
-    await expect(page.locator('textarea[name="clientAddress"]')).toHaveValue('2014 Beamon Drive Franklin, TN 37064');
+    await expect(page.locator('input[name="clientName"]')).toHaveValue('Kit Sample');
+    await expect(page.locator('input[name="clientEmail"]')).toHaveValue('kit@example.com');
+    await expect(page.locator('input[name="clientPhone"]')).toHaveValue('(423) 555-0142');
+    await expect(page.locator('textarea[name="clientAddress"]')).toHaveValue('2014 Sample Drive Franklin, TN 37064');
   });
 
   test('"Attach existing invoice" offers only invoices with no job, best match first', async ({ page }) => {
@@ -665,7 +665,7 @@ test.describe('invoices on a job', () => {
     await page.getByTitle('Attach existing invoice').click();
 
     await expect(page.getByRole('heading', { name: /Attach Invoice to Job/ })).toBeVisible();
-    await expect(page.getByText('Attaching invoice to:')).toContainText('Kurt Zollner');
+    await expect(page.getByText('Attaching invoice to:')).toContainText('Kit Sample');
 
     // Already on this job, so not on offer.
     await expect(page.getByRole('heading', { name: 'INV-1001' })).toHaveCount(0);
