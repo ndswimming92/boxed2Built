@@ -1,6 +1,8 @@
 import type { Job } from '../lib/supabase';
 import { isPaidJob, parseJobDate } from '../services/analyticsCalculations.ts';
 import { countCharges, type BilledSubscription } from '../services/billingSchedule.ts';
+import { earnBadges, type Badge } from './yearInReviewBadges.ts';
+import { pickQuotes, type Quote, type ReviewRow } from './yearInReviewQuotes.ts';
 
 /**
  * The numbers behind Admin > Year in Review. Pure functions only, so the maths
@@ -9,11 +11,6 @@ import { countCharges, type BilledSubscription } from '../services/billingSchedu
  * "Completed" means the job has a completion date, the same rule the Dashboard
  * and Analytics pages use, so the totals here always match theirs.
  */
-
-export interface ReviewRow {
-  rating_value: number;
-  date_published: string | null;
-}
 
 export interface ReviewSubscription extends BilledSubscription {
   id: string;
@@ -76,7 +73,12 @@ export interface YearTotals {
   sources: Ranked[];
   months: MonthTotal[];
   bestMonth: MonthTotal | null;
+  /** Jobs finished on a Saturday or Sunday. */
+  weekendJobs: number;
+  /** Every review, whatever its stars and with or without words. */
+  reviews: number;
   fiveStarReviews: number;
+  quotes: Quote[];
   subscriptions: SubscriptionCost[];
   subscriptionTotal: number;
 }
@@ -106,6 +108,7 @@ export interface YearInReview {
   /** The stretch both years cover. null when the full years already match up. */
   sameMonths: SameMonths | null;
   builderType: BuilderType;
+  badges: Badge[];
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -232,6 +235,7 @@ function totalsForYear(source: YearInReviewSource, year: number, firstJob: Date 
     .sort((a, b) => b.total - a.total);
 
   const cities = rank(jobs.map(job => job.location_city));
+  const reviews = source.reviews.filter(review => parseJobDate(review.date_published)?.getFullYear() === year);
 
   return {
     year,
@@ -252,9 +256,10 @@ function totalsForYear(source: YearInReviewSource, year: number, firstJob: Date 
     sources: rank(jobs.map(job => job.referral_source)),
     months,
     bestMonth: bestMonth.revenue > 0 ? bestMonth : null,
-    fiveStarReviews: source.reviews.filter(
-      review => Number(review.rating_value) === 5 && parseJobDate(review.date_published)?.getFullYear() === year,
-    ).length,
+    weekendJobs: jobs.filter(job => [0, 6].includes(completedOn(job)!.getDay())).length,
+    reviews: reviews.length,
+    fiveStarReviews: reviews.filter(review => Number(review.rating_value) === 5).length,
+    quotes: pickQuotes(reviews, year),
     subscriptions,
     subscriptionTotal: sum(subscriptions.map(sub => sub.total)),
   };
@@ -327,6 +332,10 @@ export function buildYearInReview(source: YearInReviewSource, year: number, now:
   const before = totalsForYear(source, year - 1, firstJob, now);
   const previous = before.jobs > 0 ? before : null;
 
+  const earlier = reviewYears(source.jobs)
+    .filter(other => other < year)
+    .map(other => source.jobs.filter(job => completedOn(job)?.getFullYear() === other).length);
+
   // A first job in January is as good as a full year.
   const started = firstJob && firstJob.getFullYear() === year - 1 && firstJob.getMonth() > 0 ? monthDay(firstJob) : null;
 
@@ -338,5 +347,6 @@ export function buildYearInReview(source: YearInReviewSource, year: number, now:
     previousStarted: started ? monthDayLabel(started) : null,
     sameMonths: findSameMonths(source.jobs, year, started, now),
     builderType: pickBuilderType(current, previous),
+    badges: earnBadges(current, earlier.length > 0 ? Math.max(...earlier) : null),
   };
 }

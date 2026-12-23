@@ -8,13 +8,22 @@ import { jobsPerBox, percentChange, type Ranked, type YearInReview } from '../..
 import { drawRays, loadCanvasFonts, loadLogo } from '../../../utils/yearInReviewImage';
 import { biggestFan, plural, receiptLines, sameMonthsVerdict, upOrDown, whole } from '../../../utils/yearInReviewText';
 import type { VideoRequest } from '../../../utils/yearInReviewVideo';
+import type { Badge } from '../../../utils/yearInReviewBadges';
+import { MAX_QUOTES, quoteSeconds, type Quote } from '../../../utils/yearInReviewQuotes';
+import { BadgePatch, badgeColumns } from './badges';
 import { BuilderTool } from './graphics';
 
 /**
- * The story again, drawn on a canvas so it can become a video file. Each scene
- * matches a slide in slides.tsx and is laid out in the same 540 x 960 units a
- * phone would use. Customers are never named, whatever the settings.
+ * Two videos, drawn on a canvas and laid out in the 540 x 960 units a phone
+ * would use. One is the owner's story again, each scene matching a slide in
+ * slides.tsx. The other thanks the customers, for posting in public. Customers
+ * are never named in either.
  */
+
+export type VideoKind =
+  | { audience: 'owner'; withMoney: boolean }
+  /** `website` and `phone` are ready to read, and left out when empty. */
+  | { audience: 'customers'; quotes: Quote[]; website: string; phone: string };
 
 const W = 540;
 const H = 960;
@@ -82,17 +91,22 @@ async function iconImage(icon: ReactElement, color: string): Promise<HTMLImageEl
 export async function buildVideo(
   canvas: HTMLCanvasElement,
   review: YearInReview,
-  withMoney: boolean,
+  kind: VideoKind,
 ): Promise<Pick<VideoRequest, 'seconds' | 'drawFrame'>> {
   const ctx = canvas.getContext('2d', { alpha: false });
   if (!ctx) throw new Error('This browser cannot draw the video.');
-  const [darkLogo, lightLogo, tool, homeNew, homeBack, star] = await Promise.all([
+  const forCustomers = kind.audience === 'customers';
+  const withMoney = kind.audience === 'owner' && kind.withMoney;
+  const quotes = kind.audience === 'customers' ? kind.quotes : review.current.quotes.slice(0, MAX_QUOTES);
+  const badges = forCustomers ? review.badges.filter(badge => badge.forCustomers) : review.badges;
+  const [darkLogo, lightLogo, tool, homeNew, homeBack, star, patches] = await Promise.all([
     loadLogo('dark'),
     loadLogo('light'),
     iconImage(<BuilderTool tool={review.builderType.tool} />, TONES.brick.accent),
     iconImage(<Home />, TONES.navy.ink),
     iconImage(<Home fill="currentColor" />, TONES.navy.accent),
-    iconImage(<Star fill="currentColor" />, TONES.navy.accent),
+    iconImage(<Star fill="currentColor" />, '#e09a1f'),
+    Promise.all(badges.map(badge => iconImage(<BadgePatch id={badge.id} />, TONES.navy.ink))),
     loadCanvasFonts(),
   ]);
   const { current, previous } = review;
@@ -238,6 +252,19 @@ export async function buildVideo(
     };
   };
 
+  /** The logo in front of turning rays, 270 square. */
+  const bigLogo = (time: number, tone: Tone) => {
+    drawRays(ctx, WIDE / 2, 135, 400, time * 0.07);
+    pop(time, 0, WIDE / 2, 135, () => {
+      // Solid navy behind it, so the rays do not run through the lettering.
+      ctx.fillStyle = tone.bg;
+      ctx.beginPath();
+      ctx.arc(WIDE / 2, 135, 131, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.drawImage(darkLogo, WIDE / 2 - 135, 0, 270, 270 * (darkLogo.naturalHeight / darkLogo.naturalWidth));
+    });
+  };
+
   // ── the scenes ─────────────────────────────────────────────────────────
 
   const cover = (): Scene => {
@@ -295,17 +322,25 @@ export async function buildVideo(
             ctx.restore();
           },
         },
-        title(`Your ${review.year}, unboxed`, tone, { delay: 0.8, centered: true, gap: 36 }),
-        note(review.inProgress ? 'Here is what you have built so far.' : 'Here is what you built.', tone, { delay: 1, centered: true }),
+        title(forCustomers ? `Thank you for ${review.year}` : `Your ${review.year}, unboxed`, tone, { delay: 0.8, centered: true, gap: 36 }),
+        note(
+          forCustomers
+            ? 'To everyone who opened their door and handed us a box.'
+            : review.inProgress ? 'Here is what you have built so far.' : 'Here is what you built.',
+          tone,
+          { delay: 1, centered: true },
+        ),
       ],
     };
   };
 
   const jobs = (): Scene => {
     const tone = TONES.teal;
-    const perBox = jobsPerBox(Math.max(current.jobs, previous?.jobs ?? 0));
-    const columns = previous
-      ? [{ ...previous, x: 0, width: 174 }, { ...current, x: 190, width: 278 }]
+    // Customers have no use for how the year before went.
+    const before = forCustomers ? null : previous;
+    const perBox = jobsPerBox(Math.max(current.jobs, before?.jobs ?? 0));
+    const columns = before
+      ? [{ ...before, x: 0, width: 174 }, { ...current, x: 190, width: 278 }]
       : [{ ...current, x: 0, width: WIDE }];
     const piles = columns.map(column => {
       const boxes = Math.ceil(column.jobs / perBox);
@@ -313,17 +348,17 @@ export async function buildVideo(
       return { ...column, boxes, across, height: Math.ceil(boxes / across) * 34 };
     });
     const tallest = Math.max(...piles.map(pile => pile.height));
-    const more = previous ? current.jobs - previous.jobs : 0;
+    const more = before ? current.jobs - before.jobs : 0;
     return {
       tone,
       seconds: 5,
       blocks: [
         label('Jobs done', tone),
-        title('You finished', tone),
+        title(forCustomers ? 'You trusted us with' : 'You finished', tone),
         huge(current.jobs, whole, tone),
         title(current.jobs === 1 ? 'job' : 'jobs', tone, { gap: 12 }),
         {
-          height: tallest + 32,
+          height: tallest + (before ? 32 : 0),
           gap: 28,
           draw: time => piles.forEach(pile => {
             for (let i = 0; i < pile.boxes; i += 1) {
@@ -339,11 +374,11 @@ export async function buildVideo(
               panel(x + 13.5, y, 7, 14, 0, 'rgba(255, 249, 236, 0.75)');
               ctx.restore();
             }
-            text(`${pile.year}: ${whole(pile.jobs)}`, pile.x + pile.width / 2, tallest + 26, `700 18px ${BODY}`, tone.ink, 'center');
+            if (before) text(`${pile.year}: ${whole(pile.jobs)}`, pile.x + pile.width / 2, tallest + 26, `700 18px ${BODY}`, tone.ink, 'center');
           }),
         },
         note(
-          `${more > 0 ? `That is ${whole(more)} more than ${previous!.year}. ` : ''}${perBox === 1 ? 'One box for every job.' : `Each box is ${perBox} jobs.`}`,
+          `${more > 0 ? `That is ${whole(more)} more than ${before!.year}. ` : ''}${perBox === 1 ? 'One box for every job.' : `Each box is ${perBox} jobs.`}`,
           tone,
         ),
       ],
@@ -486,16 +521,16 @@ export async function buildVideo(
     const movies = Math.floor(current.hours / 2);
     const extra = [
       movies > 1 ? `That is about ${whole(movies)} movie nights.` : '',
-      current.hoursPerJob !== null ? `Your average job took ${current.hoursPerJob.toFixed(1)} hours.` : '',
+      current.hoursPerJob !== null && !forCustomers ? `Your average job took ${current.hoursPerJob.toFixed(1)} hours.` : '',
     ].filter(Boolean).join(' ');
     return {
       tone,
       seconds: 4.5,
       blocks: [
         label('Time given back', tone),
-        title('Your customers got back', tone),
+        title(forCustomers ? 'You got back' : 'Your customers got back', tone),
         huge(current.hours, whole, tone),
-        title('hours they did not spend hunting for screw F', tone),
+        title(`hours ${forCustomers ? 'you' : 'they'} did not spend hunting for screw F`, tone),
         ...(extra ? [note(extra, tone)] : []),
       ],
     };
@@ -530,7 +565,9 @@ export async function buildVideo(
   const trip = planRoadTrip(current.cityVisits);
   const cities = (): Scene => {
     const tone = TONES.gold;
-    const line = `${current.cities[0].name} kept you busiest`;
+    const line = forCustomers
+      ? current.cities.length > 1 ? `We came to see you in ${current.cities.length} cities` : `We came to see you in ${current.cities[0].name}`
+      : `${current.cities[0].name} kept you busiest`;
     if (!trip) return ranked('On the road', line, current.cities, tone);
     const map = layoutRoadTrip(ctx, trip, WIDE, 600);
     return {
@@ -640,6 +677,145 @@ export async function buildVideo(
     };
   };
 
+  /** A note slapped onto the screen, its words lighting up one by one like lyrics. */
+  const quoteScene = (quote: Quote, i: number, tone: Tone): Scene => {
+    const pad = 32;
+    let size = 38;
+    let lines: string[] = [];
+    // The biggest type that still leaves the note looking like a note.
+    for (; size >= 24; size -= 1) {
+      lines = wrap(`“${quote.short}”`, `700 ${size}px ${DISPLAY}`, WIDE - pad * 2);
+      if (lines.length * size * 1.42 <= 460) break;
+    }
+    const font = `700 ${size}px ${DISPLAY}`;
+    const step = size * 1.42;
+    const seconds = quoteSeconds(quote.short) + 0.5;
+    const pace = (seconds - 3) / quote.short.split(' ').length;
+    const height = pad + 34 + 26 + lines.length * step + 58;
+    return {
+      tone,
+      seconds,
+      blocks: [
+        label(i > 0 ? 'And another' : forCustomers ? 'In your words' : 'In their words', tone),
+        {
+          height,
+          gap: 44,
+          draw: time => {
+            const landed = clamp01(time / 0.5);
+            const scale = 1.35 - 0.35 * backOut(landed);
+            ctx.globalAlpha *= clamp01(landed * 2.5);
+            ctx.translate(WIDE / 2, height / 2);
+            ctx.scale(scale, scale);
+            ctx.rotate(((i % 2 ? 1.5 : -1.5) + 5 * (1 - easeOut(landed))) * (Math.PI / 180));
+            ctx.translate(-WIDE / 2, -height / 2);
+
+            const paper = ctx.createLinearGradient(0, 0, 0, height);
+            paper.addColorStop(0, '#fffdf7');
+            paper.addColorStop(1, '#fbf1dc');
+            ctx.save();
+            ctx.shadowColor = 'rgba(43, 26, 11, 0.4)';
+            ctx.shadowBlur = 40;
+            ctx.shadowOffsetY = 22;
+            ctx.fillStyle = paper;
+            ctx.fillRect(0, 0, WIDE, height);
+            ctx.restore();
+            ctx.save();
+            ctx.translate(WIDE / 2, 0);
+            ctx.rotate(0.035);
+            ctx.fillStyle = 'rgba(222, 184, 122, 0.9)';
+            ctx.fillRect(-66, -17, 132, 34);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+            ctx.fillRect(-66, -17, 132, 12);
+            ctx.restore();
+
+            for (let s = 0; s < 5; s += 1) {
+              const x = pad + s * 39;
+              pop(time, 0.3 + s * 0.1, x + 17, pad + 17, () => ctx.drawImage(star, x, pad, 34, 34));
+            }
+            let word = 0;
+            lines.forEach((line, row) => {
+              let x = pad;
+              for (const piece of line.split(' ')) {
+                ctx.save();
+                ctx.globalAlpha *= 0.22 + 0.78 * clamp01((time - 0.7 - word * pace) / 0.35);
+                text(piece, x, pad + 60 + row * step + size, font, '#152747');
+                ctx.restore();
+                x += measure(`${piece} `, font);
+                word += 1;
+              }
+            });
+            text(`A customer, ${quote.when}`, pad, height - 26, `600 19px ${BODY}`, '#5b4a36');
+          },
+        },
+      ],
+    };
+  };
+
+  const badgeScene = (earned: Badge[]): Scene => {
+    const tone = TONES.navy;
+    const columns = badgeColumns(earned.length);
+    const cell = WIDE / columns;
+    const patch = columns === 3 ? 108 : 150;
+    const nameFont = `700 ${columns === 3 ? 17 : 21}px ${BODY}`;
+    const detailFont = `500 ${columns === 3 ? 14 : 17}px ${BODY}`;
+    const row = patch + (columns === 3 ? 82 : 76);
+    const name = title(
+      forCustomers ? 'You helped us earn these' : earned.length === 1 ? 'You earned a badge' : `You earned ${earned.length} badges`,
+      tone,
+    );
+    return {
+      tone,
+      seconds: 4 + earned.length * 0.4,
+      blocks: [
+        label('Badges earned', tone),
+        name,
+        {
+          height: Math.ceil(earned.length / columns) * row - 20,
+          gap: 28,
+          draw: time => earned.forEach((badge, i) => {
+            const inRow = Math.min(columns, earned.length - Math.floor(i / columns) * columns);
+            const x = (WIDE - inRow * cell) / 2 + (i % columns + 0.5) * cell;
+            const y = Math.floor(i / columns) * row;
+            pop(time, 0.4 + i * 0.22, x, y + patch / 2, () => {
+              ctx.drawImage(patches[i], x - patch / 2, y, patch, patch);
+              text(badge.name, x, y + patch + 22, nameFont, tone.ink, 'center');
+              wrap(badge.detail, detailFont, cell - 10).forEach((line, l) =>
+                text(line, x, y + patch + 44 + l * 17, detailFont, tone.ink, 'center'));
+            });
+          }),
+        },
+      ],
+    };
+  };
+
+  /** The last thing a customer sees: thanks, then how to get in touch. */
+  const invitation = (website: string, phone: string): Scene => {
+    const tone = TONES.navy;
+    return {
+      tone,
+      seconds: 6.5,
+      blocks: [
+        {
+          height: 270,
+          draw: time => bigLogo(time, tone),
+        },
+        title('Thank you for letting us build for you', tone, { delay: 0.2, centered: true, gap: 34 }),
+        note(website || phone ? `Got a box waiting for ${review.year + 1}?` : `See you in ${review.year + 1}.`, tone, { delay: 0.6, centered: true }),
+        ...(website
+          ? [{
+              height: 78,
+              gap: 22,
+              draw: (time: number) => pop(time, 0.9, WIDE / 2, 39, () => {
+                panel(0, 0, WIDE, 78, 16, tone.accent);
+                text(website, WIDE / 2, 51, `700 34px ${DISPLAY}`, tone.bg, 'center');
+              }),
+            }]
+          : []),
+        ...(phone ? [{ ...note(`Call or text ${phone}`, tone, { delay: 1.2, centered: true }), gap: 20 }] : []),
+      ],
+    };
+  };
+
   const builder = (): Scene => {
     const tone = TONES.brick;
     return {
@@ -671,17 +847,7 @@ export async function buildVideo(
       blocks: [
         {
           height: 270,
-          draw: time => {
-            drawRays(ctx, WIDE / 2, 135, 400, time * 0.07);
-            pop(time, 0, WIDE / 2, 135, () => {
-              // Solid navy behind it, so the rays do not run through the lettering.
-              ctx.fillStyle = tone.bg;
-              ctx.beginPath();
-              ctx.arc(WIDE / 2, 135, 131, 0, Math.PI * 2);
-              ctx.fill();
-              ctx.drawImage(darkLogo, WIDE / 2 - 135, 0, 270, 270 * (darkLogo.naturalHeight / darkLogo.naturalWidth));
-            });
-          },
+          draw: time => bigLogo(time, tone),
         },
         title(`That is ${review.year}, boxed and built`, tone, { delay: 0.2, centered: true, gap: 34 }),
         {
@@ -701,8 +867,24 @@ export async function buildVideo(
     };
   };
 
+  const thanks = (website: string, phone: string): Scene[] => {
+    const said = quotes.map((quote, i) => quoteScene(quote, i, [TONES.brick, TONES.teal, TONES.kraft][i % 3]));
+    // Spread out, so the video keeps coming back to the customers.
+    return [
+      cover(),
+      ...said.slice(0, 1),
+      jobs(),
+      ...(current.hours > 0 ? [hours()] : []),
+      ...(current.cities.length > 0 ? [cities()] : []),
+      ...said.slice(1, 2),
+      ...(badges.length > 0 ? [badgeScene(badges)] : []),
+      ...said.slice(2),
+      invitation(website, phone),
+    ];
+  };
+
   // In the story's order. Without money, the scenes that are about money go too.
-  const scenes: Scene[] = [
+  const story = (): Scene[] => [
     cover(),
     jobs(),
     ...(withMoney && current.revenue > 0 ? [money()] : []),
@@ -714,10 +896,14 @@ export async function buildVideo(
     ...(current.cities.length > 0 ? [cities()] : []),
     ...(current.sources.length > 0 ? [ranked('How they found you', `${current.sources[0].name} sent the most work your way`, current.sources, TONES.cream)] : []),
     customers(),
+    ...quotes.map((quote, i) => quoteScene(quote, i, [TONES.gold, TONES.brick, TONES.kraft][i % 3])),
     ...(withMoney && current.subscriptionTotal > 0 ? [kept()] : []),
+    ...(badges.length > 0 ? [badgeScene(badges)] : []),
     builder(),
     finale(),
   ];
+
+  const scenes = kind.audience === 'customers' ? thanks(kind.website, kind.phone) : story();
 
   const drawConfetti = (time: number) => {
     const colors = ['#ecb045', '#fff9ec', '#a93a25', '#2f9e97', '#d9a066'];

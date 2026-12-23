@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ArrowDownRight, ArrowUpRight, Play, RefreshCw } from 'lucide-react';
+import OwnerVideo from '../../components/admin/yearInReview/OwnerVideo';
+import QuoteNote from '../../components/admin/yearInReview/QuoteNote';
 import RoadTripMap from '../../components/admin/yearInReview/RoadTripMap';
 import SharePicture from '../../components/admin/yearInReview/SharePicture';
-import ShareVideo from '../../components/admin/yearInReview/ShareVideo';
+import ThankYouVideo from '../../components/admin/yearInReview/ThankYouVideo';
 import YearCompareChart, { MonthTable } from '../../components/admin/yearInReview/YearCompareChart';
 import YearStory from '../../components/admin/yearInReview/YearStory';
+import { BadgePatch } from '../../components/admin/yearInReview/badges';
 import { UnboxedYear } from '../../components/admin/yearInReview/graphics';
 import { usePrivacyMode } from '../../contexts/PrivacyModeContext';
-import { loadYearInReview } from '../../services/yearInReviewService';
+import { loadYearInReview, type YearInReviewData } from '../../services/yearInReviewService';
 import { planRoadTrip } from '../../utils/roadTrip';
 import {
   buildYearInReview,
@@ -15,7 +18,6 @@ import {
   percentChange,
   reviewYears,
   type Ranked,
-  type YearInReviewSource,
 } from '../../utils/yearInReview';
 
 const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
@@ -92,7 +94,7 @@ function TopList({ title, items, before, previousYear }: { title: string; items:
 
 export default function YearInReviewPage() {
   const { privacyModeEnabled, maskFinancialValue } = usePrivacyMode();
-  const [source, setSource] = useState<YearInReviewSource | null>(null);
+  const [source, setSource] = useState<YearInReviewData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [pickedYear, setPickedYear] = useState<number | null>(null);
@@ -224,6 +226,32 @@ export default function YearInReviewPage() {
           <Stat {...stat} label="Five-star reviews" current={current.fiveStarReviews} previous={previous?.fiveStarReviews} format={whole} tone="bg-[#fdf3e0] text-brand-navy-deep" />
         </div>
 
+        {review.badges.length > 0 && (
+          <Section title="Badges earned" note={`Every one comes from your ${review.year} numbers.`}>
+            <ul className="grid grid-cols-2 gap-x-3 gap-y-6 text-center sm:grid-cols-3 lg:grid-cols-5">
+              {review.badges.map(badge => (
+                <li key={badge.id}>
+                  <BadgePatch id={badge.id} className="mx-auto w-28 drop-shadow-md" />
+                  <p className="mt-2 font-bold text-slate-900">{badge.name}</p>
+                  <p className="text-sm text-slate-600">{badge.detail}</p>
+                </li>
+              ))}
+            </ul>
+          </Section>
+        )}
+
+        {current.quotes.length > 0 && (
+          <Section title="In their words" note={`What customers wrote in ${review.year}. Names are left off.`}>
+            <div className="gap-8 pt-4 sm:columns-2">
+              {current.quotes.map((quote, i) => (
+                <div key={quote.id} className="break-inside-avoid px-1 pb-8 pt-4">
+                  <QuoteNote quote={quote} tilt={i % 2 ? 1 : -1} />
+                </div>
+              ))}
+            </div>
+          </Section>
+        )}
+
         {sameMonths && (
           <Section title="Same dates, both years" note={`${sameMonths.label} in ${lastYear} and in ${review.year}`}>
             <dl className="grid gap-4 sm:grid-cols-3">
@@ -317,9 +345,12 @@ export default function YearInReviewPage() {
         </Section>
 
         <div ref={shareRef} className="scroll-mt-20 space-y-6">
-          <Section title="A video to send">
-            {/* A new year or privacy setting starts over, so an old video is never left on show. */}
-            <ShareVideo key={`${review.year}-${privacyModeEnabled}`} review={review} privacyMode={privacyModeEnabled} />
+          {/* A new year or privacy setting starts over, so an old video is never left on show. */}
+          <Section title="A thank-you video for customers">
+            <ThankYouVideo key={review.year} review={review} contact={source.contact} />
+          </Section>
+          <Section title="Your story as a video">
+            <OwnerVideo key={`${review.year}-${privacyModeEnabled}`} review={review} privacyMode={privacyModeEnabled} />
           </Section>
           <Section title="A picture to share">
             <SharePicture review={review} />

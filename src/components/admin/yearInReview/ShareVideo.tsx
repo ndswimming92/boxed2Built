@@ -1,28 +1,35 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Clapperboard, Download, Share2 } from 'lucide-react';
 import { canShareFile, saveFile, shareFile } from '../../../utils/saveFile';
 import type { YearInReview } from '../../../utils/yearInReview';
 import { makeVideo, VIDEO_HEIGHT, VIDEO_WIDTH, type MadeVideo } from '../../../utils/yearInReviewVideo';
+import type { VideoKind } from './videoScenes';
 
 interface ShareVideoProps {
   review: YearInReview;
-  /** With privacy mode on, money cannot be put in the video at all. */
-  privacyMode: boolean;
+  /** Which video to make. A finished one is put away when this changes. */
+  kind: VideoKind;
+  /** e.g. "Your 2026 video" */
+  title: string;
+  about: string;
+  makeLabel: string;
+  filename: string;
+  /** Choices to make first. Hidden while the video is being made. */
+  children?: ReactNode;
 }
 
-export default function ShareVideo({ review, privacyMode }: ShareVideoProps) {
-  const [withMoney, setWithMoney] = useState(false);
+export default function ShareVideo({ review, kind, title, about, makeLabel, filename, children }: ShareVideoProps) {
   const [progress, setProgress] = useState<number | null>(null);
-  const [made, setMade] = useState<(MadeVideo & { url: string }) | null>(null);
+  const [finished, setMade] = useState<(MadeVideo & { url: string; kind: VideoKind }) | null>(null);
   const [error, setError] = useState<string | null>(null);
   const work = useRef<AbortController | null>(null);
   const [shareable] = useState(() => canShareFile('video.mp4', 'video/mp4'));
-  const filename = `boxed2built-${review.year}-year-in-review.mp4`;
+  const made = finished?.kind === kind ? finished : null;
 
   useEffect(() => () => work.current?.abort(), []);
   useEffect(() => {
-    if (made) return () => URL.revokeObjectURL(made.url);
-  }, [made]);
+    if (finished) return () => URL.revokeObjectURL(finished.url);
+  }, [finished]);
 
   const make = async () => {
     const controller = new AbortController();
@@ -35,7 +42,7 @@ export default function ShareVideo({ review, privacyMode }: ShareVideoProps) {
       const canvas = document.createElement('canvas');
       canvas.width = VIDEO_WIDTH;
       canvas.height = VIDEO_HEIGHT;
-      const scenes = await buildVideo(canvas, review, withMoney && !privacyMode);
+      const scenes = await buildVideo(canvas, review, kind);
       const video = await makeVideo({
         ...scenes,
         canvas,
@@ -43,7 +50,7 @@ export default function ShareVideo({ review, privacyMode }: ShareVideoProps) {
         onProgress: share => { if (!controller.signal.aborted) setProgress(share); },
         signal: controller.signal,
       });
-      setMade({ ...video, url: URL.createObjectURL(video.blob) });
+      setMade({ ...video, url: URL.createObjectURL(video.blob), kind });
     } catch (err) {
       if (controller.signal.aborted) return;
       console.error('Error making the video:', err);
@@ -75,27 +82,15 @@ export default function ShareVideo({ review, privacyMode }: ShareVideoProps) {
   return (
     <div className={made ? 'grid items-center gap-6 sm:grid-cols-[minmax(0,260px)_1fr]' : ''}>
       {made && (
-        <video src={made.url} controls playsInline aria-label={`Your ${review.year} video`} className="mx-auto aspect-[9/16] w-full max-w-[260px] rounded-xl bg-brand-navy-deep shadow-lg" />
+        <video src={made.url} controls playsInline aria-label={title} className="mx-auto aspect-[9/16] w-full max-w-[260px] rounded-xl bg-brand-navy-deep shadow-lg" />
       )}
       <div>
-        <p className="text-slate-700">
-          Your {review.year} story as a video, shaped for a phone. It has no sound, and customers are never named.
-        </p>
-        {progress === null && !privacyMode && (
-          <label className="mt-4 flex w-fit items-center gap-3 font-medium text-slate-900">
-            <input
-              type="checkbox"
-              checked={withMoney}
-              onChange={event => { setWithMoney(event.target.checked); setMade(null); }}
-              className="h-5 w-5 accent-brand-navy"
-            />
-            Include dollar amounts
-          </label>
-        )}
+        <p className="text-slate-700">{about}</p>
+        {progress === null && children}
         {progress !== null ? (
           <div className="mt-4 max-w-md">
             <p className="font-medium text-slate-900">Making your video, {percent}% done. Keep this page open.</p>
-            <div role="progressbar" aria-label="Making your video" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} className="mt-2 h-3 overflow-hidden rounded-full bg-slate-200">
+            <div role="progressbar" aria-label={`Making ${title}`} aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} className="mt-2 h-3 overflow-hidden rounded-full bg-slate-200">
               <div className="h-full rounded-full bg-brand-gold" style={{ width: `${percent}%` }} />
             </div>
             <button type="button" onClick={cancel} className={`${other} mt-4`}>Cancel</button>
@@ -115,7 +110,7 @@ export default function ShareVideo({ review, privacyMode }: ShareVideoProps) {
               </>
             ) : (
               <button type="button" onClick={make} className={main}>
-                <Clapperboard className="h-5 w-5" aria-hidden="true" /> Make my video
+                <Clapperboard className="h-5 w-5" aria-hidden="true" /> {makeLabel}
               </button>
             )}
           </div>
