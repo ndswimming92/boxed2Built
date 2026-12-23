@@ -40,6 +40,7 @@ const NotFoundPage = React.lazy(() => import('./pages/NotFoundPage'));
 const AdminLayout = React.lazy(() => import('./components/admin/AdminLayout'));
 const LoginPage = React.lazy(() => import('./pages/admin/LoginPage'));
 const DashboardPage = React.lazy(() => import('./pages/admin/DashboardPage'));
+const YearInReviewPage = React.lazy(() => import('./pages/admin/YearInReviewPage'));
 const BusinessInfoPage = React.lazy(() => import('./pages/admin/BusinessInfoPage'));
 const ServicesAdminPage = React.lazy(() => import('./pages/admin/ServicesPage'));
 const ServiceAreasPage = React.lazy(() => import('./pages/admin/ServiceAreasPage'));
@@ -202,6 +203,7 @@ export const routes: RouteRecord[] = [
         children: [
           { index: true, element: <Navigate to="dashboard" replace /> },
           { path: 'dashboard', Component: DashboardPage },
+          { path: 'year-in-review', Component: YearInReviewPage },
           { path: 'goals', Component: GoalsPage },
           { path: 'inquiries', Component: InquiriesPage },
           { path: 'invoices', Component: InvoicesPage },
