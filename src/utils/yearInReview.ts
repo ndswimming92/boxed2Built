@@ -31,6 +31,12 @@ export interface Ranked {
   jobs: number;
 }
 
+/** A city, with the day of the year's first job there. */
+export interface CityVisit extends Ranked {
+  /** YYYY-MM-DD */
+  first: string;
+}
+
 export interface MonthTotal {
   /** 0 for January. */
   month: number;
@@ -64,6 +70,8 @@ export interface YearTotals {
   topCustomer: Ranked | null;
   services: Ranked[];
   cities: Ranked[];
+  /** The same cities in the order the year first reached them. */
+  cityVisits: CityVisit[];
   sources: Ranked[];
   months: MonthTotal[];
   bestMonth: MonthTotal | null;
@@ -169,6 +177,15 @@ function rank(names: Array<string | null | undefined>): Ranked[] {
   return [...byKey.values()].sort((a, b) => b.jobs - a.jobs || a.name.localeCompare(b.name));
 }
 
+function visitsInOrder(jobs: Job[], cities: Ranked[]): CityVisit[] {
+  return cities
+    .map(city => {
+      const there = jobs.filter(job => job.location_city?.trim().toLowerCase() === city.name.toLowerCase());
+      return { ...city, first: isoDay(firstJobDate(there)!) };
+    })
+    .sort((a, b) => a.first.localeCompare(b.first) || b.jobs - a.jobs);
+}
+
 const customerKey = (job: Job) => job.client_id ?? job.client_name.trim().toLowerCase();
 
 function findTopCustomer(jobs: Job[]): Ranked | null {
@@ -218,6 +235,8 @@ function totalsForYear(source: YearInReviewSource, year: number, firstJob: Date 
     .filter(sub => sub.total > 0)
     .sort((a, b) => b.total - a.total);
 
+  const cities = rank(jobs.map(job => job.location_city));
+
   return {
     year,
     jobs: jobs.length,
@@ -232,7 +251,8 @@ function totalsForYear(source: YearInReviewSource, year: number, firstJob: Date 
     topCustomer: findTopCustomer(jobs),
     // "Furniture Assembly + Wall Mounting" is one job that included both.
     services: rank(jobs.flatMap(job => (job.job_type ?? '').split('+'))),
-    cities: rank(jobs.map(job => job.location_city)),
+    cities,
+    cityVisits: visitsInOrder(jobs, cities),
     sources: rank(jobs.map(job => job.referral_source)),
     months,
     bestMonth: bestMonth.revenue > 0 ? bestMonth : null,

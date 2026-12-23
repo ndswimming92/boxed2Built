@@ -124,6 +124,7 @@ test.describe('with less motion', () => {
     await open(page);
     await expect(page.getByText('$••••').first()).toBeVisible();
     expect(await page.locator('#root').innerText()).not.toMatch(/\$\d/);
+    await expect(page.getByLabel('Include dollar amounts')).toHaveCount(0);
 
     const all = (await readStory(page)).join('\n');
     expect(all).not.toMatch(/\$\d/);
@@ -202,6 +203,68 @@ test('jobs past the first thousand are counted', async ({ page }) => {
   });
   await page.reload();
   await expect(page.getByText('$1,203', { exact: true }).first()).toBeVisible();
+});
+
+/** Keeps every piece of text drawn on any canvas, which is the only way to read a video. */
+const recordCanvasText = (page: Page) =>
+  page.addInitScript(() => {
+    const seen = new Set<string>();
+    (window as unknown as { canvasText: Set<string> }).canvasText = seen;
+    const fillText = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function (text, ...rest) {
+      seen.add(text);
+      return fillText.call(this, text, ...rest);
+    };
+  });
+const canvasText = (page: Page) => page.evaluate(() => [...(window as unknown as { canvasText: Set<string> }).canvasText].join('\n'));
+
+test('the video downloads as a phone-shaped MP4 with no money or names in it', async ({ page }) => {
+  // Software encoding on a shared runner is far slower than a phone.
+  test.setTimeout(240_000);
+  await recordCanvasText(page);
+  await open(page);
+  await page.getByRole('button', { name: 'Make my video' }).click();
+  await expect(page.getByRole('progressbar', { name: 'Making your video' })).toBeVisible();
+  const button = page.getByRole('button', { name: /Download video/ });
+  await expect(button).toBeVisible({ timeout: 200_000 });
+
+  const drawn = await canvasText(page);
+  expect(drawn).toContain('The Power Drill');
+  expect(drawn).toContain('Your biggest fan came back for 2 jobs.');
+  expect(drawn).not.toMatch(/\$\d|Sample/);
+
+  const video = page.getByLabel('Your 2026 video');
+  await expect.poll(() => video.evaluate((el: HTMLVideoElement) => [el.videoWidth, el.videoHeight])).toEqual([1080, 1920]);
+  expect(await video.evaluate((el: HTMLVideoElement) => el.duration)).toBeGreaterThan(30);
+
+  const download = page.waitForEvent('download');
+  await button.click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe('boxed2built-2026-year-in-review.mp4');
+  expect(readFileSync(await file.path()).toString('latin1', 4, 8)).toBe('ftyp');
+});
+
+test('money goes in the video only when asked for, and making it can be cancelled', async ({ page }) => {
+  await recordCanvasText(page);
+  await open(page);
+  await page.getByLabel('Include dollar amounts').check();
+  await page.getByRole('button', { name: 'Make my video' }).click();
+  await expect.poll(() => canvasText(page), { timeout: 60_000 }).toContain('$1,800');
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.getByRole('button', { name: 'Make my video' })).toBeVisible();
+  await expect(page.getByRole('alert')).toHaveCount(0);
+});
+
+test('the van visits each city in order and can drive it again', async ({ page }) => {
+  await recordCanvasText(page);
+  await open(page);
+  const map = page.getByRole('img', { name: /Map of a van driving from Spring Hill/ });
+  await expect(map).toHaveAttribute('aria-label', /Franklin, 2 jobs; Columbia, 1 job/);
+  await map.scrollIntoViewIfNeeded();
+  await expect.poll(() => canvasText(page)).toContain('Oct 24: first job in Columbia');
+  await expect.poll(() => canvasText(page)).toContain('And home again');
+  await page.getByRole('button', { name: 'Drive it again' }).click();
+  await expect(map).toBeVisible();
 });
 
 test('a failed load says so and can be retried', async ({ page }) => {

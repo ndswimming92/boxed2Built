@@ -1,6 +1,17 @@
 THIRD-PARTY NOTICES — Boxed2Built
 =================================
 
+MP4 video writer (mediabunny)
+-----------------------------
+The admin Year in Review page turns the year's story into an MP4 in the browser
+using "mediabunny" (https://github.com/Vanilagy/mediabunny), version 1.66.x.
+
+mediabunny is licensed under the Mozilla Public License 2.0
+(https://www.mozilla.org/MPL/2.0/). It is unmodified, and its source code is
+available from the address above and from
+https://www.npmjs.com/package/mediabunny. It is only downloaded when a video is
+made.
+
 HEIC/HEIF image decoder (heic-to)
 ---------------------------------
 The admin photo uploader converts iPhone HEIC/HEIF photos to JPEG in the

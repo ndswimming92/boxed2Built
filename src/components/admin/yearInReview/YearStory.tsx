@@ -126,7 +126,7 @@ export default function YearStory({ review, format, onClose, onShare }: YearStor
       </div>
 
       <div key={slide.id} aria-live="polite" className="mx-auto flex min-h-0 w-full max-w-xl flex-1 flex-col justify-center px-6 py-2">
-        {slide.render({ review, format, onClose, onShare, onReplay: () => setIndex(0) })}
+        {slide.render({ review, format, onClose, onShare, onReplay: () => setIndex(0), paused })}
       </div>
 
       <div className="relative z-20 mx-auto flex w-full max-w-xl justify-between px-4 pb-4">

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   buildYearInReview,
   defaultReviewYear,
@@ -8,6 +9,9 @@ import {
   reviewYears,
 } from '../../src/utils/yearInReview.ts';
 import { countCharges } from '../../src/services/billingSchedule.ts';
+import { findTown } from '../../src/data/tennesseeTowns.ts';
+import { planRoadTrip } from '../../src/utils/roadTrip.ts';
+import { receiptLines } from '../../src/utils/yearInReviewText.ts';
 
 let nextId = 0;
 const job = (date: string | null, price: number | null, hours: number | null, over: Record<string, unknown> = {}) =>
@@ -221,4 +225,57 @@ test('a big year groups jobs so the pile of boxes stays on screen', () => {
   assert.equal(jobsPerBox(25), 1);
   assert.equal(jobsPerBox(48), 1);
   assert.equal(jobsPerBox(49), 2);
+});
+
+const tripFor = (jobs: never[]) => planRoadTrip(buildYearInReview(source(jobs), 2026, NOW).current.cityVisits);
+
+test('the road trip follows the order cities were first worked in, then goes home', () => {
+  const trip = tripFor([
+    job('2026-05-12', 1, 1, { location_city: 'Columbia' }),
+    job('2026-03-24', 1, 1, { location_city: 'Franklin' }),
+    job('2026-02-01', 1, 1, { location_city: 'Columbia ' }),
+    job('2026-06-01', 1, 1, { location_city: 'Atlantis' }),
+    job('2025-01-01', 1, 1, { location_city: 'Nashville' }),
+    job('2026-07-16', 1, 1, { location_city: '' }),
+  ])!;
+  assert.deepEqual(
+    trip.stops.map(stop => [stop.town.name, stop.visit?.jobs ?? null, stop.visit?.first ?? null]),
+    [['Columbia', 2, '2026-02-01'], ['Franklin', 1, '2026-03-24'], ['Spring Hill', null, null]],
+  );
+  assert.deepEqual(trip.unmapped, ['Atlantis']);
+});
+
+test('a trip that ends on a Spring Hill job is already home', () => {
+  const trip = tripFor([
+    job('2026-02-01', 1, 1, { location_city: 'Franklin' }),
+    job('2026-03-01', 1, 1, { location_city: 'Spring Hill' }),
+  ])!;
+  assert.deepEqual(trip.stops.map(stop => stop.visit?.name), ['Franklin', 'Spring Hill']);
+});
+
+test('there is no road trip without somewhere to drive', () => {
+  assert.equal(tripFor([job('2026-02-01', 1, 1, { location_city: 'Spring Hill' })]), null);
+  assert.equal(tripFor([job('2026-02-01', 1, 1, { location_city: 'Atlantis' })]), null);
+  assert.equal(tripFor([]), null);
+});
+
+test('towns are found however they were typed', () => {
+  assert.equal(findTown('Thompson\u2019s Station')?.name, "Thompson's Station");
+  assert.equal(findTown(' spring hill, TN')?.name, 'Spring Hill');
+  assert.equal(findTown('Mt. Juliet')?.name, 'Mount Juliet');
+  assert.equal(findTown('Mt Pleasant')?.name, 'Mount Pleasant');
+  assert.equal(findTown('Atlantis'), null);
+});
+
+test('a long receipt folds its smallest lines together and still adds up', () => {
+  const subscriptions = [6, 5, 4, 3, 2, 1].map(total => ({ id: `s${total}`, name: `S${total}`, charges: 1, total }));
+  const lines = receiptLines({ subscriptions } as never);
+  assert.deepEqual(lines.map(line => line.name), ['S6', 'S5', 'S4', 'S3', '2 others']);
+  assert.equal(lines.reduce((sum, line) => sum + line.total, 0), 21);
+  assert.equal(receiptLines({ subscriptions: subscriptions.slice(0, 5) } as never).length, 5);
+});
+
+test("the site's security policy lets the page play a video it just made", () => {
+  const policy = readFileSync(new URL('../../public/_headers', import.meta.url), 'utf8');
+  assert.match(policy, /media-src [^;]*blob:/);
 });

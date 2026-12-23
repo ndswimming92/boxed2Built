@@ -1,21 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { Download, Share2 } from 'lucide-react';
+import { canShareFile, saveFile, shareFile } from '../../../utils/saveFile';
 import type { YearInReview } from '../../../utils/yearInReview';
-import { drawShareImage, loadShareAssets, shareFacts } from '../../../utils/yearInReviewImage';
+import { drawShareImage, loadCanvasFonts, loadLogo, shareFacts } from '../../../utils/yearInReviewImage';
 
 const toBlob = (canvas: HTMLCanvasElement) =>
   new Promise<Blob>((resolve, reject) =>
     canvas.toBlob(blob => (blob ? resolve(blob) : reject(new Error('The picture could not be saved'))), 'image/png'),
   );
-
-/** Phones can hand a file straight to Instagram or Facebook; most computers cannot. */
-function canShareFiles(): boolean {
-  try {
-    return Boolean(navigator.canShare?.({ files: [new File([], 'test.png', { type: 'image/png' })] }));
-  } catch {
-    return false;
-  }
-}
 
 export default function SharePicture({ review }: { review: YearInReview }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -23,13 +15,13 @@ export default function SharePicture({ review }: { review: YearInReview }) {
   const [drawn, setDrawn] = useState<YearInReview | null>(null);
   // Until this year is on the canvas, saving it would give a blank or last year's picture.
   const ready = drawn === review;
-  const [shareable] = useState(canShareFiles);
+  const [shareable] = useState(() => canShareFile('picture.png', 'image/png'));
   const filename = `boxed2built-${review.year}-year-in-review.png`;
 
   useEffect(() => {
     let current = true;
-    loadShareAssets()
-      .then(logo => {
+    Promise.all([loadLogo('dark'), loadCanvasFonts()])
+      .then(([logo]) => {
         // The year may have been switched while the logo was loading.
         if (!current || !canvasRef.current) return;
         drawShareImage(canvasRef.current, review, logo);
@@ -45,13 +37,7 @@ export default function SharePicture({ review }: { review: YearInReview }) {
 
   const download = async () => {
     try {
-      const url = URL.createObjectURL(await toBlob(canvasRef.current!));
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = filename;
-      link.click();
-      // Safari reads the link after the click returns, so let it finish first.
-      window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      saveFile(await toBlob(canvasRef.current!), filename);
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'The picture could not be saved');
@@ -60,12 +46,9 @@ export default function SharePicture({ review }: { review: YearInReview }) {
 
   const share = async () => {
     try {
-      const file = new File([await toBlob(canvasRef.current!)], filename, { type: 'image/png' });
-      await navigator.share({ files: [file] });
+      await shareFile(await toBlob(canvasRef.current!), filename);
       setError(null);
-    } catch (err) {
-      // Backing out of the share sheet is not a problem worth reporting.
-      if (err instanceof Error && err.name === 'AbortError') return;
+    } catch {
       setError('Sharing did not work. Try downloading the picture instead.');
     }
   };
