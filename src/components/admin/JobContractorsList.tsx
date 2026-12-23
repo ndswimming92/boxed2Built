@@ -28,10 +28,6 @@ export default function JobContractorsList({
   const [showModal, setShowModal] = useState(false);
   const [editing, setEditing] = useState<JobContractorWithContractor | null>(null);
 
-  useEffect(() => {
-    fetchAssignments();
-  }, [jobId]);
-
   const fetchAssignments = async () => {
     setLoading(true);
     const data = await getJobContractors(jobId);
@@ -39,6 +35,12 @@ export default function JobContractorsList({
     setLoading(false);
     if (data.length > 0) setExpanded(true);
   };
+
+  useEffect(() => {
+    void (async () => {
+      await fetchAssignments();
+    })();
+  }, [jobId]);
 
   const handleRemove = async (assignment: JobContractorWithContractor) => {
     const name = assignment.contractor?.name || 'this contractor';

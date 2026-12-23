@@ -48,19 +48,18 @@ export default function JobReminderCard({ jobId, clientName }: JobReminderCardPr
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
-    setError(null);
-
-    getJobReminderPreview(jobId)
-      .then((result) => {
+    void (async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const result = await getJobReminderPreview(jobId);
         if (!cancelled) setPreview(result);
-      })
-      .catch((err: unknown) => {
+      } catch (err: unknown) {
         if (!cancelled) setError(err instanceof Error ? err.message : 'Could not load the reminder');
-      })
-      .finally(() => {
+      } finally {
         if (!cancelled) setLoading(false);
-      });
+      }
+    })();
 
     // A card that collapses mid-flight must not write into an unmounted card.
     return () => {

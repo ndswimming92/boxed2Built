@@ -47,7 +47,8 @@ export default function EmailPreviewActions({
   disabled = false,
   startExpanded = false,
 }: EmailPreviewActionsProps) {
-  const [preview, setPreview] = useState<ClientEmailPreview | null>(null);
+  const [loaded, setLoaded] = useState<{ key: string; preview: ClientEmailPreview } | null>(null);
+  const preview = loaded?.key === previewKey ? loaded.preview : null;
   const [expanded, setExpanded] = useState(startExpanded && !disabled);
   const [loading, setLoading] = useState(startExpanded && !disabled);
   const [error, setError] = useState<string | null>(null);
@@ -60,7 +61,7 @@ export default function EmailPreviewActions({
    * admin has moved on is dropped rather than rendered under the wrong job.
    */
   const generation = useRef(0);
-  const shownKey = useRef(previewKey);
+  const fetchedKey = useRef(previewKey);
 
   const fetchPreview = useCallback(async () => {
     const mine = ++generation.current;
@@ -68,7 +69,7 @@ export default function EmailPreviewActions({
     setError(null);
     try {
       const result = await loadPreview();
-      if (generation.current === mine) setPreview(result);
+      if (generation.current === mine) setLoaded({ key: previewKey, preview: result });
     } catch (err: unknown) {
       if (generation.current === mine) {
         setError(err instanceof Error ? err.message : 'Could not load the preview.');
@@ -76,28 +77,38 @@ export default function EmailPreviewActions({
     } finally {
       if (generation.current === mine) setLoading(false);
     }
-  }, [loadPreview]);
+  }, [loadPreview, previewKey]);
 
-  useEffect(() => {
-    if (shownKey.current === previewKey) return;
-    shownKey.current = previewKey;
-
-    generation.current += 1;
-    setPreview(null);
+  // A changed selection starts clean. An open preview follows the selection
+  // rather than closing under it.
+  const [shownKey, setShownKey] = useState(previewKey);
+  if (shownKey !== previewKey) {
+    setShownKey(previewKey);
+    setLoaded(null);
     setError(null);
     setNotice(null);
-    setLoading(false);
+    setLoading(expanded && !disabled);
+    if (disabled) setExpanded(false);
+  }
 
-    if (disabled) {
-      setExpanded(false);
-      return;
+  useEffect(() => {
+    if (fetchedKey.current === previewKey) return;
+    fetchedKey.current = previewKey;
+
+    generation.current += 1;
+    if (expanded && !disabled) {
+      void (async () => {
+        await fetchPreview();
+      })();
     }
-    // An open preview follows the selection rather than closing under it.
-    if (expanded) void fetchPreview();
   }, [previewKey, disabled, expanded, fetchPreview]);
 
   useEffect(() => {
-    if (startExpanded && !disabled) void fetchPreview();
+    if (startExpanded && !disabled) {
+      void (async () => {
+        await fetchPreview();
+      })();
+    }
     // Once, on mount: later changes to the selection are handled by previewKey.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

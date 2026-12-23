@@ -36,21 +36,21 @@ export default function JobCalendarFeedModal({
     if (!isOpen) return;
 
     let cancelled = false;
-    setLoading(true);
-    setError(null);
-
-    getOrCreateCalendarFeedToken(organizationId)
-      .then((token) => {
+    void (async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const token = await getOrCreateCalendarFeedToken(organizationId);
         if (cancelled) return;
         if (!token) {
           setError('Could not load the calendar feed link. Please try again.');
           return;
         }
         setFeedToken(token);
-      })
-      .finally(() => {
+      } finally {
         if (!cancelled) setLoading(false);
-      });
+      }
+    })();
 
     // The modal can close mid-request; do not write state into an unmounted view.
     return () => {

@@ -252,16 +252,20 @@ export default function DateRangePicker({ value, onChange }: DateRangePickerProp
   const shortcuts = useMemo(() => buildShortcuts(), []);
   const maxDate = useMemo(() => endOfDay(new Date()), []);
 
-  useEffect(() => {
-    if (!open) return;
-    setDraftStart(value.startDate);
-    setDraftEnd(value.endDate);
-    setStartInput(value.startDate ? formatInput(value.startDate) : '');
-    setEndInput(value.endDate ? formatInput(value.endDate) : '');
-    setInputError(null);
-    const base = value.startDate ?? new Date();
-    setViewDate(new Date(base.getFullYear(), base.getMonth(), 1));
-  }, [open, value.startDate, value.endDate]);
+  // Each opening starts from the range in use.
+  const [shown, setShown] = useState({ open: false, start: value.startDate, end: value.endDate });
+  if (shown.open !== open || shown.start !== value.startDate || shown.end !== value.endDate) {
+    setShown({ open, start: value.startDate, end: value.endDate });
+    if (open) {
+      setDraftStart(value.startDate);
+      setDraftEnd(value.endDate);
+      setStartInput(value.startDate ? formatInput(value.startDate) : '');
+      setEndInput(value.endDate ? formatInput(value.endDate) : '');
+      setInputError(null);
+      const base = value.startDate ?? new Date();
+      setViewDate(new Date(base.getFullYear(), base.getMonth(), 1));
+    }
+  }
 
   useEffect(() => {
     if (!open) return;

@@ -74,20 +74,19 @@ export default function ClientPicker({
     if (!organizationId) return;
 
     let cancelled = false;
-    setLoading(true);
-    setLoadError(null);
-
-    getAllClientsIncludingTest(organizationId)
-      .then((rows) => {
+    void (async () => {
+      setLoading(true);
+      setLoadError(null);
+      try {
+        const rows = await getAllClientsIncludingTest(organizationId);
         if (!cancelled) setClients(rows);
-      })
-      .catch((err) => {
+      } catch (err) {
         console.error('Error loading customers for the picker:', err);
         if (!cancelled) setLoadError('Could not load your saved customers. Type the details in below instead.');
-      })
-      .finally(() => {
+      } finally {
         if (!cancelled) setLoading(false);
-      });
+      }
+    })();
 
     return () => {
       cancelled = true;
@@ -117,10 +116,6 @@ export default function ClientPicker({
 
   const visibleResults = results.slice(0, MAX_RESULTS);
 
-  useEffect(() => {
-    setHighlight(0);
-  }, [query]);
-
   // Keep the arrow-key highlight in view as it moves past the fold.
   useEffect(() => {
     if (!searching) return;
@@ -132,9 +127,15 @@ export default function ClientPicker({
       (selectedClientDetails?.id === selectedClientId ? selectedClientDetails : null)
     : null;
 
+  // A different search starts again from the top of its results.
+  const changeQuery = (next: string) => {
+    setQuery(next);
+    if (next !== query) setHighlight(0);
+  };
+
   const openSearch = () => {
     if (disabled) return;
-    setQuery('');
+    changeQuery('');
     setSearching(true);
     requestAnimationFrame(() => inputRef.current?.focus());
   };
@@ -142,7 +143,7 @@ export default function ClientPicker({
   const chooseClient = (client: Client) => {
     onSelect(client);
     setSearching(false);
-    setQuery('');
+    changeQuery('');
   };
 
   const openCreateModal = () => {
@@ -244,7 +245,7 @@ export default function ClientPicker({
             value={query}
             disabled={disabled}
             onChange={(e) => {
-              setQuery(e.target.value);
+              changeQuery(e.target.value);
               setSearching(true);
             }}
             onFocus={() => setSearching(true)}

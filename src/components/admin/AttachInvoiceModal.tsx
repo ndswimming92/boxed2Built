@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { X, Search, FileText, AlertCircle, Link as LinkIcon } from 'lucide-react';
 import { Invoice, Job } from '../../lib/supabase';
 import { getUnattachedInvoices, attachInvoiceToJob } from '../../services/invoiceService';
@@ -14,20 +14,11 @@ interface AttachInvoiceModalProps {
 
 export default function AttachInvoiceModal({ job, businessId, onClose, onAttached }: AttachInvoiceModalProps) {
   const [invoices, setInvoices] = useState<Invoice[]>([]);
-  const [filteredInvoices, setFilteredInvoices] = useState<Invoice[]>([]);
   const [loading, setLoading] = useState(true);
   const [attaching, setAttaching] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null);
-
-  useEffect(() => {
-    fetchInvoices();
-  }, [businessId]);
-
-  useEffect(() => {
-    filterInvoices();
-  }, [invoices, searchQuery]);
 
   const fetchInvoices = async () => {
     try {
@@ -42,7 +33,13 @@ export default function AttachInvoiceModal({ job, businessId, onClose, onAttache
     }
   };
 
-  const filterInvoices = () => {
+  useEffect(() => {
+    void (async () => {
+      await fetchInvoices();
+    })();
+  }, [businessId]);
+
+  const filteredInvoices = useMemo(() => {
     let filtered = [...invoices];
 
     if (searchQuery) {
@@ -72,8 +69,8 @@ export default function AttachInvoiceModal({ job, businessId, onClose, onAttache
       return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
     });
 
-    setFilteredInvoices(filtered);
-  };
+    return filtered;
+  }, [invoices, searchQuery, job.client_email, job.client_name]);
 
   const handleAttach = async () => {
     if (!selectedInvoice) return;

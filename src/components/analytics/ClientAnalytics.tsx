@@ -53,10 +53,6 @@ export default function ClientAnalytics() {
   const [sources, setSources] = useState<ClientSource[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    loadAnalytics();
-  }, []);
-
   async function loadAnalytics() {
     try {
       setLoading(true);
@@ -155,6 +151,12 @@ export default function ClientAnalytics() {
       setLoading(false);
     }
   }
+
+  useEffect(() => {
+    void (async () => {
+      await loadAnalytics();
+    })();
+  }, []);
 
   function formatCurrency(amount: number): string {
     const formatted = new Intl.NumberFormat('en-US', {

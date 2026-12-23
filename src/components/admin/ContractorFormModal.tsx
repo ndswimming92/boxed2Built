@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { X, Save, HardHat } from 'lucide-react';
 import { Contractor } from '../../lib/supabase';
 import { createContractor, updateContractor } from '../../services/contractorService';
@@ -20,23 +20,12 @@ export default function ContractorFormModal({
 }: ContractorFormModalProps) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [formData, setFormData] = useState({
-    name: '',
-    phone: '',
-    email: '',
-    notes: '',
-  });
-
-  useEffect(() => {
-    if (contractor) {
-      setFormData({
-        name: contractor.name || '',
-        phone: contractor.phone || '',
-        email: contractor.email || '',
-        notes: contractor.notes || '',
-      });
-    }
-  }, [contractor]);
+  const [formData, setFormData] = useState(() => ({
+    name: contractor?.name || '',
+    phone: contractor?.phone || '',
+    email: contractor?.email || '',
+    notes: contractor?.notes || '',
+  }));
 
   const handleSave = async () => {
     if (!formData.name.trim()) {

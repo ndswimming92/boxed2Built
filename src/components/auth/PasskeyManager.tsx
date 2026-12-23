@@ -10,6 +10,7 @@ import {
   renamePasskey,
   type PasskeyListItem,
 } from '../../services/passkeyService';
+import { useHydrated } from '../../hooks/useHydrated';
 
 interface PasskeyManagerProps {
   /** Copy differs slightly between the two portals; the mechanics do not. */
@@ -41,7 +42,11 @@ function formatDate(value?: string): string {
 export default function PasskeyManager({ accent = 'emerald', recoveryHint }: PasskeyManagerProps) {
   const theme = ACCENTS[accent];
 
-  const [supported, setSupported] = useState<boolean | null>(null);
+  // Asked only once the page is live in a browser: the prerender pass runs with
+  // a mocked DOM, so asking earlier would answer for a browser that is not there
+  // and crash `vite-react-ssg build`.
+  const hydrated = useHydrated();
+  const supported = hydrated ? isPasskeySupported() : null;
   const [passkeys, setPasskeys] = useState<PasskeyListItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -59,20 +64,17 @@ export default function PasskeyManager({ accent = 'emerald', recoveryHint }: Pas
     setPasskeys(data ?? []);
   }, []);
 
-  // Feature detection belongs in an effect: the prerender pass runs with a
-  // mocked DOM, so asking during render would answer for a browser that is not
-  // there and crash `vite-react-ssg build`.
   useEffect(() => {
-    const available = isPasskeySupported();
-    setSupported(available);
+    if (!supported) return;
 
-    if (!available) {
-      setLoading(false);
-      return;
-    }
-
-    void refresh().finally(() => setLoading(false));
-  }, [refresh]);
+    void (async () => {
+      try {
+        await refresh();
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, [refresh, supported]);
 
   const handleAdd = async () => {
     setError('');

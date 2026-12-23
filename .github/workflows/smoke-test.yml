@@ -99,6 +99,11 @@ jobs:
           COVERED="$COVERED"'|src/pages/admin/PortalAdoptionPage\.tsx$'
           COVERED="$COVERED"'|src/services/portalAdoptionReportService\.ts$'
           COVERED="$COVERED"'|src/pages/admin/(AccountLinkReviewQueue|Analytics|ApiKeys|Attributes|BusinessHours|BusinessInfo|Contractors|InvoiceSettings|MileageSettings|NotificationBar|PaymentMethods|PrivacyRequests|Reviews|ServiceAreas|Services|SocialMedia|TaxSettings|TestIdentifiers|ActivityLogs|BookingAvailability|Branding|BurnRate|ClaudeUsage|Connections|EmailActivity|Forecasting|GiftCards|Invoices|Login|ModelStudioDetail|ModelStudio|QRCodeDetail|QRCodes|Reminders|ScheduledEmails|SocialMetrics|StoreOrders|StoreProducts|SupportQueue|YoutubeStats)Page\.tsx$'
+          COVERED="$COVERED"'|src/pages/admin/(AdminDocuments|Clients)Page\.tsx$'
+          COVERED="$COVERED"'|src/components/admin/(AdminDocumentUploadModal|BalanceUpdateModal|ClientPicker|ContractorFormModal|EmailPreviewActions|ProtectedRoute|QRCodeFormModal|QRCodeScheduleManager|SmsConsentLog|SubscriptionFormModal)\.tsx$'
+          COVERED="$COVERED"'|src/components/ui/URLSelector\.tsx$'
+          COVERED="$COVERED"'|src/components/auth/PasskeyManager\.tsx$'
+          COVERED="$COVERED"'|src/services/burnRateService\.ts$'
           COVERED="$COVERED"'|tests/'
           COVERED="$COVERED"'|playwright\.config\.ts$'
           COVERED="$COVERED"'|\.github/workflows/smoke-test\.yml$'
@@ -178,7 +183,7 @@ jobs:
           - name: Gift cards page
             files: tests/gift-cards.spec.ts
           - name: Admin pages load what is saved
-            files: tests/admin-pages-load.spec.ts tests/admin-pages-behaviour.spec.ts
+            files: tests/admin-pages-load.spec.ts tests/admin-pages-behaviour.spec.ts tests/admin-forms.spec.ts
     steps:
       - uses: actions/checkout@v7
 

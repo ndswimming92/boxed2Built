@@ -82,7 +82,9 @@ export default function SmsConsentLog() {
   };
 
   useEffect(() => {
-    load();
+    void (async () => {
+      await load();
+    })();
   }, []);
 
   // Rows arrive newest first, so the first row seen per number is its current status.
