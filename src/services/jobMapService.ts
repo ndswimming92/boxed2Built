@@ -1,4 +1,5 @@
 import { supabase, type Job } from '../lib/supabase';
+import { fetchAllRows } from '../utils/fetchAllRows';
 import { mapAddressKey, type AddressLocation } from '../utils/jobMap';
 
 /** Matches CACHE_TTL_MS in supabase/functions/_shared/travel.ts. */
@@ -34,28 +35,6 @@ export interface JobMapData {
   hasOriginAddress: boolean;
   /** Vehicle cost per mile from Mileage Settings: the newest rate already in effect. */
   ratePerMile: number;
-}
-
-/** Rows per request, and a ceiling on requests so a bad response cannot loop forever. */
-const PAGE_SIZE = 1000;
-const MAX_PAGES = 50;
-
-/**
- * Reads every row of a query in ordered pages. A single request stops at the
- * API's row cap without saying so, which would quietly drop jobs from the map.
- */
-async function fetchAllRows<T>(
-  page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>,
-  what: string,
-): Promise<T[]> {
-  const rows: T[] = [];
-  for (let request = 0; request < MAX_PAGES; request += 1) {
-    const { data, error } = await page(rows.length, rows.length + PAGE_SIZE - 1);
-    if (error) throw new Error(`Failed to load ${what}: ${error.message}`);
-    rows.push(...(data ?? []));
-    if (!data || data.length < PAGE_SIZE) break;
-  }
-  return rows;
 }
 
 /** Used when Mileage Settings holds no rate yet. */

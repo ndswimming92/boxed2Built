@@ -2,15 +2,14 @@
 import type { ReactNode } from 'react';
 import { Home, RotateCcw, Share2, Star } from 'lucide-react';
 import { jobsPerBox, percentChange, type Ranked, type YearInReview } from '../../../utils/yearInReview';
+import { plural, receiptLines, sameMonthsVerdict, upOrDown, whole, type ReviewFormat } from '../../../utils/yearInReviewText';
+import { planRoadTrip } from '../../../utils/roadTrip';
+import { roadTripSeconds } from '../../../utils/roadTripDrawing';
 import CountUp from './CountUp';
+import RoadTripMap from './RoadTripMap';
 import { BoxPile, BuilderTool, Logo, TapeMeasure, UnboxedYear } from './graphics';
 
-export interface SlideFormat {
-  /** Whole dollars, hidden in privacy mode. */
-  money: (value: number) => string;
-  /** A customer's name, hidden in privacy mode. */
-  person: (name: string) => string;
-}
+export type SlideFormat = ReviewFormat;
 
 interface SlideProps {
   review: YearInReview;
@@ -18,6 +17,7 @@ interface SlideProps {
   onClose: () => void;
   onShare: () => void;
   onReplay: () => void;
+  paused: boolean;
 }
 
 export interface Slide {
@@ -27,15 +27,6 @@ export interface Slide {
   seconds?: number;
   render: (props: SlideProps) => ReactNode;
 }
-
-const whole = (value: number) => Math.round(value).toLocaleString('en-US');
-const plural = (count: number, one: string, many = `${one}s`) => `${whole(count)} ${count === 1 ? one : many}`;
-/** "Up 90%", "Down 12%" or "Level". */
-const upOrDown = (change: number) => {
-  const percent = Math.round(change);
-  if (percent === 0) return 'Level';
-  return `${percent > 0 ? 'Up' : 'Down'} ${Math.abs(percent)}%`;
-};
 
 /** The shipping-label sticker each slide opens with. */
 function Label({ children }: { children: ReactNode }) {
@@ -178,11 +169,10 @@ function SameMonths({ review, format }: SlideProps) {
   const same = review.sameMonths!;
   const change = percentChange(same.current.revenue, same.previous.revenue) ?? 0;
   const top = Math.max(same.current.revenue, same.previous.revenue, 1);
-  const verdict = Math.abs(change) < 5 ? 'Neck and neck' : change > 0 ? 'You are ahead' : 'Last year was ahead';
   return (
     <>
       <Label>Fair and square</Label>
-      <Title>{verdict} over the same dates</Title>
+      <Title>{sameMonthsVerdict(change)} over the same dates</Title>
       <p className="yr-rise mt-2 text-lg font-semibold" style={{ animationDelay: '0.2s' }}>{same.label}, both years</p>
       <div className="mt-8 space-y-8">
         {[
@@ -309,20 +299,8 @@ function Customers({ review, format }: SlideProps) {
   );
 }
 
-/** As many lines as the receipt can hold on a small phone. */
-const RECEIPT_LINES = 5;
-
 function Kept({ review, format }: SlideProps) {
-  const { revenue, subscriptions, subscriptionTotal } = review.current;
-  // One line too many folds the smallest ones together, so the sums still add up.
-  const listed = subscriptions.slice(0, subscriptions.length > RECEIPT_LINES ? RECEIPT_LINES - 1 : RECEIPT_LINES);
-  const others = subscriptions.slice(listed.length);
-  const lines = [
-    ...listed,
-    ...(others.length > 0
-      ? [{ id: 'others', name: `${others.length} others`, total: others.reduce((sum, sub) => sum + sub.total, 0) }]
-      : []),
-  ];
+  const { revenue, subscriptionTotal } = review.current;
   return (
     <>
       <Label>What you kept</Label>
@@ -331,7 +309,7 @@ function Kept({ review, format }: SlideProps) {
       <div className="yr-receipt yr-rise mx-auto mt-2 w-full max-w-sm px-5 pt-4 text-sm" style={{ animationDelay: '0.4s' }}>
         <dl className="space-y-1.5 tabular-nums">
           <div className="flex justify-between gap-3 font-bold"><dt>Money earned</dt><dd>{format.money(revenue)}</dd></div>
-          {lines.map(sub => (
+          {receiptLines(review.current).map(sub => (
             <div key={sub.id} className="flex justify-between gap-3">
               <dt className="truncate">{sub.name}</dt>
               <dd className="shrink-0">-{format.money(sub.total)}</dd>
@@ -385,7 +363,7 @@ function Finale({ review, format, onClose, onShare, onReplay }: SlideProps) {
       <div className="relative z-20 space-y-2">
         <button type="button" className={`${button} yr-ink-bg`} onClick={onClose}>See the full recap</button>
         <button type="button" className={`${button} yr-soft`} onClick={onShare}>
-          <Share2 className="h-5 w-5" aria-hidden="true" /> Get a picture to share
+          <Share2 className="h-5 w-5" aria-hidden="true" /> Get a video or picture
         </button>
         <button type="button" className={button} onClick={onReplay}>
           <RotateCcw className="h-5 w-5" aria-hidden="true" /> Play it again
@@ -398,6 +376,7 @@ function Finale({ review, format, onClose, onShare, onReplay }: SlideProps) {
 /** Only the slides this year has something to say on. */
 export function buildSlides(review: YearInReview): Slide[] {
   const { current } = review;
+  const trip = planRoadTrip(current.cityVisits);
   const slides: Array<Slide | false> = [
     { id: 'cover', tone: 'navy', seconds: 5, render: Cover },
     { id: 'jobs', tone: 'teal', render: Jobs },
@@ -414,7 +393,15 @@ export function buildSlides(review: YearInReview): Slide[] {
     current.cities.length > 0 && {
       id: 'cities',
       tone: 'gold',
-      render: () => <RankedSlide label="On the road" title={`${current.cities[0].name} kept you busiest`} items={current.cities} />,
+      // Long enough for the van to get home, plus a moment to look at the map.
+      seconds: trip ? Math.max(8, Math.ceil(roadTripSeconds(trip)) + 2) : undefined,
+      render: ({ paused }) => trip ? (
+        <>
+          <Label>On the road</Label>
+          <Title>{current.cities[0].name} kept you busiest</Title>
+          <RoadTripMap trip={trip} paused={paused} className="mt-4 min-h-0 max-h-[36rem] flex-1" />
+        </>
+      ) : <RankedSlide label="On the road" title={`${current.cities[0].name} kept you busiest`} items={current.cities} />,
     },
     current.sources.length > 0 && {
       id: 'sources',

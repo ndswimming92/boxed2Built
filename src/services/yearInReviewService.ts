@@ -1,4 +1,5 @@
-import { supabase } from '../lib/supabase';
+import { supabase, type Job } from '../lib/supabase';
+import { fetchAllRows } from '../utils/fetchAllRows';
 import type { YearInReviewSource } from '../utils/yearInReview';
 
 /**
@@ -15,13 +16,20 @@ export async function loadYearInReview(): Promise<YearInReviewSource> {
   if (!business) return { jobs: [], reviews: [], subscriptions: [] };
 
   const [jobs, reviews, subscriptions] = await Promise.all([
-    supabase
-      .from('jobs')
-      .select('*')
-      .eq('business_id', business.id)
-      .eq('is_active', true)
-      .eq('is_test', false)
-      .not('date_completed', 'is', null),
+    // Every year at once, so this is the read that outgrows a single request.
+    fetchAllRows<Job>(
+      (from, to) =>
+        supabase
+          .from('jobs')
+          .select('*')
+          .eq('business_id', business.id)
+          .eq('is_active', true)
+          .eq('is_test', false)
+          .not('date_completed', 'is', null)
+          .order('id')
+          .range(from, to),
+      'jobs',
+    ),
     supabase
       .from('customer_reviews')
       .select('rating_value, date_published')
@@ -34,8 +42,8 @@ export async function loadYearInReview(): Promise<YearInReviewSource> {
       .eq('business_id', business.id),
   ]);
 
-  const failed = jobs.error ?? reviews.error ?? subscriptions.error;
+  const failed = reviews.error ?? subscriptions.error;
   if (failed) throw new Error(failed.message);
 
-  return { jobs: jobs.data ?? [], reviews: reviews.data ?? [], subscriptions: subscriptions.data ?? [] };
+  return { jobs, reviews: reviews.data ?? [], subscriptions: subscriptions.data ?? [] };
 }

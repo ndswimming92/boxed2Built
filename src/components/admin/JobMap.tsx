@@ -6,6 +6,7 @@ import type { FeatureCollection, Geometry } from 'geojson';
 import type { GeometryCollection, Topology } from 'topojson-specification';
 import statesTopology from 'us-atlas/states-10m.json';
 import countiesData from '../../data/tennesseeCounties.json';
+import { TOWNS } from '../../data/tennesseeTowns';
 import type { JobMapOrigin } from '../../services/jobMapService';
 import {
   HEAT_STOPS,
@@ -52,33 +53,6 @@ const states = (() => {
 })();
 const tennessee = states.features.find((f) => String(f.id) === TENNESSEE_FIPS)!;
 const counties = countiesData as unknown as FeatureCollection<Geometry, { name: string }>;
-
-/** Reference points so the map reads as a place. `major` towns also show on the statewide view. */
-const TOWNS: Array<{ name: string; latitude: number; longitude: number; major?: boolean }> = [
-  { name: 'Nashville', latitude: 36.1627, longitude: -86.7816, major: true },
-  { name: 'Memphis', latitude: 35.1495, longitude: -90.049, major: true },
-  { name: 'Knoxville', latitude: 35.9606, longitude: -83.9207, major: true },
-  { name: 'Chattanooga', latitude: 35.0456, longitude: -85.3097, major: true },
-  { name: 'Clarksville', latitude: 36.5298, longitude: -87.3595, major: true },
-  { name: 'Jackson', latitude: 35.6145, longitude: -88.8139, major: true },
-  { name: 'Murfreesboro', latitude: 35.8456, longitude: -86.3903, major: true },
-  { name: 'Spring Hill', latitude: 35.7512, longitude: -86.93 },
-  { name: 'Franklin', latitude: 35.9251, longitude: -86.8689 },
-  { name: "Thompson's Station", latitude: 35.802, longitude: -86.9114 },
-  { name: 'Columbia', latitude: 35.6151, longitude: -87.0353 },
-  { name: 'Brentwood', latitude: 36.0331, longitude: -86.7828 },
-  { name: 'Nolensville', latitude: 35.9526, longitude: -86.6689 },
-  { name: 'Mount Pleasant', latitude: 35.5359, longitude: -87.2003 },
-  { name: 'Chapel Hill', latitude: 35.6317, longitude: -86.6939 },
-  { name: 'Lewisburg', latitude: 35.4492, longitude: -86.7889 },
-  { name: 'Smyrna', latitude: 35.9828, longitude: -86.5186 },
-  { name: 'Fairview', latitude: 35.982, longitude: -87.1214 },
-  { name: 'Dickson', latitude: 36.077, longitude: -87.3878 },
-  { name: 'Shelbyville', latitude: 35.4834, longitude: -86.4603 },
-  { name: 'Pulaski', latitude: 35.1998, longitude: -87.0308 },
-  { name: 'Lawrenceburg', latitude: 35.2423, longitude: -87.3347 },
-  { name: 'Centerville', latitude: 35.779, longitude: -87.467 },
-];
 
 const HEAT_GRADIENT = `linear-gradient(to right, ${HEAT_STOPS.map(
   ([stop, [r, g, b]]) => `rgb(${r},${g},${b}) ${stop * 100}%`,

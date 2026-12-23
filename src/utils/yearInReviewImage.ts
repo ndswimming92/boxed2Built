@@ -34,24 +34,34 @@ const CREAM = '#fff9ec';
 const DISPLAY = 'Arvo, Rockwell, Georgia, serif';
 const BODY = 'Inter, system-ui, sans-serif';
 
-/** The white-and-gold logo. PNG, because Firefox will not draw an SVG without a set size. */
-async function loadLogo(): Promise<HTMLImageElement> {
+/**
+ * The logo for a dark or light background. PNG, because Firefox will not draw an
+ * SVG on a canvas without a set size.
+ */
+export async function loadLogo(on: 'dark' | 'light'): Promise<HTMLImageElement> {
   const logo = new Image();
-  logo.src = '/boxed2built_logo_white.png';
+  logo.src = on === 'dark' ? '/boxed2built_logo_white.png' : '/boxed2built_logo.png';
   await logo.decode();
   return logo;
 }
 
-/** Gold rays fading out from behind the logo. */
-function drawRays(ctx: CanvasRenderingContext2D, x: number, y: number) {
-  const reach = 760;
-  const glow = ctx.createRadialGradient(x, y, 120, x, y, reach);
+/**
+ * A canvas does not wait for web fonts by itself. Without them it still draws,
+ * in the fallback faces, so a failure here is not worth stopping for.
+ */
+export async function loadCanvasFonts(): Promise<void> {
+  await Promise.all(['700 100px Arvo', '500 40px Inter', '600 40px Inter', '700 40px Inter'].map(font => document.fonts.load(font))).catch(() => {});
+}
+
+/** Gold rays fading out from a point. `turn` spins them, in radians. */
+export function drawRays(ctx: CanvasRenderingContext2D, x: number, y: number, reach = 760, turn = 0) {
+  const glow = ctx.createRadialGradient(x, y, reach * 0.16, x, y, reach);
   glow.addColorStop(0, 'rgba(236, 176, 69, 0.34)');
   glow.addColorStop(1, 'rgba(236, 176, 69, 0)');
   ctx.fillStyle = glow;
   const rays = 20;
   for (let i = 0; i < rays; i += 1) {
-    const angle = (i / rays) * Math.PI * 2;
+    const angle = turn + (i / rays) * Math.PI * 2;
     ctx.beginPath();
     ctx.moveTo(x, y);
     ctx.arc(x, y, reach, angle, angle + Math.PI / rays);
@@ -87,24 +97,18 @@ function drawBox(ctx: CanvasRenderingContext2D) {
 }
 
 /** Shrinks the type until the text fits the width. */
-function fitText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, max: number, size: number, font: (size: number) => string) {
+export function fitText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, max: number, size: number, font: (size: number) => string) {
+  const smallest = size * 0.6;
   let px = size;
   ctx.font = font(px);
-  while (px > 20 && ctx.measureText(text).width > max) {
-    px -= 2;
+  while (px > smallest && ctx.measureText(text).width > max) {
+    px -= 1;
     ctx.font = font(px);
   }
   ctx.fillText(text, x, y);
 }
 
-export async function drawShareImage(canvas: HTMLCanvasElement, review: YearInReview): Promise<void> {
-  // The canvas does not wait for web fonts by itself. Without them it still
-  // draws, in the fallback faces. The logo is not optional.
-  const [logo] = await Promise.all([
-    loadLogo(),
-    Promise.all([document.fonts.load('700 100px Arvo'), document.fonts.load('600 40px Inter')]).catch(() => {}),
-  ]);
-
+export function drawShareImage(canvas: HTMLCanvasElement, review: YearInReview, logo: HTMLImageElement): void {
   canvas.width = SHARE_WIDTH;
   canvas.height = SHARE_HEIGHT;
   const ctx = canvas.getContext('2d');

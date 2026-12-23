@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ArrowDownRight, ArrowUpRight, Play, RefreshCw } from 'lucide-react';
+import RoadTripMap from '../../components/admin/yearInReview/RoadTripMap';
 import SharePicture from '../../components/admin/yearInReview/SharePicture';
+import ShareVideo from '../../components/admin/yearInReview/ShareVideo';
 import YearCompareChart, { MonthTable } from '../../components/admin/yearInReview/YearCompareChart';
 import YearStory from '../../components/admin/yearInReview/YearStory';
 import { UnboxedYear } from '../../components/admin/yearInReview/graphics';
 import { usePrivacyMode } from '../../contexts/PrivacyModeContext';
 import { loadYearInReview } from '../../services/yearInReviewService';
+import { planRoadTrip } from '../../utils/roadTrip';
 import {
   buildYearInReview,
   defaultReviewYear,
@@ -111,6 +114,8 @@ export default function YearInReviewPage() {
   const years = useMemo(() => (source ? reviewYears(source.jobs) : []), [source]);
   const year = pickedYear ?? defaultReviewYear(years);
   const review = useMemo(() => (source && year !== null ? buildYearInReview(source, year) : null), [source, year]);
+
+  const trip = useMemo(() => (review ? planRoadTrip(review.current.cityVisits) : null), [review]);
 
   const money = useCallback((value: number) => maskFinancialValue(dollars.format(value)), [maskFinancialValue]);
   const person = useCallback((name: string) => (privacyModeEnabled ? 'a repeat customer' : name), [privacyModeEnabled]);
@@ -252,6 +257,18 @@ export default function YearInReviewPage() {
           <MonthTable current={current} previous={previous} formatMoney={money} />
         </Section>
 
+        {trip && (
+          <Section
+            title="Your road trip"
+            note={`Every city you worked in during ${review.year}, in the order you first got there. Pins count the jobs and mark the city, not anyone's address.`}
+          >
+            <RoadTripMap key={review.year} trip={trip} replayable className="mx-auto h-[34rem] w-full max-w-3xl" />
+            {trip.unmapped.length > 0 && (
+              <p className="mt-3 text-sm text-slate-600">Not on the map yet: {trip.unmapped.join(', ')}.</p>
+            )}
+          </Section>
+        )}
+
         <div className="grid gap-6 lg:grid-cols-3">
           <TopList title="Top services" items={current.services} before={previous?.services ?? null} previousYear={lastYear} />
           <TopList title="Top cities" items={current.cities} before={previous?.cities ?? null} previousYear={lastYear} />
@@ -300,7 +317,11 @@ export default function YearInReviewPage() {
           </table>
         </Section>
 
-        <div ref={shareRef} className="scroll-mt-20">
+        <div ref={shareRef} className="scroll-mt-20 space-y-6">
+          <Section title="A video to send">
+            {/* A new year or privacy setting starts over, so an old video is never left on show. */}
+            <ShareVideo key={`${review.year}-${privacyModeEnabled}`} review={review} privacyMode={privacyModeEnabled} />
+          </Section>
           <Section title="A picture to share">
             <SharePicture review={review} />
           </Section>
