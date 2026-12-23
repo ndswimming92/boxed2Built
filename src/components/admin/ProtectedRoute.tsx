@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import PageLoader from '../ui/PageLoader';
@@ -11,34 +11,26 @@ interface ProtectedRouteProps {
 
 export default function ProtectedRoute({ children }: ProtectedRouteProps) {
   const { user, loading, signOut } = useAuth();
-  const [authError, setAuthError] = useState<string | null>(null);
-  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+  const denied = !loading && user !== null && !isUserAuthorized(user);
 
+  // Leave the reason up long enough to read, then sign them out, which sends
+  // them to the login page.
   useEffect(() => {
-    if (!loading) {
-      if (!user) {
-        setIsCheckingAuth(false);
-        return;
-      }
+    if (!denied) return;
+    const timer = setTimeout(() => {
+      signOut();
+    }, 3000);
+    return () => clearTimeout(timer);
+    // signOut is recreated on every render of the provider, and that must not
+    // restart the wait.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [denied]);
 
-      if (!isUserAuthorized(user)) {
-        const errorMessage = getAuthorizationError(user);
-        setAuthError(errorMessage);
-
-        setTimeout(() => {
-          signOut();
-        }, 3000);
-      } else {
-        setIsCheckingAuth(false);
-      }
-    }
-  }, [user, loading, signOut]);
-
-  if (loading || isCheckingAuth) {
+  if (loading) {
     return <PageLoader message="Verifying authentication..." />;
   }
 
-  if (authError) {
+  if (denied) {
     return (
       <div className="min-h-screen bg-linear-to-br from-slate-50 to-slate-100 flex items-center justify-center px-4">
         <div className="max-w-md w-full bg-white rounded-2xl shadow-xl p-8">
@@ -47,7 +39,7 @@ export default function ProtectedRoute({ children }: ProtectedRouteProps) {
               <AlertCircle className="w-8 h-8 text-red-600" />
             </div>
             <h1 className="text-2xl font-bold text-slate-900 mb-2">Access Denied</h1>
-            <p className="text-slate-600 mb-6">{authError}</p>
+            <p className="text-slate-600 mb-6">{getAuthorizationError(user)}</p>
             <p className="text-sm text-slate-500 mb-4">
               You will be redirected to the login page in a moment...
             </p>
