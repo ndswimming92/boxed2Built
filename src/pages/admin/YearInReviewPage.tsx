@@ -118,7 +118,6 @@ export default function YearInReviewPage() {
   const trip = useMemo(() => (review ? planRoadTrip(review.current.cityVisits) : null), [review]);
 
   const money = useCallback((value: number) => maskFinancialValue(dollars.format(value)), [maskFinancialValue]);
-  const person = useCallback((name: string) => (privacyModeEnabled ? 'a repeat customer' : name), [privacyModeEnabled]);
 
   // Wait for the story to unmount: it hands back the page's scrolling and focus.
   const leaveStory = useCallback((target: React.RefObject<HTMLDivElement | null>) => {
@@ -328,7 +327,7 @@ export default function YearInReviewPage() {
         </div>
       </div>
 
-      {playing && <YearStory review={review} format={{ money, person }} onClose={closeStory} onShare={openShare} />}
+      {playing && <YearStory review={review} format={{ money }} onClose={closeStory} onShare={openShare} />}
     </div>
   );
 }

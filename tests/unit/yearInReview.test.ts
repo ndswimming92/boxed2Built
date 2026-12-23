@@ -143,10 +143,11 @@ test('customers are counted once, and the top one needs more than a single job',
     NOW,
   ).current;
   assert.equal(twice.customers, 2);
-  assert.deepEqual(twice.topCustomer, { name: 'Sample Person', jobs: 2 });
+  assert.equal(twice.topCustomerJobs, 2);
+  assert.doesNotMatch(JSON.stringify(twice), /Sample Person/, 'no customer name reaches the story');
 
   const once = buildYearInReview(source([job('2026-03-01', 50, 1), job('2026-04-01', 50, 1)]), 2026, NOW).current;
-  assert.equal(once.topCustomer, null);
+  assert.equal(once.topCustomerJobs, null);
 });
 
 test('only five-star reviews from that year are counted', () => {

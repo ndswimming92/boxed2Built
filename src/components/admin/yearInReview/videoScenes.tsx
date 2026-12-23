@@ -6,7 +6,7 @@ import { planRoadTrip } from '../../../utils/roadTrip';
 import { drawRoadTrip, layoutRoadTrip, roadTripSeconds } from '../../../utils/roadTripDrawing';
 import { jobsPerBox, percentChange, type Ranked, type YearInReview } from '../../../utils/yearInReview';
 import { drawRays, loadCanvasFonts, loadLogo } from '../../../utils/yearInReviewImage';
-import { plural, receiptLines, sameMonthsVerdict, upOrDown, whole } from '../../../utils/yearInReviewText';
+import { biggestFan, plural, receiptLines, sameMonthsVerdict, upOrDown, whole } from '../../../utils/yearInReviewText';
 import type { VideoRequest } from '../../../utils/yearInReviewVideo';
 import { BuilderTool } from './graphics';
 
@@ -546,7 +546,7 @@ export async function buildVideo(
 
   const customers = (): Scene => {
     const tone = TONES.navy;
-    const { returningJobs, fiveStarReviews, topCustomer } = current;
+    const { returningJobs, fiveStarReviews, topCustomerJobs } = current;
     const rows = Math.ceil(current.jobs / 10);
     return {
       tone,
@@ -574,7 +574,7 @@ export async function buildVideo(
               },
             }]
           : []),
-        ...(topCustomer ? [note(`Your biggest fan came back for ${plural(topCustomer.jobs, 'job')}.`, tone)] : []),
+        ...(topCustomerJobs !== null ? [note(biggestFan(topCustomerJobs), tone)] : []),
         ...(fiveStarReviews > 0
           ? [{
               height: 30,

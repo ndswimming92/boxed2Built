@@ -74,8 +74,8 @@ five-star reviews, and never money or a customer's name.
 
 ## Privacy mode
 
-Hides every dollar amount and the top customer's name, in the story and the
-recap. The picture has neither to begin with, and the video leaves both out.
+Hides every dollar amount in the story and the recap. Customers are never named
+in either, with privacy mode on or off. The picture has no money to begin with, and the video leaves it out.
 
 ## Code
 
