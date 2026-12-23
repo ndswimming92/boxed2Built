@@ -7,7 +7,7 @@ import { usePageMeta } from '../hooks/usePageMeta';
 import { LEGAL_NOTICE } from '../constants/legalEntity';
 
 interface BusinessBranding {
-  business_name: string;
+  name: string;
   phone: string;
   email: string;
   logo_url: string | null;
@@ -54,12 +54,14 @@ export default function InvoiceThankYouPage() {
       if (inv) {
         setInvoice(inv as InvoiceSummary);
 
-        const { data: biz } = await supabase
+        const { data: biz, error: bizError } = await supabase
           .from('business_info')
-          .select('business_name, phone, email, logo_url, slogan')
+          .select('name, phone, email, logo_url, slogan')
           .eq('id', inv.business_id)
           .maybeSingle();
 
+        // The payment is what matters here, so the page still shows without these.
+        if (bizError) console.error('Could not load the business details:', bizError);
         setBranding(biz);
       }
     } catch {
@@ -88,7 +90,7 @@ export default function InvoiceThankYouPage() {
             {branding?.logo_url ? (
               <img
                 src={branding.logo_url}
-                alt={branding?.business_name}
+                alt={branding?.name}
                 className="h-10 w-auto object-contain"
               />
             ) : (
@@ -98,7 +100,7 @@ export default function InvoiceThankYouPage() {
             )}
             <div>
               <p className="font-bold text-slate-900 text-lg leading-tight">
-                {branding?.business_name || 'Boxed2Built'}
+                {branding?.name || 'Boxed2Built'}
               </p>
               {branding?.slogan && (
                 <p className="text-xs text-slate-500 leading-tight">{branding.slogan}</p>
