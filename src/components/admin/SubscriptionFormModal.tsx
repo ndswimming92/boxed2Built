@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { X, DollarSign, Calendar, Save, Repeat } from 'lucide-react';
 import {
   BILLING_CYCLES,
@@ -30,7 +30,7 @@ export default function SubscriptionFormModal({
   businessId,
 }: SubscriptionFormModalProps) {
   const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -38,19 +38,6 @@ export default function SubscriptionFormModal({
   const [billingCycle, setBillingCycle] = useState<BillingCycle>('monthly');
   const [nextDueDate, setNextDueDate] = useState(todayISO());
   const [category, setCategory] = useState('');
-
-  useEffect(() => {
-    if (subscription) {
-      setName(subscription.name);
-      setDescription(subscription.description || '');
-      setAmount(subscription.amount.toString());
-      setBillingCycle(subscription.billing_cycle);
-      setNextDueDate(subscription.next_due_date || todayISO());
-      setCategory(subscription.category || '');
-    } else {
-      resetForm();
-    }
-  }, [subscription, isOpen]);
 
   const resetForm = () => {
     setName('');
@@ -61,6 +48,27 @@ export default function SubscriptionFormModal({
     setCategory('');
   };
 
+  // Fill the form from the subscription being edited, or blank it for a new
+  // one, each time it opens.
+  const [filledFor, setFilledFor] = useState<{ subscription?: Subscription | null; isOpen: boolean }>({
+    subscription: null,
+    isOpen: false,
+  });
+  if (filledFor.subscription !== subscription || filledFor.isOpen !== isOpen) {
+    setFilledFor({ subscription, isOpen });
+    if (isOpen) setError(null);
+    if (subscription) {
+      setName(subscription.name);
+      setDescription(subscription.description || '');
+      setAmount(subscription.amount.toString());
+      setBillingCycle(subscription.billing_cycle);
+      setNextDueDate(subscription.next_due_date || todayISO());
+      setCategory(subscription.category || '');
+    } else {
+      resetForm();
+    }
+  }
+
   const parsedAmount = parseFloat(amount);
   const monthlyEquivalent =
     !isNaN(parsedAmount) && parsedAmount > 0
@@ -70,7 +78,7 @@ export default function SubscriptionFormModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    setMessage(null);
+    setError(null);
 
     try {
       const payload: Partial<Subscription> = {
@@ -88,14 +96,10 @@ export default function SubscriptionFormModal({
       }
 
       await onSave(payload);
-      setMessage({ type: 'success', text: 'Subscription saved successfully!' });
-      setTimeout(() => {
-        resetForm();
-        onClose();
-      }, 800);
-    } catch (error) {
-      console.error('Error saving subscription:', error);
-      setMessage({ type: 'error', text: 'Failed to save subscription. Please try again.' });
+      onClose();
+    } catch (cause) {
+      console.error('Error saving subscription:', cause);
+      setError('Failed to save subscription. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -119,15 +123,9 @@ export default function SubscriptionFormModal({
           </button>
         </div>
 
-        {message && (
-          <div
-            className={`mx-6 mt-4 p-4 rounded-lg text-sm ${
-              message.type === 'success'
-                ? 'bg-emerald-50 border border-emerald-200 text-emerald-800'
-                : 'bg-red-50 border border-red-200 text-red-800'
-            }`}
-          >
-            {message.text}
+        {error && (
+          <div role="alert" className="mx-6 mt-4 p-4 rounded-lg text-sm bg-red-50 text-red-800 border border-red-200">
+            {error}
           </div>
         )}
 

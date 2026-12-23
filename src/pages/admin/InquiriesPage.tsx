@@ -993,6 +993,7 @@ export default function InquiriesPage() {
 
       {showDetailModal && selectedInquiry && (
         <InquiryDetailModal
+          key={selectedInquiry.id}
           inquiry={selectedInquiry}
           onClose={() => {
             setShowDetailModal(false);

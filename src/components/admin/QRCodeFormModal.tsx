@@ -37,7 +37,14 @@ export default function QRCodeFormModal({ isOpen, onClose, qrCode, businessId, o
     notification_email: ''
   });
 
-  useEffect(() => {
+  // Fill the form from the code being edited, or blank it for a new one, each
+  // time it opens.
+  const [filledFor, setFilledFor] = useState<{ qrCode: QRCodeWithSchedules | null; isOpen: boolean }>({
+    qrCode: null,
+    isOpen: false,
+  });
+  if (filledFor.qrCode !== qrCode || filledFor.isOpen !== isOpen) {
+    setFilledFor({ qrCode, isOpen });
     if (qrCode) {
       setFormData({
         title: qrCode.title,
@@ -60,9 +67,11 @@ export default function QRCodeFormModal({ isOpen, onClose, qrCode, businessId, o
       });
     }
     setActiveTab('basic');
-  }, [qrCode, isOpen]);
+  }
 
   useEffect(() => {
+    // An answer about an address since retyped must not decide the new one.
+    let cancelled = false;
     const checkSlug = async () => {
       if (!formData.slug || formData.slug.length < 3) {
         setSlugAvailable(true);
@@ -72,7 +81,7 @@ export default function QRCodeFormModal({ isOpen, onClose, qrCode, businessId, o
       setSlugChecking(true);
       try {
         const available = await checkSlugAvailability(formData.slug, qrCode?.id);
-        setSlugAvailable(available);
+        if (!cancelled) setSlugAvailable(available);
       } catch (error) {
         console.error('Error checking slug:', error);
       } finally {
@@ -81,7 +90,10 @@ export default function QRCodeFormModal({ isOpen, onClose, qrCode, businessId, o
     };
 
     const timeoutId = setTimeout(checkSlug, 500);
-    return () => clearTimeout(timeoutId);
+    return () => {
+      cancelled = true;
+      clearTimeout(timeoutId);
+    };
   }, [formData.slug, qrCode?.id]);
 
   const handleGenerateSlug = () => {

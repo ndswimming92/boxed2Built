@@ -51,6 +51,45 @@ interface ClientDetailModalProps {
 
 type ActiveTab = 'overview' | 'documents';
 
+const COOLDOWN_MS = 10 * 60 * 1000;
+
+/**
+ * Seconds left before the same email can go out again, counting down, and a way
+ * to restart the wait when the server says one is already running.
+ */
+function useResendCooldown(sentAt: string | null): [number, (sentAt: string) => void] {
+  const [recordedAt, setRecordedAt] = useState(sentAt);
+  const [startedAt, setStartedAt] = useState(sentAt);
+  const [now, setNow] = useState(() => Date.now());
+
+  // A newer send on the client's record replaces whatever was being counted.
+  if (recordedAt !== sentAt) {
+    setRecordedAt(sentAt);
+    setStartedAt(sentAt);
+  }
+
+  const endsAt = startedAt ? new Date(startedAt).getTime() + COOLDOWN_MS : 0;
+
+  useEffect(() => {
+    if (!(endsAt > Date.now())) return;
+    const timer = setInterval(() => {
+      const current = Date.now();
+      setNow(current);
+      if (current >= endsAt) clearInterval(timer);
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [endsAt]);
+
+  const restart = useCallback((from: string) => {
+    setNow(Date.now());
+    setStartedAt(from);
+  }, []);
+
+  // Capped because `now` only moves while something is being counted down.
+  const remaining = Math.ceil(Math.min(COOLDOWN_MS, Math.max(0, endsAt - now)) / 1000);
+  return [remaining, restart];
+}
+
 export default function ClientDetailModal({ client, onClose, onDeleted }: ClientDetailModalProps) {
   const { maskFinancialValue } = usePrivacyMode();
   const { currentOrganization } = useAuth();
@@ -106,8 +145,6 @@ export default function ClientDetailModal({ client, onClose, onDeleted }: Client
     }, 50);
   }
 
-  const COOLDOWN_MS = 10 * 60 * 1000;
-
   // Quote / invoice email state. Both go out through the same invoice record and
   // the same email template; docMode only says which kind of record is in play.
   const [docMode, setDocMode] = useState<'quote' | 'invoice'>('quote');
@@ -126,8 +163,6 @@ export default function ClientDetailModal({ client, onClose, onDeleted }: Client
   const [invoiceEmailOverride, setInvoiceEmailOverride] = useState('');
   const [invoiceSending, setInvoiceSending] = useState(false);
   const [invoiceMessage, setInvoiceMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
-  const [invoiceCooldownRemaining, setInvoiceCooldownRemaining] = useState<number>(0);
-  const invoiceCooldownTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const [businessId, setBusinessId] = useState<string | null>(null);
 
   // New job state
@@ -137,8 +172,12 @@ export default function ClientDetailModal({ client, onClose, onDeleted }: Client
   const jobSectionRef = useRef<HTMLDivElement>(null);
 
   // Quotes and invoices keep separate resend cooldowns, so sending one never holds back the other.
-  const [quoteCooldownRemaining, setQuoteCooldownRemaining] = useState<number>(0);
-  const quoteCooldownTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const [invoiceCooldownRemaining, startInvoiceCooldownTimer] = useResendCooldown(
+    currentClient.last_invoice_email_sent_at ?? null,
+  );
+  const [quoteCooldownRemaining, startQuoteCooldownTimer] = useResendCooldown(
+    currentClient.last_quote_email_sent_at ?? null,
+  );
 
   const getEmailHref = useCallback((email: string) => {
     return `mailto:${encodeURIComponent(email.trim())}`;
@@ -148,52 +187,6 @@ export default function ClientDetailModal({ client, onClose, onDeleted }: Client
     const normalizedPhone = phone.replace(/[^\d+]/g, '');
     return `tel:${normalizedPhone}`;
   }, []);
-
-  const startInvoiceCooldownTimer = useCallback((sentAt: string | null) => {
-    if (invoiceCooldownTimerRef.current) clearInterval(invoiceCooldownTimerRef.current);
-    if (!sentAt) { setInvoiceCooldownRemaining(0); return; }
-    const elapsed = Date.now() - new Date(sentAt).getTime();
-    const remaining = Math.max(0, COOLDOWN_MS - elapsed);
-    setInvoiceCooldownRemaining(Math.ceil(remaining / 1000));
-    if (remaining <= 0) return;
-    invoiceCooldownTimerRef.current = setInterval(() => {
-      setInvoiceCooldownRemaining((prev) => {
-        if (prev <= 1) {
-          if (invoiceCooldownTimerRef.current) clearInterval(invoiceCooldownTimerRef.current);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-  }, [COOLDOWN_MS]);
-
-  useEffect(() => {
-    startInvoiceCooldownTimer(currentClient.last_invoice_email_sent_at ?? null);
-    return () => { if (invoiceCooldownTimerRef.current) clearInterval(invoiceCooldownTimerRef.current); };
-  }, [currentClient.last_invoice_email_sent_at, startInvoiceCooldownTimer]);
-
-  const startQuoteCooldownTimer = useCallback((sentAt: string | null) => {
-    if (quoteCooldownTimerRef.current) clearInterval(quoteCooldownTimerRef.current);
-    if (!sentAt) { setQuoteCooldownRemaining(0); return; }
-    const elapsed = Date.now() - new Date(sentAt).getTime();
-    const remaining = Math.max(0, COOLDOWN_MS - elapsed);
-    setQuoteCooldownRemaining(Math.ceil(remaining / 1000));
-    if (remaining <= 0) return;
-    quoteCooldownTimerRef.current = setInterval(() => {
-      setQuoteCooldownRemaining((prev) => {
-        if (prev <= 1) {
-          if (quoteCooldownTimerRef.current) clearInterval(quoteCooldownTimerRef.current);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-  }, [COOLDOWN_MS]);
-
-  useEffect(() => {
-    startQuoteCooldownTimer(currentClient.last_quote_email_sent_at ?? null);
-    return () => { if (quoteCooldownTimerRef.current) clearInterval(quoteCooldownTimerRef.current); };
-  }, [currentClient.last_quote_email_sent_at, startQuoteCooldownTimer]);
 
   useEffect(() => {
     loadClientDetails();

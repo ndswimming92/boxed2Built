@@ -20,10 +20,6 @@ export default function JobInvoicesList({ jobId, businessInfo, onInvoiceDetached
   const [expanded, setExpanded] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    fetchInvoices();
-  }, [jobId]);
-
   const fetchInvoices = async () => {
     try {
       setLoading(true);
@@ -37,6 +33,12 @@ export default function JobInvoicesList({ jobId, businessInfo, onInvoiceDetached
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    void (async () => {
+      await fetchInvoices();
+    })();
+  }, [jobId]);
 
   const handleDetach = async (invoiceId: string, invoiceNumber: string) => {
     const confirmed = confirm(

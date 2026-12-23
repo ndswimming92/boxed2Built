@@ -39,6 +39,8 @@ test('a phone search matches the number on the job, however many jobs there are'
   await box.fill('615-555');
   await expect(page.getByText('Pat Jones')).toHaveCount(0);
   await expect(page.getByText('Dana Ruiz')).toBeVisible();
+  // The old list clears as soon as the search starts, before its request is seen.
+  await expect.poll(() => searches.length).toBeGreaterThan(0);
   const search = searches.at(-1)!;
   expect(search.get('job.client_phone')).toBe('match.6[^0-9]*1[^0-9]*5[^0-9]*5[^0-9]*5[^0-9]*5');
   // Without !inner every completion comes back, with only its job left blank.
@@ -50,6 +52,7 @@ test('a name search does not touch phone numbers, and a comma is just text', asy
   const { searches, box } = await openCompletions(page);
   await box.fill('Ruiz, Dana');
   await expect(page.getByText('Pat Jones')).toHaveCount(0);
+  await expect.poll(() => searches.length).toBeGreaterThan(0);
   const search = searches.at(-1)!;
   expect(search.get('or')).toBe('(customer_name.ilike."%Ruiz, Dana%")');
   expect(search.has('job.client_phone')).toBe(false);

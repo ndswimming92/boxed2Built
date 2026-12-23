@@ -29,10 +29,6 @@ export default function QRCodePreviewDownload({ qrCode }: Props) {
 
   const shortURL = getShortURL(qrCode.slug);
 
-  useEffect(() => {
-    generateQRCode();
-  }, [qrCode.slug, selectedSize]);
-
   const generateQRCode = async () => {
     try {
       setQrDataURL(await qrPngDataUrl(shortURL, selectedSize));
@@ -41,6 +37,12 @@ export default function QRCodePreviewDownload({ qrCode }: Props) {
       console.error('Error generating QR code:', error);
     }
   };
+
+  useEffect(() => {
+    void (async () => {
+      await generateQRCode();
+    })();
+  }, [qrCode.slug, selectedSize]);
 
   const handleDownloadPNG = async (size: PNGSize) => {
     setDownloadingFormat('png');

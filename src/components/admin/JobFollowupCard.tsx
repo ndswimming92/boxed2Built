@@ -48,19 +48,18 @@ export default function JobFollowupCard({ jobId, clientName }: JobFollowupCardPr
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
-    setError(null);
-
-    getJobFollowupPreview(jobId)
-      .then((result) => {
+    void (async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const result = await getJobFollowupPreview(jobId);
         if (!cancelled) setPreview(result);
-      })
-      .catch((err: unknown) => {
+      } catch (err: unknown) {
         if (!cancelled) setError(err instanceof Error ? err.message : 'Could not load the follow-up');
-      })
-      .finally(() => {
+      } finally {
         if (!cancelled) setLoading(false);
-      });
+      }
+    })();
 
     // A card that collapses mid-flight must not write into an unmounted card.
     return () => {

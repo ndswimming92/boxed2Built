@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { X, Phone, ExternalLink, Archive, CheckCircle, Trash2, FileText, Plus, Copy, Lock, User, Image, Link, Building2, Clock, Tag } from 'lucide-react';
 import { FormInquiry, Invoice } from '../../lib/supabase';
 import { formatPhoneForDisplay } from '../../services/communicationService';
@@ -55,34 +55,26 @@ export default function InquiryDetailModal({
   const [linkedClient, setLinkedClient] = useState<Client | null>(null);
   const [reachingOut, setReachingOut] = useState(false);
   const [localFirstResponded, setLocalFirstResponded] = useState<string | null>(inquiry.first_responded_at);
-  const [elapsed, setElapsed] = useState(0);
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const [now, setNow] = useState(() => Date.now());
 
-  useEffect(() => {
-    loadInvoices();
-    if (inquiry.client_id) {
-      getClientById(inquiry.client_id).then(setLinkedClient).catch(() => {});
-    }
-  }, [inquiry.id]);
-
-  useEffect(() => {
+  const [shownFirstResponded, setShownFirstResponded] = useState(inquiry.first_responded_at);
+  if (shownFirstResponded !== inquiry.first_responded_at) {
+    setShownFirstResponded(inquiry.first_responded_at);
     setLocalFirstResponded(inquiry.first_responded_at);
-  }, [inquiry.first_responded_at]);
+  }
+
+  // Seconds from the inquiry to the first response, or until now while waiting.
+  const elapsed = Math.max(
+    0,
+    ((localFirstResponded ? new Date(localFirstResponded).getTime() : now) -
+      new Date(inquiry.submission_date).getTime()) / 1000,
+  );
 
   useEffect(() => {
-    if (localFirstResponded) {
-      const diff = (new Date(localFirstResponded).getTime() - new Date(inquiry.submission_date).getTime()) / 1000;
-      setElapsed(Math.max(0, diff));
-      return;
-    }
-    const update = () => {
-      const diff = (Date.now() - new Date(inquiry.submission_date).getTime()) / 1000;
-      setElapsed(Math.max(0, diff));
-    };
-    update();
-    timerRef.current = setInterval(update, 60000);
-    return () => { if (timerRef.current) clearInterval(timerRef.current); };
-  }, [inquiry.submission_date, localFirstResponded]);
+    if (localFirstResponded) return;
+    const timer = setInterval(() => setNow(Date.now()), 60000);
+    return () => clearInterval(timer);
+  }, [localFirstResponded]);
 
   const handleReachedOut = async () => {
     setReachingOut(true);
@@ -105,6 +97,15 @@ export default function InquiryDetailModal({
       console.error('Error loading invoices:', error);
     }
   };
+
+  useEffect(() => {
+    void (async () => {
+      await loadInvoices();
+    })();
+    if (inquiry.client_id) {
+      getClientById(inquiry.client_id).then(setLinkedClient).catch(() => {});
+    }
+  }, [inquiry.id]);
 
   const handleArchive = async () => {
     if (!confirm('Archive this inquiry?')) return;

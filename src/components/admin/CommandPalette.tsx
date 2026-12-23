@@ -33,17 +33,21 @@ export default function CommandPalette({ isOpen, onClose, navigation }: CommandP
     });
   }, [query, navigation]);
 
-  useEffect(() => {
-    if (isOpen && inputRef.current) {
-      inputRef.current.focus();
+  // Each opening starts with an empty search.
+  const [wasOpen, setWasOpen] = useState(false);
+  if (wasOpen !== isOpen) {
+    setWasOpen(isOpen);
+    if (isOpen) {
       setQuery('');
       setSelectedIndex(0);
     }
-  }, [isOpen]);
+  }
 
   useEffect(() => {
-    setSelectedIndex(0);
-  }, [query]);
+    if (isOpen && inputRef.current) {
+      inputRef.current.focus();
+    }
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -101,7 +105,10 @@ export default function CommandPalette({ isOpen, onClose, navigation }: CommandP
               ref={inputRef}
               type="text"
               value={query}
-              onChange={e => setQuery(e.target.value)}
+              onChange={e => {
+                setQuery(e.target.value);
+                setSelectedIndex(0);
+              }}
               placeholder="Search admin pages..."
               className="flex-1 bg-transparent border-none outline-none text-slate-900 placeholder:text-slate-400"
             />

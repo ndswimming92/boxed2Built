@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Plus, Edit, Trash2, Calendar, Clock, ArrowRight } from 'lucide-react';
 import { QRCodeWithSchedules, QRCodeSchedule } from '../../lib/supabase';
 import {
@@ -13,7 +13,7 @@ type Props = {
 };
 
 export default function QRCodeScheduleManager({ qrCode, onUpdate }: Props) {
-  const [schedules, setSchedules] = useState<QRCodeSchedule[]>([]);
+  const schedules: QRCodeSchedule[] = qrCode.schedules || [];
   const [showForm, setShowForm] = useState(false);
   const [editingSchedule, setEditingSchedule] = useState<QRCodeSchedule | null>(null);
   const [formData, setFormData] = useState({
@@ -23,10 +23,6 @@ export default function QRCodeScheduleManager({ qrCode, onUpdate }: Props) {
     priority: 0,
     is_active: true
   });
-
-  useEffect(() => {
-    setSchedules(qrCode.schedules || []);
-  }, [qrCode]);
 
   const resetForm = () => {
     setFormData({

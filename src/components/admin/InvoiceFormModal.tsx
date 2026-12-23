@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { X, Plus, Trash2, Save, Send, AlertCircle, CheckCircle, Download, Gift } from 'lucide-react';
 import { Invoice, supabase } from '../../lib/supabase';
 import {
@@ -104,6 +104,8 @@ function validatePhoneNumber(phone: string): boolean {
   return true;
 }
 
+const dueDateBasisFor = (type: string, date: string, terms: string) => [type, date, terms].join('|');
+
 export default function InvoiceFormModal({
   businessId,
   invoice,
@@ -158,7 +160,7 @@ export default function InvoiceFormModal({
 
   // Box removal and cleanup goes on every new invoice. An existing invoice
   // replaces these with its saved lines when it loads.
-  const [lineItems, setLineItems] = useState<LineItemForm[]>([
+  const [enteredLineItems, setLineItems] = useState<LineItemForm[]>([
     { ...BOX_REMOVAL_LINE_ITEM },
     { item_type: 'labor', description: '', quantity: 1, unit_price: 0, is_taxable: false },
   ]);
@@ -172,28 +174,20 @@ export default function InvoiceFormModal({
 
   // A percentage coupon has no fixed dollar value until there is something to
   // take it off, so its line tracks whatever the other lines currently total.
-  useEffect(() => {
-    if (!coupon || coupon.discount_type !== 'percentage') return;
+  const lineItems = useMemo(() => {
+    if (!coupon || coupon.discount_type !== 'percentage') return enteredLineItems;
 
-    const base = lineItems
+    const index = enteredLineItems.findIndex((item) => item.source === 'coupon');
+    if (index === -1) return enteredLineItems;
+
+    const base = enteredLineItems
       .filter((item) => item.item_type !== 'discount')
       .reduce((sum, item) => sum + item.quantity * item.unit_price, 0);
-    const next = -discountAmount(coupon, base);
 
-    setLineItems((previous) => {
-      const index = previous.findIndex((item) => item.source === 'coupon');
-      if (index === -1) return previous;
-      if (Math.abs(previous[index].unit_price - next) < 0.005) return previous;
-
-      const updated = [...previous];
-      updated[index] = { ...updated[index], unit_price: next };
-      return updated;
-    });
-  }, [lineItems, coupon]);
-
-  useEffect(() => {
-    loadData();
-  }, []);
+    const priced = [...enteredLineItems];
+    priced[index] = { ...priced[index], unit_price: -discountAmount(coupon, base) };
+    return priced;
+  }, [enteredLineItems, coupon]);
 
   useEffect(() => {
     supabase
@@ -233,17 +227,19 @@ export default function InvoiceFormModal({
     setPhoneError('');
   };
 
-  useEffect(() => {
+  // The due date follows the type, date and terms, and stays editable. Loading a
+  // saved invoice marks its own date as worked out already, so one changed by
+  // hand is kept.
+  const dueDateBasis = dueDateBasisFor(invoiceType, invoiceDate, paymentTerms);
+  const [dueDateWorkedOutFor, setDueDateWorkedOutFor] = useState<string | null>(null);
+  if (dueDateWorkedOutFor !== dueDateBasis) {
+    setDueDateWorkedOutFor(dueDateBasis);
     if (!invoiceTypeHasDueDate(invoiceType)) {
       setDueDate('');
-      return;
+    } else if (invoiceDate && paymentTerms !== 'custom') {
+      setDueDate(calculatePaymentTermsDueDate(invoiceDate, paymentTerms));
     }
-
-    if (invoiceDate && paymentTerms !== 'custom') {
-      const calculatedDueDate = calculatePaymentTermsDueDate(invoiceDate, paymentTerms);
-      setDueDate(calculatedDueDate);
-    }
-  }, [invoiceType, invoiceDate, paymentTerms]);
+  }
 
   const loadData = async () => {
     setLoading(true);
@@ -272,6 +268,11 @@ export default function InvoiceFormModal({
           setInvoiceDate(fullInvoice.invoice_date);
           setPaymentTerms(fullInvoice.payment_terms);
           setDueDate(fullInvoice.due_date || '');
+          if (fullInvoice.due_date) {
+            setDueDateWorkedOutFor(
+              dueDateBasisFor(fullInvoice.invoice_type, fullInvoice.invoice_date, fullInvoice.payment_terms),
+            );
+          }
           setTaxRate(fullInvoice.tax_rate);
           setTaxOverride(fullInvoice.tax_override);
           setManualTaxAmount(fullInvoice.tax_amount);
@@ -319,8 +320,8 @@ export default function InvoiceFormModal({
               item_type: 'discount',
               description: couponLineDescription(details.code, details),
               quantity: 1,
-              // A percentage waits for the effect above to price it off the
-              // other lines; a flat amount is already known.
+              // A percentage is priced off the other lines above; a flat amount
+              // is already known.
               unit_price: details.discount_type === 'percentage' ? 0 : -applied.coupon_discount_value,
               is_taxable: false,
               source: 'coupon',
@@ -335,6 +336,12 @@ export default function InvoiceFormModal({
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    void (async () => {
+      await loadData();
+    })();
+  }, []);
 
   const addNewLineItem = () => {
     setLineItems([

@@ -36,43 +36,18 @@ export default function ExpenseFormModal({ isOpen, onClose, onSave, expense, bus
   const [isRecurring, setIsRecurring] = useState(false);
   const [recurrencePattern, setRecurrencePattern] = useState('monthly');
 
-  useEffect(() => {
-    if (isOpen && businessId) {
-      fetchCategories();
-    }
-  }, [isOpen, businessId]);
-
-  useEffect(() => {
-    if (expense) {
-      setExpenseDate(expense.expense_date);
-      setVendorName(expense.vendor_name);
-      setDescription(expense.description);
-      setAmount(expense.amount.toString());
-      setCategoryId(expense.category_id || '');
-      setPaymentMethod(expense.payment_method || '');
-      setConfirmationNumber(expense.confirmation_number || '');
-      setIsTaxDeductible(expense.is_tax_deductible);
-      setDeductibleAmount(expense.deductible_amount?.toString() || '');
-      setNotes(expense.notes || '');
-      setIsRecurring(expense.is_recurring);
-      setRecurrencePattern(expense.recurrence_pattern || 'monthly');
-    } else {
-      resetForm();
-    }
-  }, [expense]);
-
-  useEffect(() => {
-    if (isTaxDeductible && amount) {
-      setDeductibleAmount(amount);
-    } else if (!isTaxDeductible) {
-      setDeductibleAmount('0');
-    }
-  }, [isTaxDeductible, amount]);
-
   const fetchCategories = async () => {
     const cats = await getExpenseCategories(businessId);
     setCategories(cats);
   };
+
+  useEffect(() => {
+    if (isOpen && businessId) {
+      void (async () => {
+        await fetchCategories();
+      })();
+    }
+  }, [isOpen, businessId]);
 
   const resetForm = () => {
     const today = new Date();
@@ -92,6 +67,38 @@ export default function ExpenseFormModal({ isOpen, onClose, onSave, expense, bus
     setReceiptFile(null);
     setIsRecurring(false);
     setRecurrencePattern('monthly');
+  };
+
+  const [filledFrom, setFilledFrom] = useState<BusinessExpense | null>(null);
+  if (filledFrom !== (expense ?? null)) {
+    setFilledFrom(expense ?? null);
+    if (expense) {
+      setExpenseDate(expense.expense_date);
+      setVendorName(expense.vendor_name);
+      setDescription(expense.description);
+      setAmount(expense.amount.toString());
+      setCategoryId(expense.category_id || '');
+      setPaymentMethod(expense.payment_method || '');
+      setConfirmationNumber(expense.confirmation_number || '');
+      setIsTaxDeductible(expense.is_tax_deductible);
+      setDeductibleAmount(expense.deductible_amount?.toString() || '');
+      setNotes(expense.notes || '');
+      setIsRecurring(expense.is_recurring);
+      setRecurrencePattern(expense.recurrence_pattern || 'monthly');
+    } else {
+      resetForm();
+    }
+  }
+
+  const changeAmount = (next: string) => {
+    setAmount(next);
+    if (isTaxDeductible && next) setDeductibleAmount(next);
+  };
+
+  const changeTaxDeductible = (next: boolean) => {
+    setIsTaxDeductible(next);
+    if (!next) setDeductibleAmount('0');
+    else if (amount) setDeductibleAmount(amount);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -219,7 +226,7 @@ export default function ExpenseFormModal({ isOpen, onClose, onSave, expense, bus
                   step="0.01"
                   min="0"
                   value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
+                  onChange={(e) => changeAmount(e.target.value)}
                   className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
                   placeholder="0.00"
                   required
@@ -308,7 +315,7 @@ export default function ExpenseFormModal({ isOpen, onClose, onSave, expense, bus
                 type="checkbox"
                 id="isTaxDeductible"
                 checked={isTaxDeductible}
-                onChange={(e) => setIsTaxDeductible(e.target.checked)}
+                onChange={(e) => changeTaxDeductible(e.target.checked)}
                 className="w-5 h-5 text-emerald-600 border-slate-300 rounded focus:ring-emerald-500 mt-0.5"
               />
               <div className="flex-1">

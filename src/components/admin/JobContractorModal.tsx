@@ -34,32 +34,14 @@ export default function JobContractorModal({
   const [error, setError] = useState<string | null>(null);
   const [showAddContractor, setShowAddContractor] = useState(false);
 
-  const [formData, setFormData] = useState({
-    contractor_id: '',
-    amount_paid: '',
-    work_description: '',
-    payment_date: '',
-    payment_method: '',
-    notes: '',
-  });
-
-  useEffect(() => {
-    loadContractors();
-    loadPaymentMethods();
-  }, [businessId]);
-
-  useEffect(() => {
-    if (assignment) {
-      setFormData({
-        contractor_id: assignment.contractor_id || '',
-        amount_paid: assignment.amount_paid != null ? String(assignment.amount_paid) : '',
-        work_description: assignment.work_description || '',
-        payment_date: assignment.payment_date || '',
-        payment_method: assignment.payment_method || '',
-        notes: assignment.notes || '',
-      });
-    }
-  }, [assignment]);
+  const [formData, setFormData] = useState(() => ({
+    contractor_id: assignment?.contractor_id || '',
+    amount_paid: assignment?.amount_paid != null ? String(assignment.amount_paid) : '',
+    work_description: assignment?.work_description || '',
+    payment_date: assignment?.payment_date || '',
+    payment_method: assignment?.payment_method || '',
+    notes: assignment?.notes || '',
+  }));
 
   const loadContractors = async () => {
     const data = await getContractors(businessId);
@@ -75,6 +57,12 @@ export default function JobContractorModal({
       .order('display_order');
     if (data) setPaymentMethods(data.map((m) => m.method_name));
   };
+
+  useEffect(() => {
+    void (async () => {
+      await Promise.all([loadContractors(), loadPaymentMethods()]);
+    })();
+  }, [businessId]);
 
   const handleSave = async () => {
     if (!formData.contractor_id) {

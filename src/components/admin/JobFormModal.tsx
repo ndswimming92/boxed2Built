@@ -66,15 +66,17 @@ export default function JobFormModal({ job, businessId, onClose, onSave, initial
     is_free: false,
   });
 
-  useEffect(() => {
-    fetchDropdownData();
+  const applyWorkLocationFrom = (source: Partial<Job>) => {
+    const serviceAddress = normalizeAddress(source.service_address);
+    setWorkLocationMode(serviceAddress ? 'different' : 'same');
+    setServiceAddressDraft(serviceAddress || '');
+  };
 
-    fetchOrganizationId()
-      .then((orgId) => setOrganizationId(orgId))
-      .catch((err) => {
-        console.error('Error fetching business organization:', err);
-      });
-
+  // Fill the form from the job being edited, or from whatever the new one is
+  // being made from.
+  const [filledFrom, setFilledFrom] = useState<{ job: Job | null; initialData?: Partial<Job> }>({ job: null });
+  if (filledFrom.job !== job || filledFrom.initialData !== initialData) {
+    setFilledFrom({ job, initialData });
     if (job) {
       setFormData(job);
       applyWorkLocationFrom(job);
@@ -82,7 +84,18 @@ export default function JobFormModal({ job, businessId, onClose, onSave, initial
       setFormData(prev => ({ ...prev, ...initialData }));
       applyWorkLocationFrom(initialData);
     }
-  }, [job, initialData, businessId]);
+  }
+
+  // With no client picked and nothing to match on, there is no profile to show.
+  if (
+    linkedClient &&
+    organizationId &&
+    !formData.client_id &&
+    !formData.client_email?.trim() &&
+    !formData.client_phone?.trim()
+  ) {
+    setLinkedClient(null);
+  }
 
   // The client profile attached to the job is the source of truth for the customer address.
   // Runs for every way the form arrives at a linked client — an existing job, a copy, an
@@ -111,46 +124,6 @@ export default function JobFormModal({ job, businessId, onClose, onSave, initial
       cancelled = true;
     };
   }, [formData.client_id, linkedClient?.id]);
-
-  // A job with no client picked isn't linked to a profile yet, so match on what has been
-  // typed so far and carry that profile's address over. Saving re-runs the same matching in
-  // the database. A client chosen from the picker is an explicit answer and is never
-  // second-guessed from what the contact fields happen to say.
-  useEffect(() => {
-    if (formData.client_id || !organizationId) return;
-
-    const email = formData.client_email?.trim() || '';
-    const phone = formData.client_phone?.trim() || '';
-
-    if (!email && !phone) {
-      setLinkedClient(null);
-      return;
-    }
-
-    let cancelled = false;
-    const timer = setTimeout(async () => {
-      const match = await findClientByContact(organizationId, email, phone);
-      if (cancelled) return;
-
-      setLinkedClient(match);
-
-      const profileAddress = normalizeAddress(match?.address);
-      if (profileAddress) {
-        setFormData(prev => (normalizeAddress(prev.client_address) ? prev : { ...prev, client_address: profileAddress }));
-      }
-    }, 400);
-
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [formData.client_email, formData.client_phone, formData.client_id, organizationId]);
-
-  const applyWorkLocationFrom = (source: Partial<Job>) => {
-    const serviceAddress = normalizeAddress(source.service_address);
-    setWorkLocationMode(serviceAddress ? 'different' : 'same');
-    setServiceAddressDraft(serviceAddress || '');
-  };
 
   const findClientByContact = async (
     orgId: string,
@@ -304,6 +277,18 @@ export default function JobFormModal({ job, businessId, onClose, onSave, initial
     return orgData?.id ?? null;
   };
 
+  useEffect(() => {
+    void (async () => {
+      await fetchDropdownData();
+    })();
+
+    fetchOrganizationId()
+      .then((orgId) => setOrganizationId(orgId))
+      .catch((err) => {
+        console.error('Error fetching business organization:', err);
+      });
+  }, [job, initialData, businessId]);
+
   // "Same as client address" is stored as a null service address so the work location keeps
   // following the client profile instead of holding a copy that goes stale.
   const buildJobPayload = (): Partial<Job> => ({
@@ -415,6 +400,37 @@ export default function JobFormModal({ job, businessId, onClose, onSave, initial
 
   const clientAddress = normalizeAddress(formData.client_address);
   const profileAddress = normalizeAddress(linkedClient?.address);
+
+  // A job with no client picked isn't linked to a profile yet, so match on what has been
+  // typed so far and carry that profile's address over. Saving re-runs the same matching in
+  // the database. A client chosen from the picker is an explicit answer and is never
+  // second-guessed from what the contact fields happen to say.
+  useEffect(() => {
+    if (formData.client_id || !organizationId) return;
+
+    const email = formData.client_email?.trim() || '';
+    const phone = formData.client_phone?.trim() || '';
+
+    if (!email && !phone) return;
+
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      const match = await findClientByContact(organizationId, email, phone);
+      if (cancelled) return;
+
+      setLinkedClient(match);
+
+      const profileAddress = normalizeAddress(match?.address);
+      if (profileAddress) {
+        setFormData(prev => (normalizeAddress(prev.client_address) ? prev : { ...prev, client_address: profileAddress }));
+      }
+    }, 400);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [formData.client_email, formData.client_phone, formData.client_id, organizationId]);
   const canPullProfileAddress = Boolean(profileAddress && !isSameAddress(profileAddress, clientAddress));
   const workAddress = workLocationMode === 'different' ? normalizeAddress(serviceAddressDraft) : clientAddress;
 

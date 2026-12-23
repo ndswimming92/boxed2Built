@@ -55,19 +55,18 @@ export default function TravelEstimateCard({
     if (!workAddress) return;
 
     let cancelled = false;
-    setLoading(true);
-    setError(null);
-
-    loadEstimate()
-      .then((result) => {
+    void (async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const result = await loadEstimate();
         if (!cancelled) setEstimate(result);
-      })
-      .catch((err: unknown) => {
+      } catch (err: unknown) {
         if (!cancelled) setError(err instanceof Error ? err.message : 'Drive time lookup failed');
-      })
-      .finally(() => {
+      } finally {
         if (!cancelled) setLoading(false);
-      });
+      }
+    })();
 
     // A card that collapses mid-flight must not write into an unmounted card.
     return () => {

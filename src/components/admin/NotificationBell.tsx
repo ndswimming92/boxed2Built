@@ -43,7 +43,9 @@ export default function NotificationBell() {
   };
 
   useEffect(() => {
-    load();
+    void (async () => {
+      await load();
+    })();
   }, []);
 
   // The live channel below drops silently on a sleeping tab or a flaky

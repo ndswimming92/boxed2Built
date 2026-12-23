@@ -42,13 +42,19 @@ export default function YoutubeVideoPanel({ videoId, days, onClose }: Props) {
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
-    setError(null);
-    setData(null);
-    getYoutubeVideoMetrics(videoId, days)
-      .then((d) => { if (!cancelled) setData(d); })
-      .catch((e) => { if (!cancelled) setError(e instanceof Error ? e.message : 'Failed to load video stats.'); })
-      .finally(() => { if (!cancelled) setLoading(false); });
+    void (async () => {
+      setLoading(true);
+      setError(null);
+      setData(null);
+      try {
+        const metrics = await getYoutubeVideoMetrics(videoId, days);
+        if (!cancelled) setData(metrics);
+      } catch (e) {
+        if (!cancelled) setError(e instanceof Error ? e.message : 'Failed to load video stats.');
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
     return () => { cancelled = true; };
   }, [videoId, days]);
 
