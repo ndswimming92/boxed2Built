@@ -30,11 +30,17 @@ const SALES = [sale('1', 'Sofa sale'), sale('2', 'Bed sale')];
 const cards = (page: Page) => page.locator('[data-news-card] h2');
 const open = (page: Page) => page.goto('/tests/harness/news-public.html');
 
-/** Answers feed requests, failing whenever `failure` says to. Returns the request count. */
+/**
+ * Answers feed requests, failing whenever `failure` says to. The page asks for
+ * today's items on their own alongside the rest of the feed; there are none
+ * today, and only the rest of the feed fails and is counted.
+ */
 async function stubFeed(page: Page, failure: () => { status: number } | null) {
   const hits = { count: 0 };
   await page.route('**/rest/v1/rpc/news_sale_filter_options*', (route) => route.fulfill({ json: [] }));
   await page.route('**/rest/v1/news_items*', (route) => {
+    const published = new URL(route.request().url()).searchParams.get('published_at');
+    if (published?.startsWith('gte.')) return route.fulfill({ json: [] });
     hits.count += 1;
     const failed = failure();
     if (failed) return route.fulfill({ status: failed.status, json: { message: 'no' } });
