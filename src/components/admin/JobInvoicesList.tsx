@@ -2,14 +2,14 @@ import { useState, useEffect } from 'react';
 import { FileText, Download, ExternalLink, Unlink, ChevronDown, ChevronUp } from 'lucide-react';
 import { Invoice } from '../../lib/supabase';
 import { getInvoicesByJob, detachInvoiceFromJob, getInvoice } from '../../services/invoiceService';
-import { downloadInvoicePDF } from '../../utils/invoicePDFGenerator';
+import { downloadInvoicePDF, type InvoiceBusinessInfo } from '../../utils/invoicePDFGenerator';
 import { usePrivacyMode } from '../../contexts/PrivacyModeContext';
 import { invoiceLabels } from '../../utils/invoiceLabels';
 import { formatDate } from '../../utils/jobCalculations';
 
 interface JobInvoicesListProps {
   jobId: string;
-  businessInfo: any;
+  businessInfo: InvoiceBusinessInfo;
   onInvoiceDetached: () => void;
 }
 
@@ -30,9 +30,9 @@ export default function JobInvoicesList({ jobId, businessInfo, onInvoiceDetached
       setError(null);
       const data = await getInvoicesByJob(jobId);
       setInvoices(data);
-    } catch (err: any) {
+    } catch (err) {
       console.error('Error fetching job invoices:', err);
-      setError(err.message || 'Failed to load invoices');
+      setError((err as Error).message || 'Failed to load invoices');
     } finally {
       setLoading(false);
     }
@@ -49,9 +49,9 @@ export default function JobInvoicesList({ jobId, businessInfo, onInvoiceDetached
       await detachInvoiceFromJob(invoiceId);
       await fetchInvoices();
       onInvoiceDetached();
-    } catch (err: any) {
+    } catch (err) {
       console.error('Error detaching invoice:', err);
-      alert(err.message || 'Failed to detach invoice');
+      alert((err as Error).message || 'Failed to detach invoice');
     }
   };
 
@@ -61,7 +61,7 @@ export default function JobInvoicesList({ jobId, businessInfo, onInvoiceDetached
       if (fullInvoice && businessInfo) {
         await downloadInvoicePDF(fullInvoice, businessInfo);
       }
-    } catch (err: any) {
+    } catch (err) {
       console.error('Error downloading PDF:', err);
       alert('Failed to download PDF. Please try again.');
     }

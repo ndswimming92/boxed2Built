@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase';
+import { containsAny } from '../utils/searchFilter';
 import type { Goal } from '../lib/supabase';
 import { logAction } from './auditLogService';
 import { isCheckboxGoal, toISODate } from '../lib/goalHelpers';
@@ -41,7 +42,7 @@ export async function getGoals(businessId: string, filters?: GoalFilters): Promi
   }
 
   if (filters?.searchQuery) {
-    query = query.or(`title.ilike.%${filters.searchQuery}%,description.ilike.%${filters.searchQuery}%`);
+    query = query.or(containsAny(['title', 'description'], filters.searchQuery));
   }
 
   const { data, error } = await query;

@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase';
+import { containsAny } from '../utils/searchFilter';
 import {
   generateUniqueFileName,
   normalizeImageFile,
@@ -339,9 +340,7 @@ export async function listOrders(options?: {
 
   const search = options?.search?.trim();
   if (search) {
-    query = query.or(
-      `order_number.ilike.%${search}%,customer_name.ilike.%${search}%,customer_email.ilike.%${search}%`,
-    );
+    query = query.or(containsAny(['order_number', 'customer_name', 'customer_email'], search));
   }
 
   const { data, error } = await query;

@@ -19,6 +19,7 @@ import {
 import { Booking, BookingStatus } from '../../lib/supabase';
 import { getDirectionsUrl } from '../../utils/jobAddress';
 import { getBookingTravelEstimate } from '../../services/jobTravelService';
+import CustomerPhoto from '../../components/CustomerPhoto';
 import TravelEstimateCard from '../../components/admin/TravelEstimateCard';
 import {
   confirmBooking,
@@ -26,7 +27,6 @@ import {
   formatDateLabel,
   formatDurationLabel,
   formatTimeLabel,
-  getBookingPhotoUrl,
   getBookings,
   toDateKey,
 } from '../../services/bookingService';
@@ -348,20 +348,13 @@ function BookingRow({
           {booking.photo_paths.length > 0 && (
             <div className="mt-3 flex flex-wrap gap-2">
               {booking.photo_paths.map((path) => (
-                <a
+                <CustomerPhoto
                   key={path}
-                  href={getBookingPhotoUrl(path)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block w-16 h-16 rounded-lg overflow-hidden border border-slate-200 hover:border-emerald-400 transition-colors"
-                >
-                  <img
-                    src={getBookingPhotoUrl(path)}
-                    alt="Furniture the customer attached"
-                    loading="lazy"
-                    className="w-full h-full object-cover"
-                  />
-                </a>
+                  path={path}
+                  alt="Furniture the customer attached"
+                  linkClassName="block w-16 h-16 rounded-lg overflow-hidden border border-slate-200 hover:border-emerald-400 transition-colors"
+                  imageClassName="w-full h-full object-cover"
+                />
               ))}
             </div>
           )}

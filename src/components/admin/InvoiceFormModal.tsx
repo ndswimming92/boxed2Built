@@ -347,7 +347,7 @@ export default function InvoiceFormModal({
     setLineItems(lineItems.filter((_, i) => i !== index));
   };
 
-  const updateLineItemField = (index: number, field: keyof LineItemForm, value: any) => {
+  const updateLineItemField = (index: number, field: keyof LineItemForm, value: LineItemForm[keyof LineItemForm]) => {
     const updated = [...lineItems];
     updated[index] = { ...updated[index], [field]: value };
 
@@ -642,7 +642,7 @@ export default function InvoiceFormModal({
                   <label className="block text-sm font-medium text-slate-700 mb-2">Invoice Type</label>
                   <select name="invoiceType"
                     value={invoiceType}
-                    onChange={(e) => setInvoiceType(e.target.value as any)}
+                    onChange={(e) => setInvoiceType(e.target.value as typeof invoiceType)}
                     className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
                   >
                     {INVOICE_TYPES.map((type) => (

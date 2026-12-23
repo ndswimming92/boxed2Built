@@ -486,7 +486,7 @@ export default function GalleryItemModal({ businessId, item, onSave, onCancel }:
               <FormField label="Category *" required>
                 <select name="category"
                   value={formData.category}
-                  onChange={(e) => setFormData({ ...formData, category: e.target.value as any })}
+                  onChange={(e) => setFormData({ ...formData, category: e.target.value as GalleryItem['category'] })}
                   className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
                 >
                   <option value="completed-work">Completed Work</option>

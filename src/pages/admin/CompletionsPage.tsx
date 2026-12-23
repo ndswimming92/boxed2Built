@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { supabase, JobCompletion } from '../../lib/supabase';
+import { supabase, Job, JobCompletion } from '../../lib/supabase';
 import { CheckCircle2, Star, Eye, Calendar, User, DollarSign, Search, Filter, X, Image as ImageIcon, Download, Share2, ExternalLink, Plus, Loader2 } from 'lucide-react';
 import { downloadPhoto, sharePhoto, openPhotoInNewTab, isIOS, canShare } from '../../utils/photoDownload';
+import { containsAny, phonePattern } from '../../utils/searchFilter';
 import { optimizeImage, validateImageFile, snapshotFileToMemory, normalizeImageFile } from '../../utils/imageOptimizationUpload';
 
 const MAX_COMPLETION_PHOTOS = 10;
@@ -9,8 +10,14 @@ const MAX_COMPLETION_PHOTOS = 10;
 const PAGE_SIZE = 25;
 const SEARCH_DEBOUNCE_MS = 300;
 
+type CompletionRow = JobCompletion & {
+  /** Only the list query asks for it. */
+  photo_count?: number;
+  job: Pick<Job, 'client_phone' | 'final_price' | 'payment_date' | 'job_type'> | null;
+};
+
 export default function CompletionsPage() {
-  const [completions, setCompletions] = useState<(JobCompletion & { job: any })[]>([]);
+  const [completions, setCompletions] = useState<CompletionRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [detailLoading, setDetailLoading] = useState(false);
@@ -21,12 +28,12 @@ export default function CompletionsPage() {
   const [hasMore, setHasMore] = useState(false);
   const [totalCount, setTotalCount] = useState(0);
   const [showFilters, setShowFilters] = useState(false);
-  const [selectedCompletion, setSelectedCompletion] = useState<(JobCompletion & { job: any }) | null>(null);
-  const [selectedCompletionDetail, setSelectedCompletionDetail] = useState<(JobCompletion & { job: any }) | null>(null);
+  const [selectedCompletion, setSelectedCompletion] = useState<CompletionRow | null>(null);
+  const [selectedCompletionDetail, setSelectedCompletionDetail] = useState<CompletionRow | null>(null);
   const [addingPhotos, setAddingPhotos] = useState(false);
   const [photoError, setPhotoError] = useState<string | null>(null);
   const completionPhotoInputRef = useRef<HTMLInputElement>(null);
-  const detailCache = useRef<Map<string, JobCompletion & { job: any }>>(new Map());
+  const detailCache = useRef<Map<string, CompletionRow>>(new Map());
 
   const fetchData = useCallback(async (
     targetPage: number,
@@ -44,6 +51,10 @@ export default function CompletionsPage() {
     }
 
     try {
+      const trimmedSearchTerm = activeSearchTerm.trim();
+      // The phone number is on the job. !inner keeps only completions whose job
+      // matches, so the count and "Load more" stay right however many there are.
+      const phone = phonePattern(trimmedSearchTerm);
       let query = supabase
         .from('job_completions')
         .select(`
@@ -55,7 +66,7 @@ export default function CompletionsPage() {
           completion_checklist,
           photo_count,
           job_id,
-          job:jobs!job_id (
+          job:jobs!job_id${phone ? '!inner' : ''} (
             client_phone,
             final_price,
             payment_date,
@@ -65,9 +76,10 @@ export default function CompletionsPage() {
         .order('completed_at', { ascending: false })
         .range(start, end);
 
-      const trimmedSearchTerm = activeSearchTerm.trim();
       if (trimmedSearchTerm) {
-        query = query.or(`customer_name.ilike.%${trimmedSearchTerm}%,jobs.client_phone.ilike.%${trimmedSearchTerm}%`);
+        query = phone
+          ? query.filter('job.client_phone', 'match', phone)
+          : query.or(containsAny(['customer_name'], trimmedSearchTerm));
       }
 
       if (activeSatisfactionFilter === 'satisfied') {
@@ -92,9 +104,9 @@ export default function CompletionsPage() {
 
       if (data) {
         if (reset) {
-          setCompletions(data as unknown as (JobCompletion & { job: unknown })[]);
+          setCompletions(data as unknown as CompletionRow[]);
         } else {
-          setCompletions(prev => [...prev, ...(data as unknown as (JobCompletion & { job: unknown })[])]);
+          setCompletions(prev => [...prev, ...(data as unknown as CompletionRow[])]);
         }
       } else if (reset) {
         setCompletions([]);
@@ -180,8 +192,9 @@ export default function CompletionsPage() {
         }
 
         if (data) {
-          detailCache.current.set(data.id, data);
-          setSelectedCompletionDetail(data);
+          const detail = data as unknown as CompletionRow;
+          detailCache.current.set(detail.id, detail);
+          setSelectedCompletionDetail(detail);
         }
       } catch (error) {
         console.error('Error fetching completion detail:', error);
@@ -209,22 +222,22 @@ export default function CompletionsPage() {
     });
   };
 
-  const getCheckedCount = (checklist: any) => {
+  const getCheckedCount = (checklist: unknown) => {
     if (!Array.isArray(checklist)) return { checked: 0, total: 0 };
     return {
-      checked: checklist.filter((item: any) => item.checked).length,
+      checked: checklist.filter((item) => item.checked).length,
       total: checklist.length,
     };
   };
 
-  const handleDownloadPhoto = (photoUrl: string, completion: JobCompletion & { job: any }, index: number) => {
+  const handleDownloadPhoto = (photoUrl: string, completion: CompletionRow, index: number) => {
     const timestamp = new Date(completion.completed_at).toISOString().split('T')[0];
     const sanitizedClientName = (completion.customer_name || 'customer').replace(/[^a-zA-Z0-9]/g, '-');
     const filename = `job-completion-${sanitizedClientName}-${timestamp}-photo-${index + 1}.jpg`;
     downloadPhoto(photoUrl, filename);
   };
 
-  const handleSharePhoto = async (photoUrl: string, completion: JobCompletion & { job: any }, index: number) => {
+  const handleSharePhoto = async (photoUrl: string, completion: CompletionRow, index: number) => {
     const timestamp = new Date(completion.completed_at).toISOString().split('T')[0];
     const sanitizedClientName = (completion.customer_name || 'customer').replace(/[^a-zA-Z0-9]/g, '-');
     const filename = `job-completion-${sanitizedClientName}-${timestamp}-photo-${index + 1}.jpg`;
@@ -297,7 +310,7 @@ export default function CompletionsPage() {
       // photo_count is a generated column DB-side; mirror it locally so the
       // list badge updates without a refetch.
       setCompletions(prev =>
-        prev.map(c => (c.id === target.id ? { ...c, photo_count: updatedPhotos.length } as any : c))
+        prev.map(c => (c.id === target.id ? { ...c, photo_count: updatedPhotos.length } : c))
       );
 
       if (skipped > 0) {
@@ -305,16 +318,16 @@ export default function CompletionsPage() {
           `Added ${toProcess.length} photo${toProcess.length === 1 ? '' : 's'}. ${skipped} skipped — limit is ${MAX_COMPLETION_PHOTOS}.`
         );
       }
-    } catch (err: any) {
+    } catch (err) {
       console.error('Error adding completion photos:', err);
-      setPhotoError(err?.message || 'Failed to add photos. Please try again.');
+      setPhotoError((err as Error | null)?.message || 'Failed to add photos. Please try again.');
     } finally {
       setAddingPhotos(false);
       input.value = '';
     }
   };
 
-  const handleDownloadAllPhotos = (completion: JobCompletion & { job: any }) => {
+  const handleDownloadAllPhotos = (completion: CompletionRow) => {
     if (!completion.completion_photos || completion.completion_photos.length === 0) return;
 
     const timestamp = new Date(completion.completed_at).toISOString().split('T')[0];
@@ -375,7 +388,7 @@ export default function CompletionsPage() {
             <label className="block text-sm font-medium text-slate-700 mb-2">Customer Satisfaction</label>
             <select name="satisfactionFilter"
               value={satisfactionFilter}
-              onChange={(e) => setSatisfactionFilter(e.target.value as any)}
+              onChange={(e) => setSatisfactionFilter(e.target.value as typeof satisfactionFilter)}
               className="w-full md:w-64 px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500"
             >
               <option value="all">All Completions</option>
@@ -509,7 +522,7 @@ export default function CompletionsPage() {
                     <p className="text-xs font-medium text-slate-500 mb-1">Photos</p>
                     <p className="text-sm font-semibold text-slate-900 flex items-center gap-1">
                       <ImageIcon className="w-4 h-4" />
-                      {(completion as any).photo_count ?? 0}
+                      {completion.photo_count ?? 0}
                     </p>
                   </div>
                   <div>
@@ -615,7 +628,7 @@ export default function CompletionsPage() {
                     Completion Checklist
                   </h3>
                   <div className="space-y-2">
-                    {modalCompletion.completion_checklist.map((item: any, index: number) => (
+                    {modalCompletion.completion_checklist.map((item, index) => (
                       <div key={index} className="flex items-center gap-3 p-3 bg-slate-50 rounded-lg">
                         <CheckCircle2 className={`w-5 h-5 ${item.checked ? 'text-emerald-600' : 'text-slate-300'}`} />
                         <span className={`text-sm ${item.checked ? 'text-slate-900' : 'text-slate-500'}`}>

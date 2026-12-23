@@ -10,20 +10,22 @@ interface ConfirmationModalProps {
   isOpen: boolean;
   onClose: () => void;
   confirmationCode: string;
-  requestData: {
-    clientName: string;
-    clientEmail: string;
-    clientPhone?: string;
-    furnitureType: string;
-    pieces: number;
-    preferredDate?: string;
-    preferredTimeSlot?: string;
-    notes?: string;
-    userCity?: string;
-    estimatedPrice?: string;
-    estimatedTime?: string;
-    submissionDate: string;
-  };
+  requestData: ConfirmationRequestData;
+}
+
+export interface ConfirmationRequestData {
+  clientName: string;
+  clientEmail: string;
+  clientPhone?: string;
+  furnitureType: string;
+  pieces: number;
+  preferredDate?: string;
+  preferredTimeSlot?: string;
+  notes?: string;
+  userCity?: string;
+  estimatedPrice?: string;
+  estimatedTime?: string;
+  submissionDate: string;
 }
 
 // Marketing register shared with ContactForm: cream page, navy ink, amber accent.

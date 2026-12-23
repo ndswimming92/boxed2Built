@@ -61,7 +61,7 @@ export default function BatchImageDetailsForm({
   const [analyzingIndex, setAnalyzingIndex] = useState<number | null>(null);
 
   const [commonValues, setCommonValues] = useState({
-    category: 'completed-work' as const,
+    category: 'completed-work' as ImageDetail['category'],
     date: new Date().toISOString().split('T')[0],
     location: 'Spring Hill, TN',
     purpose: 'both' as GalleryPurpose,
@@ -220,7 +220,7 @@ export default function BatchImageDetailsForm({
                 <select name="category"
                   value={commonValues.category}
                   onChange={(e) =>
-                    setCommonValues((prev) => ({ ...prev, category: e.target.value as any }))
+                    setCommonValues((prev) => ({ ...prev, category: e.target.value as ImageDetail['category'] }))
                   }
                   className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
                 >

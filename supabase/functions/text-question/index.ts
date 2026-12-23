@@ -36,6 +36,8 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 
 const clip = (value: unknown, max: number): string =>
+  // Stripping control characters is the point here.
+  // eslint-disable-next-line no-control-regex
   typeof value === 'string' ? value.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, max) : '';
 
 Deno.serve(async (req) => {

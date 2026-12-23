@@ -151,11 +151,12 @@ export const validateForm = (formData: Record<string, string>): Record<string, s
 // Smart field suggestions
 export const getFieldSuggestions = (field: string, value: string): string[] => {
   switch (field) {
-    case 'furnitureType':
+    case 'furnitureType': {
       const types = ['Chair', 'Table', 'Bed', 'Dresser', 'Bookshelf', 'IKEA', 'Multiple'];
       return types.filter(type => 
         type.toLowerCase().includes(value.toLowerCase())
       ).slice(0, 3);
+    }
     
     case 'email':
       if (value.includes('@') && !value.includes('.')) {

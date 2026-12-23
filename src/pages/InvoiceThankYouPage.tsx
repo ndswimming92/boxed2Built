@@ -65,6 +65,7 @@ export default function InvoiceThankYouPage() {
         setBranding(biz);
       }
     } catch {
+      // The page shows its own message when there is no invoice.
     } finally {
       setLoading(false);
     }

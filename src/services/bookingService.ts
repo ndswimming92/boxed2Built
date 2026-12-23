@@ -9,6 +9,7 @@ import {
   BookingSlot,
   BookingStatus,
 } from '../lib/supabase';
+import { containsAny } from '../utils/searchFilter';
 
 /**
  * Bookings never read `jobs`, `booking_settings` or each other directly — the
@@ -213,11 +214,6 @@ export async function uploadBookingPhotos(businessKey: string, files: File[]): P
   return paths;
 }
 
-export function getBookingPhotoUrl(path: string): string {
-  const { data } = supabase.storage.from(FURNITURE_PHOTO_BUCKET).getPublicUrl(path);
-  return data.publicUrl;
-}
-
 // ── Admin: settings ──────────────────────────────────────────────────────────
 
 export async function getBookingSettings(businessId: string): Promise<BookingSettings | null> {
@@ -407,10 +403,7 @@ export async function getBookings(filters: BookingFilters = {}): Promise<Booking
   if (filters.toDate) query = query.lte('booking_date', filters.toDate);
 
   if (filters.searchTerm) {
-    const term = `%${filters.searchTerm}%`;
-    query = query.or(
-      `customer_name.ilike.${term},customer_email.ilike.${term},reference.ilike.${term}`,
-    );
+    query = query.or(containsAny(['customer_name', 'customer_email', 'reference'], filters.searchTerm));
   }
 
   const { data, error } = await query;

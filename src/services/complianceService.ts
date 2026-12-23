@@ -1,6 +1,6 @@
 import { supabase } from '../lib/supabase';
 import { logAction } from './auditLogService';
-import type { ComplianceFacts, ItemRecord, ItemStatus } from '../types/compliance';
+import type { ComplianceFacts, ItemRecord } from '../types/compliance';
 
 /** The live checks. The database refuses anyone who is not an owner. */
 export async function getComplianceFacts(organizationId: string): Promise<ComplianceFacts> {
@@ -25,14 +25,18 @@ export async function getComplianceItems(organizationId: string): Promise<ItemRe
   return (data || []) as ItemRecord[];
 }
 
+/** What to save. Anything left out keeps the value the database has now. */
+export type ItemChanges = Partial<Pick<ItemRecord, 'status' | 'note' | 'confirmed_at'>>;
+
 /**
- * Save one checklist item. Each change also goes to the activity log, which is
+ * Save one checklist item. Only the changed columns are sent, so a page that
+ * has been open a while cannot undo a newer edit to the others. Each change also goes to the activity log, which is
  * the dated record an auditor would ask for.
  */
 export async function saveComplianceItem(
   organizationId: string,
   item: { key: string; title: string },
-  changes: { status: ItemStatus; note: string | null; confirmed_at: string | null },
+  changes: ItemChanges,
   previous: ItemRecord | undefined,
 ): Promise<ItemRecord> {
   const { data, error } = await supabase
@@ -50,15 +54,15 @@ export async function saveComplianceItem(
   }
 
   const saved = data as ItemRecord;
+  const columns = Object.keys(changes) as Array<keyof ItemChanges>;
   await logAction({
     actionType: previous ? 'UPDATE' : 'CREATE',
     tableName: 'compliance_item_status',
     recordId: saved.id,
     recordIdentifier: item.title,
-    oldValues: previous
-      ? { status: previous.status, note: previous.note, confirmed_at: previous.confirmed_at }
-      : null,
+    oldValues: previous ? Object.fromEntries(columns.map((column) => [column, previous[column]])) : null,
     newValues: { ...changes },
+    organizationId,
   });
   return saved;
 }

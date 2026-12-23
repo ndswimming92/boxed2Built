@@ -48,6 +48,9 @@ verify_jwt = false
 [functions.redeem-gift-card]
 verify_jwt = false
 
+[functions.get-request-photo]
+verify_jwt = false
+
 [functions.sales-subscription]
 verify_jwt = false
 
