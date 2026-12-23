@@ -97,7 +97,9 @@ export default function PortalNotificationsPage() {
   }, [filter, navigate]);
 
   useEffect(() => {
-    void loadNotifications(0, false);
+    void (async () => {
+      await loadNotifications(0, false);
+    })();
   }, [loadNotifications]);
 
   useEffect(() => {

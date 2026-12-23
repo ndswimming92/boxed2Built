@@ -61,7 +61,9 @@ const ModelStudioPage: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    load();
+    void (async () => {
+      await load();
+    })();
   }, [load]);
 
   const filtered = useMemo(() => {

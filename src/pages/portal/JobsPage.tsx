@@ -54,7 +54,9 @@ export default function PortalJobsPage() {
   }, [navigate]);
 
   useEffect(() => {
-    void loadJobs(0);
+    void (async () => {
+      await loadJobs(0);
+    })();
   }, [loadJobs]);
 
   useEffect(() => {

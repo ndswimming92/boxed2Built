@@ -122,7 +122,9 @@ export default function ScheduledEmailsPage() {
   }, []);
 
   useEffect(() => {
-    fetchRows();
+    void (async () => {
+      await fetchRows();
+    })();
   }, [fetchRows]);
 
   const filtered = useMemo(() => {

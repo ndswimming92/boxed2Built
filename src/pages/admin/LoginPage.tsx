@@ -1,9 +1,22 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
+import { useHydrated } from '../../hooks/useHydrated';
 import { Lock, Mail, AlertCircle, KeyRound } from 'lucide-react';
 import { isPasskeySupported } from '../../services/passkeyService';
 import { readAdminReturnPath } from '../../utils/adminReturnPath';
+
+/** What to tell someone Google or an email link sent back here without signing in. */
+const describeReturnError = (params: URLSearchParams): string => {
+  const errorDescription = params.get('error_description');
+  const errorCode = params.get('error_code');
+  const error = params.get('error');
+
+  if (errorDescription) return decodeURIComponent(errorDescription);
+  if (error) return `Authentication error: ${error}${errorCode ? ` (${errorCode})` : ''}`;
+  if (errorCode) return 'Authentication failed. Please try again.';
+  return '';
+};
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -12,16 +25,23 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [searchParams] = useSearchParams();
-  const [passkeysAvailable, setPasskeysAvailable] = useState(false);
   const { signIn, signInWithGoogle, signInWithPasskeyForAdmin, user, getHomeRouteForUser } = useAuth();
   const navigate = useNavigate();
 
-  // Feature-detect after mount, never during render: these admin routes are
-  // prerendered, and vite-react-ssg's mocked DOM would otherwise answer for a
-  // browser that is not there.
-  useEffect(() => {
-    setPasskeysAvailable(isPasskeySupported());
-  }, []);
+  // Feature-detect once the page is live, never during the prerender pass:
+  // vite-react-ssg's mocked DOM would otherwise answer for a browser that is
+  // not there.
+  const hydrated = useHydrated();
+  const passkeysAvailable = hydrated && isPasskeySupported();
+
+  // Each address this page is reached at is read once, so a message cleared by
+  // trying again stays cleared.
+  const [readAddress, setReadAddress] = useState<string | null>(null);
+  if (hydrated && readAddress !== searchParams.toString()) {
+    setReadAddress(searchParams.toString());
+    const returnError = describeReturnError(searchParams);
+    if (returnError) setError(returnError);
+  }
 
   useEffect(() => {
     if (user) {
@@ -35,14 +55,6 @@ export default function LoginPage() {
     const errorDescription = searchParams.get('error_description');
     const errorCode = searchParams.get('error_code');
     const error = searchParams.get('error');
-
-    if (errorDescription) {
-      setError(decodeURIComponent(errorDescription));
-    } else if (error) {
-      setError(`Authentication error: ${error}${errorCode ? ` (${errorCode})` : ''}`);
-    } else if (errorCode) {
-      setError('Authentication failed. Please try again.');
-    }
 
     // Log all URL parameters for debugging
     if (errorDescription || error || errorCode) {

@@ -33,10 +33,6 @@ export default function QRCodeDetailPage() {
   const [analytics, setAnalytics] = useState<ScanAnalytics | null>(null);
   const [dateRange, setDateRange] = useState<'7' | '30' | '90' | 'all'>('30');
 
-  useEffect(() => {
-    fetchData();
-  }, [id, dateRange]);
-
   const fetchData = async () => {
     if (!id) return;
 
@@ -66,6 +62,12 @@ export default function QRCodeDetailPage() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    void (async () => {
+      await fetchData();
+    })();
+  }, [id, dateRange]);
 
   const handleExportCSV = async () => {
     if (!id) return;

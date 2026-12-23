@@ -65,7 +65,9 @@ const StoreProductsPage: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    load();
+    void (async () => {
+      await load();
+    })();
   }, [load]);
 
   const categories = useMemo(

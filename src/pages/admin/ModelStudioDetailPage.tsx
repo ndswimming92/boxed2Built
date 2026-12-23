@@ -135,7 +135,9 @@ const ModelStudioDetailPage: React.FC = () => {
   }, [id, applyVersion]);
 
   useEffect(() => {
-    load();
+    void (async () => {
+      await load();
+    })();
   }, [load]);
 
   /** Compiles locally. No Claude call, so sliders are free to drag. */
@@ -407,7 +409,9 @@ const ModelStudioDetailPage: React.FC = () => {
   useEffect(() => {
     if (!autostart || loading || !model || generating || source) return;
     setSearchParams({}, { replace: true });
-    runGeneration('create', model.prompt);
+    void (async () => {
+      await runGeneration('create', model.prompt);
+    })();
     // runGeneration is stable enough for this one-shot; re-running on identity
     // changes would fire a second paid generation.
     // eslint-disable-next-line react-hooks/exhaustive-deps

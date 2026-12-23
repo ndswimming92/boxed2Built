@@ -113,3 +113,79 @@ for (const [query, shown] of [
     await expect(page.getByText(shown)).toBeVisible();
   });
 }
+
+const ticket = (id: string, subject: string) => ({
+  id,
+  organization_id: 'org-1',
+  customer_id: `customer-${id}`,
+  subject,
+  status: 'open',
+  priority: 'normal',
+  last_admin_message_at: null,
+  created_at: '2026-12-01T12:00:00Z',
+  updated_at: '2026-12-01T12:00:00Z',
+});
+
+const ticketMessage = (ticketId: string, message: string) => ({
+  id: `message-${ticketId}`,
+  ticket_id: ticketId,
+  customer_id: `customer-${ticketId}`,
+  author_role: 'customer',
+  message_body: message,
+  is_internal: false,
+  metadata: {},
+  created_at: '2026-12-01T12:00:00Z',
+});
+
+for (const name of ['SupportQueuePage', 'portal/SupportPage']) {
+  test(`one ticket's messages never show under another (${name})`, async ({ page }) => {
+    const tables = await signInAsAdmin(page);
+    await stubNetwork(page, {
+      jobs: [],
+      tables: {
+        ...tables,
+        support_tickets: [ticket('one', 'Wobbly desk'), ticket('two', 'Missing screws')],
+        support_ticket_messages: [ticketMessage('one', 'The desk wobbles'), ticketMessage('two', 'Screws are missing')],
+      },
+    });
+
+    let releaseFirst = () => {};
+    const held = new Promise<void>((resolve) => (releaseFirst = resolve));
+    await page.route('**/rest/v1/support_ticket_messages**', async (route) => {
+      if (route.request().url().includes('ticket_id=eq.one')) await held;
+      await route.fallback();
+    });
+
+    // The first ticket opens by itself; move on before its messages arrive.
+    const askedForFirst = page.waitForRequest((request) => request.url().includes('ticket_id=eq.one'));
+    await page.goto(`/tests/harness/admin-page.html?page=${name}`);
+    await askedForFirst;
+    await page.getByRole('button', { name: /Missing screws/ }).click();
+    await expect(page.getByText('Screws are missing')).toBeVisible();
+
+    const answered = page.waitForResponse((response) => response.url().includes('ticket_id=eq.one'));
+    releaseFirst();
+    await answered;
+    await page.waitForTimeout(300);
+    await expect(page.getByText('Screws are missing')).toBeVisible();
+    await expect(page.getByText('The desk wobbles')).toHaveCount(0);
+
+    // Going back to it shows its own.
+    await page.getByRole('button', { name: /Wobbly desk/ }).click();
+    await expect(page.getByText('The desk wobbles')).toBeVisible();
+    await expect(page.getByText('Screws are missing')).toHaveCount(0);
+  });
+}
+
+test('an admin sent back from a refused sign-in is told why, and trying again clears it', async ({ page }) => {
+  await page.route('**/auth/v1/**', (route) => route.abort());
+  await page.goto(
+    `/tests/harness/admin-page.html?page=LoginPage&query=${encodeURIComponent('error_description=Access was refused')}`,
+  );
+  await expect(page.getByText('Access was refused')).toBeVisible();
+
+  await page.getByLabel('Email Address').fill('owner@example.com');
+  await page.getByLabel('Password', { exact: true }).fill('not-a-real-password');
+  await page.locator('button[type="submit"]').click();
+  await expect(page.getByText('Access was refused')).toHaveCount(0);
+});

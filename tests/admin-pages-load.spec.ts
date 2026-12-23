@@ -293,6 +293,70 @@ const PAGES: PageCase[] = [
     ],
     text: 'SMPL-1',
   },
+  {
+    page: 'ModelStudioPage',
+    table: 'print_models',
+    rows: [row({ name: 'Sample bracket', prompt: 'A bracket', summary: 'Bracket', status: 'draft', tags: [] })],
+    text: 'Sample bracket',
+  },
+  {
+    page: 'QRCodesPage',
+    table: 'qr_codes',
+    rows: [
+      row({
+        title: 'Sample flyer',
+        description: '',
+        slug: 'sample',
+        default_destination_url: 'https://example.com',
+        status: 'active',
+        schedules: [],
+      }),
+    ],
+    text: 'Sample flyer',
+  },
+  {
+    page: 'RemindersPage',
+    table: 'job_completion_reminders',
+    rows: [
+      row({
+        job_id: 'job-1',
+        reminder_type: 'follow_up_call',
+        scheduled_date: '2026-12-10',
+        status: 'pending',
+        admin_notes: 'Ask about the desk',
+        outcome_notes: '',
+        job: { id: 'job-1', client_name: 'Jo Sample', job_type: 'assembly' },
+        job_completion: null,
+      }),
+    ],
+    text: 'Ask about the desk',
+  },
+  {
+    page: 'StoreProductsPage',
+    table: 'shop_products',
+    rows: [
+      row({
+        name: 'Sample hook',
+        slug: 'sample-hook',
+        price_cents: 1500,
+        category: 'Hooks',
+        lead_time_days: 3,
+        image_urls: [],
+        track_inventory: false,
+        stock_quantity: 0,
+        display_order: 1,
+      }),
+    ],
+    text: 'Sample hook',
+  },
+  {
+    page: 'portal/JobsPage',
+    table: 'jobs',
+    rows: [
+      row({ job_type: 'assembly', job_description: 'Sample bookcase', job_status: 'scheduled', quoted_price: 250 }),
+    ],
+    text: 'Sample bookcase',
+  },
 ];
 
 for (const { page: name, table, rows, text, value } of PAGES) {

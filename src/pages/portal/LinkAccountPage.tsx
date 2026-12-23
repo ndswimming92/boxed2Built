@@ -75,7 +75,9 @@ export default function PortalLinkAccountPage() {
       return;
     }
 
-    void handleConsumeToken();
+    void (async () => {
+      await handleConsumeToken();
+    })();
   // Only auto-run when a tokenized verification link is opened.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [verifyMode, token]);

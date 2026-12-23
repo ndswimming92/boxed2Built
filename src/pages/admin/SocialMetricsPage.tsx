@@ -47,7 +47,9 @@ export default function SocialMetricsPage() {
   };
 
   useEffect(() => {
-    fetchData();
+    void (async () => {
+      await fetchData();
+    })();
   }, []);
 
   if (loading) {
