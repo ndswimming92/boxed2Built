@@ -74,21 +74,17 @@ export default function ConnectionsPage() {
   const [loading, setLoading] = useState(true);
   const [connecting, setConnecting] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
-  const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [searchParams, setSearchParams] = useSearchParams();
-
-  useEffect(() => {
-    fetchData();
-  }, []);
-
-  useEffect(() => {
+  // Facebook and Google send the owner back here with the outcome in the address.
+  const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(() => {
     const connected = searchParams.get('connected');
+    if (connected) return { type: 'success', text: `${connected.replace('_', ' ')} connected successfully.` };
     const connectionError = searchParams.get('connection_error');
-    if (connected) {
-      setMessage({ type: 'success', text: `${connected.replace('_', ' ')} connected successfully.` });
-      setSearchParams({}, { replace: true });
-    } else if (connectionError) {
-      setMessage({ type: 'error', text: connectionError });
+    return connectionError ? { type: 'error', text: connectionError } : null;
+  });
+
+  useEffect(() => {
+    if (searchParams.get('connected') || searchParams.get('connection_error')) {
       setSearchParams({}, { replace: true });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -105,7 +101,7 @@ export default function ConnectionsPage() {
         providerId === 'google_business' || providerId === 'youtube'
           ? await startGoogleBusinessConnect()
           : await startFacebookConnect();
-      window.location.href = url;
+      window.location.assign(url);
     } catch (error) {
       console.error('Error starting connection:', error);
       setMessage({ type: 'error', text: error instanceof Error ? error.message : 'Failed to start connection.' });
@@ -124,6 +120,12 @@ export default function ConnectionsPage() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    void (async () => {
+      await fetchData();
+    })();
+  }, []);
 
   // Google's Basic API Access approval can land long after the OAuth grant,
   // leaving the connection with no account details. This re-runs the lookup so

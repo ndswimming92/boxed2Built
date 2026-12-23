@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FileText, Plus, Search, Clock, CheckCircle, Briefcase } from 'lucide-react';
 import { supabase, Invoice, Job } from '../../lib/supabase';
@@ -33,7 +33,6 @@ export default function InvoicesPage() {
   const [businessId, setBusinessId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [invoices, setInvoices] = useState<Invoice[]>([]);
-  const [filteredInvoices, setFilteredInvoices] = useState<Invoice[]>([]);
   const [stats, setStats] = useState<InvoiceStats | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
@@ -50,14 +49,6 @@ export default function InvoicesPage() {
   const [markingSentId, setMarkingSentId] = useState<string | null>(null);
   const [invoiceToPreview, setInvoiceToPreview] = useState<Invoice | null>(null);
   const { showToast } = useToast();
-
-  useEffect(() => {
-    fetchData();
-  }, []);
-
-  useEffect(() => {
-    filterInvoices();
-  }, [invoices, searchQuery, statusFilter]);
 
   const fetchData = async () => {
     setLoading(true);
@@ -100,7 +91,13 @@ export default function InvoicesPage() {
     }
   };
 
-  const filterInvoices = () => {
+  useEffect(() => {
+    void (async () => {
+      await fetchData();
+    })();
+  }, []);
+
+  const filteredInvoices = useMemo(() => {
     let filtered = [...invoices];
 
     if (searchQuery) {
@@ -121,8 +118,8 @@ export default function InvoicesPage() {
       filtered = filtered.filter((inv) => inv.status === statusFilter);
     }
 
-    setFilteredInvoices(filtered);
-  };
+    return filtered;
+  }, [invoices, searchQuery, statusFilter]);
 
   const handleCreateInvoice = () => {
     setSelectedInvoice(null);

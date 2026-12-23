@@ -202,6 +202,97 @@ const PAGES: PageCase[] = [
     rows: [row({ type: 'name', value: 'Sample Tester', notes: null })],
     text: 'Sample Tester',
   },
+  {
+    page: 'ActivityLogsPage',
+    table: 'admin_audit_logs',
+    rows: [row({ action_type: 'UPDATE', table_name: 'sample_table', status: 'success', metadata: {} })],
+    text: 'sample table',
+  },
+  {
+    page: 'BookingAvailabilityPage',
+    table: 'booking_availability_rules',
+    rows: [row({ day_of_week: 2, start_time: '07:15:00', end_time: '11:45:00' })],
+    value: '07:15',
+  },
+  {
+    page: 'BookingsPage',
+    table: 'bookings',
+    rows: [
+      row({
+        customer_name: 'Bo Sample',
+        customer_email: 'bo@example.com',
+        status: 'pending',
+        booking_date: '2026-12-28',
+        start_time: '09:00:00',
+        end_time: '10:00:00',
+        starts_at: '2026-12-28T15:00:00Z',
+        ends_at: '2026-12-28T16:00:00Z',
+        photo_paths: [],
+      }),
+    ],
+    text: 'Bo Sample',
+  },
+  {
+    page: 'BrandingPage',
+    table: 'app_branding',
+    rows: [
+      row({
+        scope: 'admin',
+        theme_color: '#123456',
+        mark_color: '#FEDCBA',
+        mark_text: 'Smpl',
+        title: 'Sample Admin',
+        short_name: 'Smp',
+      }),
+    ],
+    value: 'Sample Admin',
+  },
+  {
+    page: 'BurnRatePage',
+    table: 'business_subscriptions',
+    rows: [
+      row({ name: 'Sample hosting', amount: 20, billing_cycle: 'monthly', next_due_date: '2027-01-05', category: null }),
+    ],
+    text: 'Sample hosting',
+  },
+  {
+    page: 'EmailActivityPage',
+    table: 'email_events',
+    rows: [
+      row({
+        message_id: 'message-1',
+        event_type: 'email.sent',
+        recipient: 'pat@example.com',
+        subject: 'Your sample quote',
+        occurred_at: '2026-12-02T12:00:00Z',
+        payload: {},
+      }),
+    ],
+    text: 'Your sample quote',
+  },
+  {
+    page: 'InvoicesPage',
+    table: 'invoices',
+    rows: [
+      row({
+        invoice_number: 'SMPL-1',
+        invoice_type: 'invoice',
+        client_name: 'Jo Sample',
+        client_email: 'jo@example.com',
+        status: 'sent',
+        total_amount: 250,
+        amount_paid: 0,
+        balance_due: 250,
+        subtotal: 250,
+        tax_amount: 0,
+        invoice_date: '2026-12-02',
+        due_date: '2026-12-20',
+        line_items: [],
+        is_test: false,
+      }),
+    ],
+    text: 'SMPL-1',
+  },
 ];
 
 for (const { page: name, table, rows, text, value } of PAGES) {

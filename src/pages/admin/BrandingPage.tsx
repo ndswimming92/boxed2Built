@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Palette, Save, RefreshCw, Smartphone } from 'lucide-react';
 import { useAdminBranding } from '../../hooks/useAdminBranding';
 import { buildAdminIconDataUrl, updateAdminBranding } from '../../services/brandingService';
@@ -25,7 +25,11 @@ export default function BrandingPage() {
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
 
-  useEffect(() => {
+  // Fill the form whenever a different copy of the branding arrives: the first
+  // load, and again after a save or a refresh.
+  const [shownBranding, setShownBranding] = useState(branding);
+  if (branding !== shownBranding) {
+    setShownBranding(branding);
     if (branding) {
       setThemeColor(branding.theme_color);
       setMarkColor(branding.mark_color);
@@ -33,7 +37,7 @@ export default function BrandingPage() {
       setTitle(branding.title);
       setShortName(branding.short_name);
     }
-  }, [branding]);
+  }
 
   const previewIcon = useMemo(
     () => buildAdminIconDataUrl(themeColor, markColor, markText),

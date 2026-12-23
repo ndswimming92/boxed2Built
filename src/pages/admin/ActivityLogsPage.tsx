@@ -131,12 +131,6 @@ export default function ActivityLogsPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [datePreset, setDatePreset] = useState(DEFAULT_DATE_PRESET);
 
-  useEffect(() => {
-    loadLogs();
-    loadStats();
-    loadAlerts();
-  }, [filters]);
-
   const loadLogs = async () => {
     try {
       setLoading(true);
@@ -179,6 +173,12 @@ export default function ActivityLogsPage() {
     const securityAlerts = await getSecurityAlerts();
     setAlerts(securityAlerts);
   };
+
+  useEffect(() => {
+    void (async () => {
+      await Promise.all([loadLogs(), loadStats(), loadAlerts()]);
+    })();
+  }, [filters]);
 
   const handleSearch = () => {
     const effectiveDateFilters = getEffectiveDateFilters(datePreset, tempFilters);
