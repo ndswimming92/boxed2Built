@@ -7,10 +7,7 @@ export function useNotificationBar(businessId: string | null) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!businessId) {
-      setLoading(false);
-      return;
-    }
+    if (!businessId) return;
 
     const fetchNotification = async () => {
       try {
@@ -26,8 +23,8 @@ export function useNotificationBar(businessId: string | null) {
       }
     };
 
-    fetchNotification();
+    void fetchNotification();
   }, [businessId]);
 
-  return { notification, loading, error };
+  return { notification, loading: businessId ? loading : false, error };
 }

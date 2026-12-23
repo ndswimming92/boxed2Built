@@ -27,7 +27,8 @@ export const usePageTracking = (options: PageTrackingOptions = {}) => {
   } = options;
 
   const location = useLocation();
-  const startTimeRef = useRef<number>(Date.now());
+  // Set on arrival by the effect below, and again on every page change.
+  const startTimeRef = useRef<number>(0);
   const scrollDepthTrackedRef = useRef<Record<number, boolean>>({});
   const engagementTrackedRef = useRef<boolean>(false);
   const maxScrollRef = useRef<number>(0);

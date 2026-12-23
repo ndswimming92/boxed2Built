@@ -5,6 +5,7 @@ import { CheckCircle2, Loader2, Mail, Package, Store } from 'lucide-react';
 import Header from '../components/layout/Header';
 import Footer from '../components/layout/Footer';
 import { useCart } from '../contexts/CartContext';
+import { useHydrated } from '../hooks/useHydrated';
 import { formatMoney, getShopOrderConfirmation } from '../services/shopService';
 import type { ShopOrderConfirmation } from '../services/shopService';
 
@@ -14,7 +15,10 @@ const StoreSuccessPage: React.FC = () => {
   const { clearCart } = useCart();
 
   const [order, setOrder] = useState<ShopOrderConfirmation | null>(null);
-  const [loading, setLoading] = useState(true);
+  const hydrated = useHydrated();
+  const [lookupRunning, setLookupRunning] = useState(true);
+  // The prerendered page cannot see the address, so it always starts loading.
+  const loading = !hydrated || (!!sessionId && lookupRunning);
   const [pending, setPending] = useState(false);
 
   // The cart survives a canceled checkout; clearing it here means only a
@@ -27,10 +31,7 @@ const StoreSuccessPage: React.FC = () => {
   }, [clearCart]);
 
   useEffect(() => {
-    if (!sessionId) {
-      setLoading(false);
-      return;
-    }
+    if (!sessionId) return;
 
     let canceled = false;
     let attempts = 0;
@@ -44,7 +45,7 @@ const StoreSuccessPage: React.FC = () => {
         setOrder(data);
         if (data && data.status !== 'pending') {
           setPending(false);
-          setLoading(false);
+          setLookupRunning(false);
           return;
         }
 
@@ -53,10 +54,10 @@ const StoreSuccessPage: React.FC = () => {
         if (attempts < 8) {
           setTimeout(poll, 1500);
         } else {
-          setLoading(false);
+          setLookupRunning(false);
         }
       } catch {
-        if (!canceled) setLoading(false);
+        if (!canceled) setLookupRunning(false);
       }
     };
 

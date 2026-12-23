@@ -74,7 +74,10 @@ export default function BookingPage() {
 
   const [config, setConfig] = useState<BookingPageConfig | null>(null);
   const [configError, setConfigError] = useState('');
-  const [configLoading, setConfigLoading] = useState(false);
+  // Whose settings have been answered for, so a first load reads as loading
+  // rather than as booking being closed.
+  const [configSettledFor, setConfigSettledFor] = useState<string | null>(null);
+  const configLoading = !!user && configSettledFor !== user.id;
   const [signingIn, setSigningIn] = useState(false);
 
   const [visibleMonth, setVisibleMonth] = useState(() => monthStart(new Date()));
@@ -119,7 +122,6 @@ export default function BookingPage() {
     if (!user) return;
 
     let cancelled = false;
-    setConfigLoading(true);
 
     getBookingPageConfig()
       .then((next) => {
@@ -129,7 +131,7 @@ export default function BookingPage() {
         if (!cancelled) setConfigError(error.message);
       })
       .finally(() => {
-        if (!cancelled) setConfigLoading(false);
+        if (!cancelled) setConfigSettledFor(user.id);
       });
 
     return () => {
@@ -137,15 +139,17 @@ export default function BookingPage() {
     };
   }, [user]);
 
-  // Google gives us a name; pre-filling it saves the customer a step.
-  useEffect(() => {
-    if (!user || name) return;
+  // Google gives us a name; pre-filling it saves the customer a step. Once per
+  // person, so clearing the box to type a different name leaves it clear.
+  const [nameFilledFor, setNameFilledFor] = useState<string | null>(null);
+  if (user && nameFilledFor !== user.id) {
+    setNameFilledFor(user.id);
     const googleName =
       (user.user_metadata?.full_name as string | undefined) ??
       (user.user_metadata?.name as string | undefined) ??
       '';
-    if (googleName) setName(googleName);
-  }, [user, name]);
+    if (googleName && !name) setName(googleName);
+  }
 
   const selectedService = useMemo(
     () => config?.services?.find((service) => service.id === serviceId) ?? null,
@@ -164,24 +168,32 @@ export default function BookingPage() {
   }, [config, selectedService]);
 
   // ── Slots for the visible month ───────────────────────────────────────────
+  // Only the latest request may fill the calendar: moving on a month before the
+  // last one answered would otherwise leave the wrong month's days on screen.
+  const slotsRequestRef = useRef(0);
   const loadSlots = useCallback(async () => {
     if (!config?.is_enabled) return;
 
+    const request = ++slotsRequestRef.current;
     setSlotsLoading(true);
     try {
       const from = toDateKey(visibleMonth);
       const to = toDateKey(monthEnd(visibleMonth));
-      setSlots(await getAvailableSlots(from, to, durationMinutes));
+      const next = await getAvailableSlots(from, to, durationMinutes);
+      if (request !== slotsRequestRef.current) return;
+      setSlots(next);
       setSlotError('');
     } catch (error) {
-      setSlotError((error as Error).message);
+      if (request === slotsRequestRef.current) setSlotError((error as Error).message);
     } finally {
-      setSlotsLoading(false);
+      if (request === slotsRequestRef.current) setSlotsLoading(false);
     }
   }, [config, visibleMonth, durationMinutes]);
 
   useEffect(() => {
-    void loadSlots();
+    void (async () => {
+      await loadSlots();
+    })();
   }, [loadSlots]);
 
   const slotsByDate = useMemo(() => {
@@ -195,12 +207,10 @@ export default function BookingPage() {
   }, [slots]);
 
   // A day that lost its last slot (someone else booked it) must not stay selected.
-  useEffect(() => {
-    if (selectedDate && !slotsByDate.has(selectedDate)) {
-      setSelectedDate(null);
-      setSelectedSlot(null);
-    }
-  }, [slotsByDate, selectedDate]);
+  if (selectedDate && !slotsByDate.has(selectedDate)) {
+    setSelectedDate(null);
+    setSelectedSlot(null);
+  }
 
   useEffect(() => {
     if (selectedDate) revealStep(timesRef.current);

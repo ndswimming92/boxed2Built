@@ -77,7 +77,9 @@ jobs:
           COVERED="$COVERED"'|src/utils/competitors\.ts$'
           COVERED="$COVERED"'|src/pages/admin/CompliancePage\.tsx$'
           COVERED="$COVERED"'|src/services/complianceService\.ts$'
-          COVERED="$COVERED"'|src/pages/InvoiceThankYouPage\.tsx$'
+          COVERED="$COVERED"'|src/pages/(InvoiceThankYouPage|InvoicePaymentPage|BookingPage|GiftCardSuccessPage|StoreSuccessPage|RedeemGiftCardPage)\.tsx$'
+          COVERED="$COVERED"'|src/components/(NotificationBar|store/CartDrawer|layout/Header)\.tsx$'
+          COVERED="$COVERED"'|src/hooks/(useHydrated|useNotificationBar|useBookingPublicInfo)\.ts$'
           COVERED="$COVERED"'|src/utils/compliance\.ts$'
           COVERED="$COVERED"'|src/pages/portal/(JobsPage|JobDetailPage|InvoicesPage|LinkAccountPage|LoginPage|NotificationsPage|PrivacyPage|SupportPage)\.tsx$'
           COVERED="$COVERED"'|src/components/portal/PortalLayout\.tsx$'
@@ -176,8 +178,8 @@ jobs:
             files: tests/contact-form.spec.ts tests/news.spec.ts tests/grants.spec.ts tests/competitors.spec.ts tests/portal-login.spec.ts tests/portal-callback.spec.ts
           - name: Portal adoption account deletion and compliance page
             files: tests/portal-adoption.spec.ts tests/compliance.spec.ts tests/invoice-thank-you.spec.ts
-          - name: Gift cards page
-            files: tests/gift-cards.spec.ts
+          - name: Gift cards, booking, cart and other public pages
+            files: tests/gift-cards.spec.ts tests/public-pages.spec.ts
           - name: Admin pages load what is saved
             files: tests/admin-pages-load.spec.ts tests/admin-pages-behaviour.spec.ts tests/admin-forms.spec.ts
     steps:

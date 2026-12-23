@@ -1,5 +1,5 @@
 import { Head } from 'vite-react-ssg';
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import Header from '../components/layout/Header';
 import Footer from '../components/layout/Footer';
@@ -22,6 +22,7 @@ import { SavedRequest } from '../lib/supabase';
 import { trackEvent } from '../utils/analytics';
 import { LOCAL_SEO_CONTENT } from '../constants/localSEO';
 import { useBusinessDataWithFallback } from '../hooks/useBusinessData';
+import { useHydrated } from '../hooks/useHydrated';
 import { formatPhoneForDisplay } from '../services/communicationService';
 
 const RequestLookupPage: React.FC = () => {
@@ -36,7 +37,13 @@ const RequestLookupPage: React.FC = () => {
   const [error, setError] = useState('');
   const [request, setRequest] = useState<SavedRequest | null>(null);
   const [booking, setBooking] = useState<BookingLookupResult | null>(null);
-  useEffect(() => {
+
+  // Fill the form from an emailed link. Waits for hydration, because the
+  // prerendered page has an empty form.
+  const hydrated = useHydrated();
+  const [filledFrom, setFilledFrom] = useState('');
+  if (hydrated && filledFrom !== location.search) {
+    setFilledFrom(location.search);
     const searchParams = new URLSearchParams(location.search);
     const codeParam = searchParams.get('code');
     const emailParam = searchParams.get('email');
@@ -48,7 +55,7 @@ const RequestLookupPage: React.FC = () => {
     if (emailParam) {
       setEmail(emailParam);
     }
-  }, [location.search]);
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

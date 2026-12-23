@@ -5,6 +5,7 @@ import ReviewCard from '../ReviewCard';
 import StarRating from '../ui/StarRating';
 import { Review } from '../../types';
 import { useBusinessDataWithFallback } from '../../hooks/useBusinessData';
+import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import { calculateRatingStats, getWrittenReviews } from '../../utils/ratingCalculations';
 
 const AUTOSCROLL_MS = 5000;
@@ -38,21 +39,14 @@ const Testimonials: React.FC = () => {
   // Avoid stacking timeouts when user clicks multiple times
   const resumeTimeoutRef = useRef<number | null>(null);
 
-  // Respect "reduced motion" — must be false on initial render to match the SSG
-  // snapshot, then updated after mount via useEffect to avoid hydration mismatch.
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
-  useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return;
-    setPrefersReducedMotion(
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    );
-  }, []);
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const reviews = businessData?.reviews;
 
   // Carousel cards need text, so star-only ratings are excluded here. They still
   // count in ratingStats below — that badge mirrors the Google review total.
   const REVIEWS: Review[] = useMemo(() => {
-    if (!businessData?.reviews) return [];
-    return getWrittenReviews(businessData.reviews).map((review, index) => ({
+    if (!reviews) return [];
+    return getWrittenReviews(reviews).map((review, index) => ({
       id: review.id,
       author: review.author_name,
       text: review.review_body,
@@ -65,20 +59,17 @@ const Testimonials: React.FC = () => {
         ? 'https://www.google.com/maps/place/Boxed2Built/@35.7513,-86.9236,17z/data=!4m8!3m7!1s0x886466e6e6e6e6e6:0x1234567890abcdef!8m2!3d35.7513!4d-86.9236!9m1!1b1!16s%2Fg%2F11y3qr8h5z'
         : undefined,
     }));
-  }, [businessData?.reviews]);
+  }, [reviews]);
 
   const ratingStats = useMemo(() => {
-    if (!businessData?.reviews) return null;
-    return calculateRatingStats(businessData.reviews);
-  }, [businessData?.reviews]);
+    if (!reviews) return null;
+    return calculateRatingStats(reviews);
+  }, [reviews]);
 
   // If reviews length changes, keep index valid
-  useEffect(() => {
-    if (currentIndex >= REVIEWS.length && REVIEWS.length > 0) {
-      setCurrentIndex(0);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [REVIEWS.length]);
+  if (currentIndex >= REVIEWS.length && REVIEWS.length > 0) {
+    setCurrentIndex(0);
+  }
 
   // Pause auto-scroll when tab hidden (prevents surprise jumps)
   useEffect(() => {
@@ -107,26 +98,6 @@ const Testimonials: React.FC = () => {
 
     return () => window.clearInterval(interval);
   }, [isAutoScrolling, REVIEWS.length, prefersReducedMotion]);
-
-  // Keyboard navigation (great accessibility win)
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (REVIEWS.length <= 1) return;
-
-      if (e.key === 'ArrowLeft') {
-        e.preventDefault();
-        goToPrevious();
-      }
-      if (e.key === 'ArrowRight') {
-        e.preventDefault();
-        goToNext();
-      }
-    };
-
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentIndex, REVIEWS.length]);
 
   const clearResumeTimeout = () => {
     if (resumeTimeoutRef.current) {
@@ -160,6 +131,26 @@ const Testimonials: React.FC = () => {
     const newIndex = currentIndex === REVIEWS.length - 1 ? 0 : currentIndex + 1;
     handleManualNavigation(newIndex);
   };
+
+  // Keyboard navigation (great accessibility win)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (REVIEWS.length <= 1) return;
+
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        goToPrevious();
+      }
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        goToNext();
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentIndex, REVIEWS.length]);
 
   const goToSlide = (index: number) => {
     handleManualNavigation(index);

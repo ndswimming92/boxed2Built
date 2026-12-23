@@ -73,12 +73,11 @@ export function useRealtimeInquiries({
   };
 
   useEffect(() => {
-    if (!businessId) {
-      setLoading(false);
-      return;
-    }
+    if (!businessId) return;
 
-    refresh();
+    void (async () => {
+      await refresh();
+    })();
 
     if (!autoRefresh) return;
 
@@ -123,7 +122,7 @@ export function useRealtimeInquiries({
   return {
     inquiries,
     unviewedCount,
-    loading,
+    loading: businessId ? loading : false,
     error,
     refresh,
   };

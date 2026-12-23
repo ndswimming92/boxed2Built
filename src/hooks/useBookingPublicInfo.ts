@@ -59,18 +59,14 @@ export function useBookingPublicInfo(): BookingPublicInfo | null {
   const [info, setInfo] = useState<BookingPublicInfo | null>(() => (isFresh() ? cached : null));
 
   useEffect(() => {
-    if (isFresh()) {
-      setInfo(cached);
-      return;
-    }
-
     let active = true;
     const notify = (next: BookingPublicInfo | null) => {
       if (active) setInfo(next);
     };
 
     subscribers.add(notify);
-    void load();
+    // With a fresh cache nothing is fetched, so take the answer from here too.
+    void load().then(notify);
 
     return () => {
       active = false;

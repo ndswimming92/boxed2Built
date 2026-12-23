@@ -27,6 +27,7 @@ import ConfirmationModal, { type ConfirmationRequestData } from './ConfirmationM
 import ConfettiCanvas from './ConfettiCanvas';
 import { estimateTimeSaved, formatHoursRange } from '../utils/diyTimeSavings';
 import { useBusinessDataWithFallback } from '../hooks/useBusinessData';
+import { useHydrated } from '../hooks/useHydrated';
 import { formatPhoneForDisplay } from '../services/communicationService';
 import { FURNITURE, type FurnitureId } from '../utils/furnitureCatalog';
 
@@ -203,11 +204,10 @@ const tooltipCls = 'absolute bottom-[26px] left-1/2 -translate-x-1/2 w-[220px] b
 const requiredMark = <span className="text-[#B45309]" aria-hidden="true">*</span>;
 
 const ContactForm: React.FC<ContactFormProps> = ({ sideRail = false, onProgressChange, showIntro = true }) => {
-  // Must start false so the initial render matches the SSG snapshot.
-  // InputMask@2 renders differently between Node (SSG) and the browser,
-  // so we swap it in after mount to avoid hydration mismatch.
-  const [isMounted, setIsMounted] = useState(false);
-  useEffect(() => setIsMounted(true), []);
+  // False for the first render so it matches the SSG snapshot. InputMask@2
+  // renders differently between Node (SSG) and the browser, so we swap it in
+  // after mount to avoid a hydration mismatch.
+  const hydrated = useHydrated();
 
   const [clientType, setClientType] = useState<'residential' | 'business'>('residential');
   const [qty, setQty] = useState<Record<FurnitureId, number>>(emptyQty);
@@ -242,8 +242,6 @@ const ContactForm: React.FC<ContactFormProps> = ({ sideRail = false, onProgressC
   const [couponRejected, setCouponRejected] = useState(false);
   // Set when the code was prefilled from a referral link, so the box can show
   // a welcome instead of the coupon miss a referral code always produces.
-  const [prefilledReferral, setPrefilledReferral] = useState<string | null>(null);
-  const [utmParams, setUtmParams] = useState<UTMParams>({});
   const checkedCodeRef = useRef<string | null>(null);
 
   const [showConfirmationModal, setShowConfirmationModal] = useState(false);
@@ -279,6 +277,20 @@ const ContactForm: React.FC<ContactFormProps> = ({ sideRail = false, onProgressC
   });
 
   const [searchParams] = useSearchParams();
+
+  // Campaign attribution off the URL the visitor arrived on.
+  const [utmParams] = useState<UTMParams>(() => readUTMParams(searchParams));
+
+  // The referral code the visitor arrived with, from the link or remembered
+  // from earlier in the session. The note about it only shows once hydrated,
+  // because the prerendered page cannot know it.
+  const [arrivalReferral] = useState<string | null>(() => {
+    if (searchParams.get('coupon')) return null;
+    const refParam = searchParams.get('ref');
+    return (refParam ? normalizeReferralCode(refParam) : recallReferralCode()) || null;
+  });
+  const [referralReplaced, setReferralReplaced] = useState(false);
+  const prefilledReferral = hydrated && !referralReplaced ? arrivalReferral : null;
 
   // Prefill gift card code from URL (?gift_card_code=...)
   useEffect(() => {
@@ -323,14 +335,6 @@ const ContactForm: React.FC<ContactFormProps> = ({ sideRail = false, onProgressC
     }
   };
 
-  // Campaign attribution off the URL. Kept separate from the code prefill
-  // below, which returns early on a coupon link - attribution is captured
-  // either way.
-  useEffect(() => {
-    setUtmParams(readUTMParams(searchParams));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   /**
    * Prefills the shared code box from a link. Two sources feed it:
    *
@@ -352,23 +356,20 @@ const ContactForm: React.FC<ContactFormProps> = ({ sideRail = false, onProgressC
     if (!couponParam) return;
     const code = normalizeCouponCode(couponParam);
     handleFieldChange('referralCode', code);
-    setPrefilledReferral(null);
-    checkCouponCode(code);
+    void (async () => {
+      setReferralReplaced(true);
+      await checkCouponCode(code);
+    })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [couponParam]);
 
   useEffect(() => {
-    if (searchParams.get('coupon')) return;
+    if (!arrivalReferral) return;
 
-    const refParam = searchParams.get('ref');
-    const code = refParam ? normalizeReferralCode(refParam) : recallReferralCode();
-    if (code) {
-      handleFieldChange('referralCode', code);
-      setPrefilledReferral(code);
-      // Hold it for the session so wandering off this page and back does not
-      // silently drop the referral.
-      rememberReferralCode(code);
-    }
+    handleFieldChange('referralCode', arrivalReferral);
+    // Hold it for the session so wandering off this page and back does not
+    // silently drop the referral.
+    rememberReferralCode(arrivalReferral);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -488,7 +489,7 @@ const ContactForm: React.FC<ContactFormProps> = ({ sideRail = false, onProgressC
     });
   };
 
-  const validatedSubmit = handleValidatedSubmit(async (values) => {
+  const submitQuote = async (values: Record<string, string>) => {
     // The picker lives outside the validation hook, so a valid contact section
     // must not be allowed to carry an empty or unusable item list through.
     if (itemsError) return;
@@ -737,6 +738,11 @@ const ContactForm: React.FC<ContactFormProps> = ({ sideRail = false, onProgressC
 
       // Reset form AFTER showing modal
       reset();
+      // The code box is empty again, so nothing may stay applied from it.
+      checkedCodeRef.current = null;
+      setAppliedCoupon(null);
+      setCouponRejected(false);
+      setReferralReplaced(true);
       setSmsServiceOptIn(false);
       setSmsMarketingOptIn(false);
       setQty(emptyQty());
@@ -776,7 +782,7 @@ const ContactForm: React.FC<ContactFormProps> = ({ sideRail = false, onProgressC
         setSubmissionError(null);
       }, 10000);
     }
-  });
+  };
 
   const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     setItemsTouched(true);
@@ -786,7 +792,7 @@ const ContactForm: React.FC<ContactFormProps> = ({ sideRail = false, onProgressC
     }
     if (itemsError) document.getElementById('quote-items')?.focus();
     // Always run field validation, so every problem shows at once.
-    validatedSubmit(e);
+    void handleValidatedSubmit(submitQuote)(e);
   };
 
   const showFieldError = (name: string) => Boolean((fields[name]?.touched || submitAttempted) && fields[name]?.error);
@@ -1081,7 +1087,7 @@ const ContactForm: React.FC<ContactFormProps> = ({ sideRail = false, onProgressC
                 </div>
                 <div className="sm:col-span-2">
                   <label htmlFor="phone" className={labelCls}>Phone number {requiredMark}</label>
-                  {isMounted ? (
+                  {hydrated ? (
                     <InputMask mask="(999) 999-9999" {...getFieldProps('phone')}>
                       {(inputProps: React.InputHTMLAttributes<HTMLInputElement>) => (
                         <input
@@ -1355,7 +1361,7 @@ const ContactForm: React.FC<ContactFormProps> = ({ sideRail = false, onProgressC
                         checkedCodeRef.current = null;
                       }
                       if (prefilledReferral && upper !== prefilledReferral) {
-                        setPrefilledReferral(null);
+                        setReferralReplaced(true);
                       }
                     }}
                     onBlur={(e) => {

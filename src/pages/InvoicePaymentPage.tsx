@@ -75,11 +75,6 @@ export default function InvoicePaymentPage() {
   const [error, setError] = useState<string | null>(null);
   const [paying, setPaying] = useState(false);
 
-  useEffect(() => {
-    if (invoiceId && paymentToken) fetchInvoice();
-    else { setError('Invalid payment link.'); setLoading(false); }
-  }, [invoiceId, paymentToken]);
-
   const fetchInvoice = async () => {
     try {
       const { data: inv, error: invErr } = await supabase.rpc('get_invoice_for_payment', {
@@ -114,6 +109,13 @@ export default function InvoicePaymentPage() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    void (async () => {
+      if (invoiceId && paymentToken) await fetchInvoice();
+      else { setError('Invalid payment link.'); setLoading(false); }
+    })();
+  }, [invoiceId, paymentToken]);
 
   const handlePayNow = async () => {
     if (!invoiceId) return;

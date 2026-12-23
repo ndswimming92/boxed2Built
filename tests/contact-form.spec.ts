@@ -474,6 +474,25 @@ test('the referral code a scanned token supplies reaches the lead', async ({ pag
   expect(backend.inquiries[0]).toMatchObject({ referral_code_used: 'B2B-ADRIA-4F7D' });
 });
 
+test('a coupon is spent with the request it was sent on', async ({ page }) => {
+  const backend = await stubBackend(page);
+  await page.route('**/rest/v1/rpc/lookup_coupon_by_code', (route) =>
+    route.fulfill({
+      json: [{ code: 'SAMPLE10', description: null, discount_type: 'percentage', discount_value: 10 }],
+    }),
+  );
+  await openForm(page, '?coupon=SAMPLE10');
+  await expect(page.getByText(/SAMPLE10 applied/)).toBeVisible();
+  await fillRequired(page);
+  await submit(page);
+  await expect(confirmation(page)).toBeVisible();
+  expect(backend.inquiries[0]).toMatchObject({ coupon_code: 'SAMPLE10' });
+
+  // The form is blank again behind the confirmation, discount included.
+  await expect(page.getByLabel('Your Name')).toHaveValue('');
+  await expect(page.getByText(/SAMPLE10 applied/)).toHaveCount(0);
+});
+
 /**
  * Whether the close button is the element that would actually receive a click
  * at its own centre, sampled across several frames.

@@ -42,7 +42,9 @@ const RedeemGiftCardPage: React.FC = () => {
   useEffect(() => {
     const prefill = params.get('code');
     if (prefill && isValidGiftCardCode(prefill)) {
-      lookup(prefill);
+      void (async () => {
+        await lookup(prefill);
+      })();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

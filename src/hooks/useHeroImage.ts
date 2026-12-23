@@ -47,16 +47,16 @@ export function useHeroImage() {
   const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
-    const cached = getCachedImages();
-    if (cached && cached.length > 0) {
-      setImages(cached);
-      setLoading(false);
-      return;
-    }
-
     let cancelled = false;
 
     async function fetchImages() {
+      const cached = getCachedImages();
+      if (cached && cached.length > 0) {
+        setImages(cached);
+        setLoading(false);
+        return;
+      }
+
       try {
         const { data, error } = await supabase
           .from('gallery_items')
@@ -89,7 +89,9 @@ export function useHeroImage() {
       }
     }
 
-    fetchImages();
+    void (async () => {
+      await fetchImages();
+    })();
     return () => { cancelled = true; };
   }, []);
 

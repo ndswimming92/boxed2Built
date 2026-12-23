@@ -39,11 +39,6 @@ export default function InvoiceThankYouPage() {
   const [branding, setBranding] = useState<BusinessBranding | null>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    if (invoiceId && paymentToken) fetchData();
-    else setLoading(false);
-  }, [invoiceId, paymentToken]);
-
   const fetchData = async () => {
     try {
       const { data: inv } = await supabase.rpc('get_invoice_receipt', {
@@ -70,6 +65,13 @@ export default function InvoiceThankYouPage() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    void (async () => {
+      if (invoiceId && paymentToken) await fetchData();
+      else setLoading(false);
+    })();
+  }, [invoiceId, paymentToken]);
 
   const formatCurrency = (amount: number) =>
     new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount || 0);

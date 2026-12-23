@@ -8,21 +8,22 @@ import Button from '../components/ui/Button';
 import { getGiftCardConfirmation, GiftCardConfirmation } from '../services/giftCardService';
 import { formatGiftCardDollars } from '../constants/giftCards';
 import { useToast } from '../contexts/ToastContext';
+import { useHydrated } from '../hooks/useHydrated';
 
 const GiftCardSuccessPage: React.FC = () => {
 
   const [params] = useSearchParams();
   const sessionId = params.get('session_id');
-  const [loading, setLoading] = useState(true);
+  const hydrated = useHydrated();
+  const [lookupRunning, setLookupRunning] = useState(true);
+  // The prerendered page cannot see the address, so it always starts loading.
+  const loading = !hydrated || (!!sessionId && lookupRunning);
   const [confirmation, setConfirmation] = useState<GiftCardConfirmation | null>(null);
   const [pending, setPending] = useState(false);
   const { showToast } = useToast();
 
   useEffect(() => {
-    if (!sessionId) {
-      setLoading(false);
-      return;
-    }
+    if (!sessionId) return;
     let cancelled = false;
     let attempts = 0;
 
@@ -34,7 +35,7 @@ const GiftCardSuccessPage: React.FC = () => {
         if (data && (data.status === 'active' || data.status === 'partially_redeemed' || data.status === 'redeemed')) {
           setConfirmation(data);
           setPending(false);
-          setLoading(false);
+          setLookupRunning(false);
           return;
         }
         // Still pending webhook
@@ -43,10 +44,10 @@ const GiftCardSuccessPage: React.FC = () => {
         if (attempts < 8) {
           setTimeout(poll, 1500);
         } else {
-          setLoading(false);
+          setLookupRunning(false);
         }
       } catch {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) setLookupRunning(false);
       }
     };
     poll();

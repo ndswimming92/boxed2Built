@@ -31,33 +31,41 @@ function isStaleDeploymentError(error: unknown): boolean {
   );
 }
 
+/** Only auto-reload once per window so a genuinely broken page can't loop. */
+function shouldAutoReload(error: unknown): boolean {
+  if (typeof window === 'undefined' || !isStaleDeploymentError(error)) return false;
+
+  let lastReloadAt = 0;
+  try {
+    lastReloadAt = Number(sessionStorage.getItem(RELOAD_GUARD_KEY)) || 0;
+  } catch {
+    // sessionStorage unavailable — still reload, the guard just won't persist.
+  }
+  return Date.now() - lastReloadAt >= RELOAD_GUARD_WINDOW_MS;
+}
+
 export default function RouteErrorPage() {
   const error = useRouteError();
   const location = useLocation();
-  const [autoReloading, setAutoReloading] = useState(false);
+  // Decided once per error, before the guard below is written.
+  const [decision, setDecision] = useState(() => ({ error, reload: shouldAutoReload(error) }));
+  if (decision.error !== error) {
+    setDecision({ error, reload: shouldAutoReload(error) });
+  }
+  const autoReloading = decision.reload;
 
   useEffect(() => {
     console.error('Route error:', error);
 
-    if (!isStaleDeploymentError(error)) return;
-
-    // Only auto-reload once per window so a genuinely broken page can't loop.
-    let lastReloadAt = 0;
-    try {
-      lastReloadAt = Number(sessionStorage.getItem(RELOAD_GUARD_KEY)) || 0;
-    } catch {
-      // sessionStorage unavailable — still reload, the guard just won't persist.
-    }
-    if (Date.now() - lastReloadAt < RELOAD_GUARD_WINDOW_MS) return;
+    if (!autoReloading) return;
 
     try {
       sessionStorage.setItem(RELOAD_GUARD_KEY, String(Date.now()));
     } catch {
       // Ignore storage failures.
     }
-    setAutoReloading(true);
     window.location.reload();
-  }, [error]);
+  }, [error, autoReloading]);
 
   if (autoReloading) {
     return <PageLoader message="Updating to the latest version..." />;

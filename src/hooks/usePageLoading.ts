@@ -2,18 +2,16 @@ import { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
 export const usePageLoading = (delay: number = 300) => {
-  const [isLoading, setIsLoading] = useState(false);
   const location = useLocation();
+  const [settledPath, setSettledPath] = useState<string | null>(null);
 
   useEffect(() => {
-    setIsLoading(true);
-    
     const timer = setTimeout(() => {
-      setIsLoading(false);
+      setSettledPath(location.pathname);
     }, delay);
 
     return () => clearTimeout(timer);
   }, [location.pathname, delay]);
 
-  return isLoading;
+  return settledPath !== location.pathname;
 };
