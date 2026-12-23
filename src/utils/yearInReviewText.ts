@@ -5,8 +5,6 @@ import type { YearTotals } from './yearInReview';
 export interface ReviewFormat {
   /** Whole dollars, hidden in privacy mode. */
   money: (value: number) => string;
-  /** A customer's name, hidden in privacy mode. */
-  person: (name: string) => string;
 }
 
 export const whole = (value: number) => Math.round(value).toLocaleString('en-US');
@@ -19,6 +17,9 @@ export const upOrDown = (change: number) => {
   if (percent === 0) return 'Level';
   return `${percent > 0 ? 'Up' : 'Down'} ${Math.abs(percent)}%`;
 };
+
+/** Customers are never named, in the story or the video. */
+export const biggestFan = (jobs: number) => `Your biggest fan came back for ${plural(jobs, 'job')}.`;
 
 /** Who was ahead over the same dates. */
 export const sameMonthsVerdict = (change: number) =>

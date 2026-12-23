@@ -86,7 +86,8 @@ test.describe('with less motion', () => {
     expect(all).toContain('$1,800');
     expect(all).toContain('July was your heavyweight');
     expect(all).toContain('Up 140% from $50 in 2025');
-    expect(all).toContain('Biggest fan: Sample c, with 2 jobs.');
+    expect(all).toContain('Your biggest fan came back for 2 jobs.');
+    expect(all).not.toMatch(/Sample [a-e]\b/);
     expect(all).toContain('The Power Drill');
     const logo = story(page).getByRole('img', { name: 'Boxed2Built' }).last();
     expect(await logo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);

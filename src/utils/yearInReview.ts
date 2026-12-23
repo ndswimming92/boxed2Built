@@ -67,7 +67,8 @@ export interface YearTotals {
   hoursPerJob: number | null;
   customers: number;
   returningJobs: number;
-  topCustomer: Ranked | null;
+  /** Jobs for the customer who came back most, or null when nobody did. Never who it was: this gets shared. */
+  topCustomerJobs: number | null;
   services: Ranked[];
   cities: Ranked[];
   /** The same cities in the order the year first reached them. */
@@ -188,17 +189,12 @@ function visitsInOrder(jobs: Job[], cities: Ranked[]): CityVisit[] {
 
 const customerKey = (job: Job) => job.client_id ?? job.client_name.trim().toLowerCase();
 
-function findTopCustomer(jobs: Job[]): Ranked | null {
-  const byCustomer = new Map<string, Ranked & { revenue: number }>();
-  for (const job of jobs) {
-    const entry = byCustomer.get(customerKey(job)) ?? { name: job.client_name.trim(), jobs: 0, revenue: 0 };
-    entry.jobs += 1;
-    entry.revenue += Number(job.final_price) || 0;
-    byCustomer.set(customerKey(job), entry);
-  }
-  const [top] = [...byCustomer.values()].sort((a, b) => b.jobs - a.jobs || b.revenue - a.revenue);
+function mostJobsForOneCustomer(jobs: Job[]): number | null {
+  const counts = new Map<string, number>();
+  for (const job of jobs) counts.set(customerKey(job), (counts.get(customerKey(job)) ?? 0) + 1);
+  const most = Math.max(0, ...counts.values());
   // One job each is not a favorite, it is a tie.
-  return top && top.jobs > 1 ? { name: top.name, jobs: top.jobs } : null;
+  return most > 1 ? most : null;
 }
 
 function totalsForYear(source: YearInReviewSource, year: number, firstJob: Date | null, now: Date): YearTotals {
@@ -248,7 +244,7 @@ function totalsForYear(source: YearInReviewSource, year: number, firstJob: Date 
     hoursPerJob: timed.length > 0 ? hours / timed.length : null,
     customers: new Set(jobs.map(customerKey)).size,
     returningJobs: jobs.filter(job => job.repeat_client).length,
-    topCustomer: findTopCustomer(jobs),
+    topCustomerJobs: mostJobsForOneCustomer(jobs),
     // "Furniture Assembly + Wall Mounting" is one job that included both.
     services: rank(jobs.flatMap(job => (job.job_type ?? '').split('+'))),
     cities,

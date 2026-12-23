@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react';
 import { Home, RotateCcw, Share2, Star } from 'lucide-react';
 import { jobsPerBox, percentChange, type Ranked, type YearInReview } from '../../../utils/yearInReview';
-import { plural, receiptLines, sameMonthsVerdict, upOrDown, whole, type ReviewFormat } from '../../../utils/yearInReviewText';
+import { biggestFan, plural, receiptLines, sameMonthsVerdict, upOrDown, whole, type ReviewFormat } from '../../../utils/yearInReviewText';
 import { planRoadTrip } from '../../../utils/roadTrip';
 import { roadTripSeconds } from '../../../utils/roadTripDrawing';
 import CountUp from './CountUp';
@@ -263,8 +263,8 @@ function Hours({ review }: SlideProps) {
 
 const MAX_HOUSES = 60;
 
-function Customers({ review, format }: SlideProps) {
-  const { jobs, customers, returningJobs, topCustomer, fiveStarReviews } = review.current;
+function Customers({ review }: SlideProps) {
+  const { jobs, customers, returningJobs, topCustomerJobs, fiveStarReviews } = review.current;
   return (
     <>
       <Label>Your people</Label>
@@ -284,9 +284,7 @@ function Customers({ review, format }: SlideProps) {
           ))}
         </div>
       )}
-      {topCustomer && (
-        <Note>Biggest fan: {format.person(topCustomer.name)}, with {plural(topCustomer.jobs, 'job')}.</Note>
-      )}
+      {topCustomerJobs !== null && <Note>{biggestFan(topCustomerJobs)}</Note>}
       {fiveStarReviews > 0 && (
         <p className="yr-rise mt-4 flex flex-wrap items-center gap-2 text-base font-medium sm:text-lg" style={{ animationDelay: '1.1s' }}>
           <span className="yr-accent flex" aria-hidden="true">
