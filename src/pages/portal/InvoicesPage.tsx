@@ -51,7 +51,9 @@ export default function PortalInvoicesPage() {
   }, [navigate]);
 
   useEffect(() => {
-    void loadInvoices(0);
+    void (async () => {
+      await loadInvoices(0);
+    })();
   }, [loadInvoices]);
 
   useEffect(() => {
@@ -81,7 +83,7 @@ export default function PortalInvoicesPage() {
     setError(null);
     try {
       const url = await customerPortalService.createInvoiceCheckoutSession(invoiceId);
-      window.location.href = url;
+      window.location.assign(url);
     } catch (err) {
       const fallback = err instanceof Error ? err.message : 'Unable to start checkout for this invoice.';
       setError(getOfflineFriendlyErrorMessage(fallback));

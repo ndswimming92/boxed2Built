@@ -61,7 +61,9 @@ export default function PortalJobDetailPage() {
   };
 
   useEffect(() => {
-    void loadJob();
+    void (async () => {
+      await loadJob();
+    })();
   }, [id, navigate]);
 
   const latestPending = useMemo(

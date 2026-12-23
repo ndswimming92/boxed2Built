@@ -48,7 +48,9 @@ export default function PortalPrivacyPage() {
   }, [navigate]);
 
   useEffect(() => {
-    void load();
+    void (async () => {
+      await load();
+    })();
   }, [load]);
 
   const activeDeletionRequest = useMemo(

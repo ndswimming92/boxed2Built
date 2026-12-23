@@ -79,7 +79,7 @@ jobs:
           COVERED="$COVERED"'|src/services/complianceService\.ts$'
           COVERED="$COVERED"'|src/pages/InvoiceThankYouPage\.tsx$'
           COVERED="$COVERED"'|src/utils/compliance\.ts$'
-          COVERED="$COVERED"'|src/pages/portal/(JobsPage|JobDetailPage)\.tsx$'
+          COVERED="$COVERED"'|src/pages/portal/(JobsPage|JobDetailPage|InvoicesPage|LinkAccountPage|LoginPage|NotificationsPage|PrivacyPage|SupportPage)\.tsx$'
           COVERED="$COVERED"'|src/components/portal/PortalLayout\.tsx$'
           COVERED="$COVERED"'|src/components/admin/(JobFollowupCard|JobReminderCard|JobTravelCard|TravelEstimateCard|JobInvoicesList|JobContractorsList|JobContractorModal|JobFormModal|JobCompletionWizard|SatisfactionRating|SignatureCapture|MarkJobLostModal|CancelJobModal|AttachInvoiceModal|InvoiceFormModal|ImportJobsModal|JobCalendarFeedModal|ClientDetailModal)\.tsx$'
           COVERED="$COVERED"'|src/services/(jobTravelService|jobReminderService|jobReminderLabels|jobFollowupService|jobFollowupLabels|jobStatusService|jobExportService|jobImportService|jobScheduleCalendarService|contractorService|invoiceService|bookingService|customerPortalService)\.ts$'
@@ -96,7 +96,7 @@ jobs:
           COVERED="$COVERED"'|src/services/giftCardService\.ts$'
           COVERED="$COVERED"'|src/pages/admin/PortalAdoptionPage\.tsx$'
           COVERED="$COVERED"'|src/services/portalAdoptionReportService\.ts$'
-          COVERED="$COVERED"'|src/pages/admin/(AccountLinkReviewQueue|Analytics|ApiKeys|Attributes|BusinessHours|BusinessInfo|Contractors|InvoiceSettings|MileageSettings|NotificationBar|PaymentMethods|PrivacyRequests|Reviews|ServiceAreas|Services|SocialMedia|TaxSettings|TestIdentifiers)Page\.tsx$'
+          COVERED="$COVERED"'|src/pages/admin/(AccountLinkReviewQueue|Analytics|ApiKeys|Attributes|BusinessHours|BusinessInfo|Contractors|InvoiceSettings|MileageSettings|NotificationBar|PaymentMethods|PrivacyRequests|Reviews|ServiceAreas|Services|SocialMedia|TaxSettings|TestIdentifiers|ActivityLogs|BookingAvailability|Branding|BurnRate|ClaudeUsage|Connections|EmailActivity|Forecasting|GiftCards|Invoices|Login|QRCodeDetail|QRCodes|Reminders|ScheduledEmails|SocialMetrics|StoreOrders|StoreProducts|SupportQueue|YoutubeStats)Page\.tsx$'
           COVERED="$COVERED"'|tests/'
           COVERED="$COVERED"'|playwright\.config\.ts$'
           COVERED="$COVERED"'|\.github/workflows/smoke-test\.yml$'
@@ -174,7 +174,7 @@ jobs:
           - name: Gift cards page
             files: tests/gift-cards.spec.ts
           - name: Admin pages load what is saved
-            files: tests/admin-pages-load.spec.ts
+            files: tests/admin-pages-load.spec.ts tests/admin-pages-behaviour.spec.ts
     steps:
       - uses: actions/checkout@v7
 

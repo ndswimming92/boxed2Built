@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { supabase, Job, JobCompletion, JobCompletionReminder } from '../../lib/supabase';
 import { Calendar, Bell, CheckCircle, X, Clock, AlertCircle, Filter, Search } from 'lucide-react';
 import ConfirmActionModal from '../../components/ui/ConfirmActionModal';
@@ -11,7 +11,6 @@ type ReminderWithDetails = JobCompletionReminder & {
 
 export default function RemindersPage() {
   const [reminders, setReminders] = useState<ReminderWithDetails[]>([]);
-  const [filteredReminders, setFilteredReminders] = useState<ReminderWithDetails[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'completed' | 'snoozed'>('all');
@@ -24,14 +23,6 @@ export default function RemindersPage() {
   const [isDismissing, setIsDismissing] = useState(false);
   const [dismissReminderId, setDismissReminderId] = useState<string | null>(null);
   const { showToast } = useToast();
-
-  useEffect(() => {
-    fetchData();
-  }, []);
-
-  useEffect(() => {
-    applyFilters();
-  }, [reminders, searchTerm, statusFilter]);
 
   const fetchData = async () => {
     try {
@@ -59,7 +50,13 @@ export default function RemindersPage() {
     }
   };
 
-  const applyFilters = () => {
+  useEffect(() => {
+    void (async () => {
+      await fetchData();
+    })();
+  }, []);
+
+  const filteredReminders = useMemo(() => {
     let filtered = [...reminders];
 
     if (searchTerm) {
@@ -74,8 +71,8 @@ export default function RemindersPage() {
       filtered = filtered.filter(r => r.status === statusFilter);
     }
 
-    setFilteredReminders(filtered);
-  };
+    return filtered;
+  }, [reminders, searchTerm, statusFilter]);
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('en-US', {

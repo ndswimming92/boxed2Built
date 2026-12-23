@@ -77,7 +77,9 @@ const StoreOrdersPage: React.FC = () => {
   }, [status, search]);
 
   useEffect(() => {
-    load();
+    void (async () => {
+      await load();
+    })();
   }, [load]);
 
   const stats = useMemo(() => {

@@ -25,8 +25,11 @@ export default function PortalSupportPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [tickets, setTickets] = useState<SupportTicket[]>([]);
-  const [messages, setMessages] = useState<SupportTicketMessage[]>([]);
+  // Kept per ticket, so a slow answer about one never shows under another or
+  // clears it.
+  const [messagesByTicket, setMessagesByTicket] = useState<Record<string, SupportTicketMessage[]>>({});
   const [activeTicketId, setActiveTicketId] = useState<string | null>(null);
+  const messages = (activeTicketId && messagesByTicket[activeTicketId]) || [];
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
@@ -37,7 +40,6 @@ export default function PortalSupportPage() {
   const [newMessage, setNewMessage] = useState(searchParams.get('message') ?? '');
   const [priority, setPriority] = useState<SupportTicketPriority>('normal');
   const [replyMessage, setReplyMessage] = useState('');
-  const [, setSeenStateVersion] = useState(0);
 
   const relatedJobId = searchParams.get('jobId');
   const relatedInvoiceId = searchParams.get('invoiceId');
@@ -80,7 +82,7 @@ export default function PortalSupportPage() {
   const loadMessages = async (ticketId: string) => {
     try {
       const data = await supportTicketService.getMyTicketMessages(ticketId);
-      setMessages(data);
+      setMessagesByTicket((current) => ({ ...current, [ticketId]: data }));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to load ticket thread.');
     }
@@ -100,20 +102,19 @@ export default function PortalSupportPage() {
   useEffect(() => {
     if (!activeTicket) return;
     markSupportTicketAsSeen(activeTicket.id, activeTicket.last_admin_message_at);
-    setSeenStateVersion((value) => value + 1);
   }, [activeTicket?.id, activeTicket?.last_admin_message_at]);
 
   useEffect(() => {
-    void loadTickets();
-    void loadProfileName();
+    void (async () => {
+      await Promise.all([loadTickets(), loadProfileName()]);
+    })();
   }, [navigate]);
 
   useEffect(() => {
-    if (activeTicketId) {
-      void loadMessages(activeTicketId);
-    } else {
-      setMessages([]);
-    }
+    if (!activeTicketId) return;
+    void (async () => {
+      await loadMessages(activeTicketId);
+    })();
   }, [activeTicketId]);
 
   const handleCreateTicket = async () => {
@@ -206,7 +207,8 @@ export default function PortalSupportPage() {
                 >
                   <p className="font-medium text-slate-900">{ticket.subject}</p>
                   <p className="text-xs text-slate-500">{statusLabel[ticket.status]} • {formatDateTime(ticket.updated_at)}</p>
-                  {hasUnreadSupportUpdate(ticket.id, ticket.last_admin_message_at) ? (
+                  {/* Opening a ticket is what marks it read. */}
+                  {ticket.id !== activeTicketId && hasUnreadSupportUpdate(ticket.id, ticket.last_admin_message_at) ? (
                     <p className="mt-1 text-xs font-medium text-amber-700">● New admin update</p>
                   ) : null}
                 </button>

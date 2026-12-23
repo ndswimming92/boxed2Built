@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   supportTicketService,
   type SupportTicket,
@@ -13,8 +13,11 @@ const statusOptions: SupportTicketStatus[] = ['open', 'in_progress', 'waiting_on
 export default function SupportQueuePage() {
   const [filter, setFilter] = useState<SupportTicketStatus | 'all'>('open');
   const [tickets, setTickets] = useState<SupportTicket[]>([]);
-  const [messages, setMessages] = useState<SupportTicketMessage[]>([]);
+  // Kept per ticket, so a slow answer about one never shows under another or
+  // clears it.
+  const [messagesByTicket, setMessagesByTicket] = useState<Record<string, SupportTicketMessage[]>>({});
   const [activeTicketId, setActiveTicketId] = useState<string | null>(null);
+  const messages = (activeTicketId && messagesByTicket[activeTicketId]) || [];
   const [status, setStatus] = useState<SupportTicketStatus>('open');
   const [priority, setPriority] = useState<SupportTicketPriority>('normal');
   const [note, setNote] = useState('');
@@ -24,7 +27,14 @@ export default function SupportQueuePage() {
   const [setupRequired, setSetupRequired] = useState(false);
   const [customerNamesById, setCustomerNamesById] = useState<Record<string, string>>({});
 
-  const activeTicket = useMemo(() => tickets.find((ticket) => ticket.id === activeTicketId) ?? null, [tickets, activeTicketId]);
+  // Start the status and priority boxes from the ticket each time it is opened or refreshed.
+  const activeTicket = tickets.find((ticket) => ticket.id === activeTicketId) ?? null;
+  const [shownTicket, setShownTicket] = useState<typeof activeTicket>(null);
+  if (activeTicket && activeTicket !== shownTicket) {
+    setShownTicket(activeTicket);
+    setStatus(activeTicket.status);
+    setPriority(activeTicket.priority);
+  }
 
   const loadQueue = async () => {
     setError(null);
@@ -40,7 +50,7 @@ export default function SupportQueuePage() {
       if (err instanceof PortalServiceError && err.code === 'MISCONFIGURED') {
         setSetupRequired(true);
         setTickets([]);
-        setMessages([]);
+        setMessagesByTicket({});
         setActiveTicketId(null);
         setCustomerNamesById({});
       }
@@ -53,24 +63,23 @@ export default function SupportQueuePage() {
     if (setupRequired) return;
     try {
       const data = await supportTicketService.getAdminTicketMessages(ticketId);
-      setMessages(data);
+      setMessagesByTicket((current) => ({ ...current, [ticketId]: data }));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to load messages.');
     }
   };
 
   useEffect(() => {
-    void loadQueue();
+    void (async () => {
+      await loadQueue();
+    })();
   }, [filter]);
 
   useEffect(() => {
-    if (!activeTicketId) return;
-    const ticket = tickets.find((item) => item.id === activeTicketId);
-    if (!ticket) return;
-
-    setStatus(ticket.status);
-    setPriority(ticket.priority);
-    void loadMessages(activeTicketId);
+    if (!activeTicketId || !tickets.some((ticket) => ticket.id === activeTicketId)) return;
+    void (async () => {
+      await loadMessages(activeTicketId);
+    })();
   }, [activeTicketId, tickets]);
 
   const handleStatusUpdate = async () => {

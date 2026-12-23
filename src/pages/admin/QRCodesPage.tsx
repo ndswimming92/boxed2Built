@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { QrCode, Plus, Search, Filter, Eye, CreditCard as Edit, Copy, Power, Trash2, ExternalLink, BarChart3, X, Download, RotateCcw } from 'lucide-react';
 import QRCodeLib from 'qrcode';
@@ -22,7 +22,6 @@ export default function QRCodesPage() {
   const [businessId, setBusinessId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [qrCodes, setQRCodes] = useState<QRCodeWithSchedules[]>([]);
-  const [filteredQRCodes, setFilteredQRCodes] = useState<QRCodeWithSchedules[]>([]);
   const [stats, setStats] = useState<QRCodeStats | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
@@ -37,14 +36,6 @@ export default function QRCodesPage() {
   const [resetCandidate, setResetCandidate] = useState<QRCodeWithSchedules | null>(null);
   const [isResettingId, setIsResettingId] = useState<string | null>(null);
   const { showToast } = useToast();
-
-  useEffect(() => {
-    fetchData();
-  }, []);
-
-  useEffect(() => {
-    filterQRCodes();
-  }, [qrCodes, searchQuery, statusFilter]);
 
   const fetchData = async () => {
     setLoading(true);
@@ -71,7 +62,13 @@ export default function QRCodesPage() {
     }
   };
 
-  const filterQRCodes = () => {
+  useEffect(() => {
+    void (async () => {
+      await fetchData();
+    })();
+  }, []);
+
+  const filteredQRCodes = useMemo(() => {
     let filtered = [...qrCodes];
 
     if (searchQuery) {
@@ -87,8 +84,8 @@ export default function QRCodesPage() {
       filtered = filtered.filter((qr) => qr.status === statusFilter);
     }
 
-    setFilteredQRCodes(filtered);
-  };
+    return filtered;
+  }, [qrCodes, searchQuery, statusFilter]);
 
   const handleDeleteConfirm = async () => {
     if (!deleteCandidate) return;

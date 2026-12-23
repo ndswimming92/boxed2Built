@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { AlertCircle, ArrowLeft, Home, KeyRound, LogIn, Mail, MailCheck, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import { useHydrated } from '../../hooks/useHydrated';
 import { isAdminUser } from '../../utils/authorization';
 import { isPasskeySupported } from '../../services/passkeyService';
 import { runPortalPostLogin } from '../../services/portalPostLoginService';
@@ -29,12 +30,48 @@ const RESEND_COOLDOWN_SECONDS = 60;
 
 const OTP_LENGTH = 6;
 
+/** What to tell someone who was sent back here without being signed in. */
+const describeReturnError = (params: URLSearchParams): string => {
+  const errorDescription = params.get('error_description');
+  const errorCode = params.get('error_code');
+  const oauthError = params.get('error');
+
+  if (oauthError === 'session_expired') {
+    return 'Your session expired. Please sign in again.';
+  }
+
+  // Set by CallbackPage, and by Supabase when a link is stale. Both land on
+  // the same copy, which names the 6-digit code as the way through — the
+  // client runs PKCE, so a link is only usable in the browser that asked for
+  // it and "try the link again" is not advice that can work.
+  if (oauthError === 'magic_link_failed' || errorCode === 'otp_expired' || oauthError === 'otp_expired') {
+    return describeMagicLinkError({ code: 'magic_link_failed' });
+  }
+
+  if (isKnownMagicLinkCode(errorCode)) {
+    return describeMagicLinkError({ code: errorCode });
+  }
+
+  if (errorDescription) {
+    return decodeURIComponent(errorDescription);
+  }
+
+  if (oauthError) {
+    return `Authentication error: ${oauthError}${errorCode ? ` (${errorCode})` : ''}`;
+  }
+
+  if (errorCode) {
+    return 'Authentication failed. Please try again.';
+  }
+
+  return '';
+};
+
 export default function PortalLoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const [passkeysAvailable, setPasskeysAvailable] = useState(false);
   const [email, setEmail] = useState('');
   const [mode, setMode] = useState<'form' | 'sent'>('form');
   const [cooldownSeconds, setCooldownSeconds] = useState(0);
@@ -48,18 +85,22 @@ export default function PortalLoginPage() {
     verifyPortalEmailOtp,
   } = useAuth();
 
-  // Feature-detect after mount, not during render — the prerender pass has a
-  // mocked DOM that would answer for a browser that is not there.
-  useEffect(() => {
-    setPasskeysAvailable(isPasskeySupported());
-  }, []);
+  // Feature-detect once the page is live, not during the prerender pass, whose
+  // mocked DOM would answer for a browser that is not there.
+  const hydrated = useHydrated();
+  const passkeysAvailable = hydrated && isPasskeySupported();
 
   // Same reason as above: the admin invite deep-links ?email=, and reading
-  // search params during render is not safe under the prerender pass.
-  useEffect(() => {
+  // search params is not safe under the prerender pass. Each address is read
+  // once, so what someone types, or an error they have moved past, stays put.
+  const [readAddress, setReadAddress] = useState<string | null>(null);
+  if (hydrated && readAddress !== searchParams.toString()) {
+    setReadAddress(searchParams.toString());
     const invited = searchParams.get('email');
     if (invited) setEmail(invited);
-  }, [searchParams]);
+    const returnError = describeReturnError(searchParams);
+    if (returnError) setError(returnError);
+  }
 
   useEffect(() => {
     if (cooldownSeconds <= 0) return undefined;
@@ -80,45 +121,6 @@ export default function PortalLoginPage() {
 
     navigate(nextPath, { replace: true });
   }, [user, navigate, searchParams]);
-
-  useEffect(() => {
-    const errorDescription = searchParams.get('error_description');
-    const errorCode = searchParams.get('error_code');
-    const oauthError = searchParams.get('error');
-
-    if (oauthError === 'session_expired') {
-      setError('Your session expired. Please sign in again.');
-      return;
-    }
-
-    // Set by CallbackPage, and by Supabase when a link is stale. Both land on
-    // the same copy, which names the 6-digit code as the way through — the
-    // client runs PKCE, so a link is only usable in the browser that asked for
-    // it and "try the link again" is not advice that can work.
-    if (oauthError === 'magic_link_failed' || errorCode === 'otp_expired' || oauthError === 'otp_expired') {
-      setError(describeMagicLinkError({ code: 'magic_link_failed' }));
-      return;
-    }
-
-    if (isKnownMagicLinkCode(errorCode)) {
-      setError(describeMagicLinkError({ code: errorCode }));
-      return;
-    }
-
-    if (errorDescription) {
-      setError(decodeURIComponent(errorDescription));
-      return;
-    }
-
-    if (oauthError) {
-      setError(`Authentication error: ${oauthError}${errorCode ? ` (${errorCode})` : ''}`);
-      return;
-    }
-
-    if (errorCode) {
-      setError('Authentication failed. Please try again.');
-    }
-  }, [searchParams]);
 
   const sendLink = async (address: string) => {
     setError('');

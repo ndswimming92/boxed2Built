@@ -102,7 +102,9 @@ export default function YoutubeStatsPage() {
   }, []);
 
   useEffect(() => {
-    fetchData(days, contentType);
+    void (async () => {
+      await fetchData(days, contentType);
+    })();
   }, [days, contentType, fetchData]);
 
   const scopeLabel = CONTENT_TABS.find((t) => t.value === contentType)!.label.toLowerCase();
