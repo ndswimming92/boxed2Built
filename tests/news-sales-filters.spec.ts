@@ -72,6 +72,11 @@ async function stub(page: Page, rows: Row[] = [...SALES, NEWS]) {
     requests.push(params);
     let result = rows;
     const eq = (name: string) => params.get(name)?.replace(/^eq\./, '') ?? null;
+    // Today's items are asked for on their own, so they can go at the top.
+    const published = params.get('published_at') ?? '';
+    const cutoff = published.replace(/^(lt|gte)\./, '');
+    if (published.startsWith('lt.')) result = result.filter((row) => String(row.published_at) < cutoff);
+    if (published.startsWith('gte.')) result = result.filter((row) => String(row.published_at) >= cutoff);
     if (eq('topic')) result = result.filter((row) => row.topic === eq('topic'));
     if (eq('store_slug')) result = result.filter((row) => row.store_slug === eq('store_slug'));
     if (eq('sale_scope')) result = result.filter((row) => row.sale_scope === eq('sale_scope'));
@@ -86,9 +91,9 @@ async function stub(page: Page, rows: Row[] = [...SALES, NEWS]) {
   return requests;
 }
 
-const open = async (page: Page, search = '') => {
+const open = async (page: Page, search = '', showing = 'Sales') => {
   await page.goto(`/tests/harness/news-public.html${search}`);
-  await expect(page.getByRole('button', { name: 'Show: Sales' })).toBeVisible();
+  await expect(page.getByRole('button', { name: `Show: ${showing}` })).toBeVisible();
 };
 
 /** Opens the "Show" drop-down and picks one of its choices. */
@@ -174,7 +179,7 @@ test('a filter with no matches says so and offers a way out', async ({ page }) =
 
 test('the filters belong to Sales: other tabs have none and a stray link is ignored', async ({ page }) => {
   const requests = await stub(page);
-  await open(page, '?tab=all&store=wayfair');
+  await open(page, '?tab=all&store=wayfair', 'All news');
 
   await expect(page.getByRole('button', { name: /^Store:/ })).toHaveCount(0);
   await expect(cards(page)).toHaveCount(6);
