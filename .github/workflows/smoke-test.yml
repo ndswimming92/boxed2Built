@@ -75,7 +75,7 @@ jobs:
           COVERED="$COVERED"'|src/pages/admin/YearInReviewPage\.tsx$'
           COVERED="$COVERED"'|src/components/admin/yearInReview/'
           COVERED="$COVERED"'|src/services/(yearInReviewService|billingSchedule)\.ts$'
-          COVERED="$COVERED"'|src/utils/(yearInReview|yearInReviewImage)\.ts$'
+          COVERED="$COVERED"'|src/utils/(yearInReview|yearInReviewImage|fetchAllRows)\.ts$'
           COVERED="$COVERED"'|src/pages/admin/GrantsPage\.tsx$'
           COVERED="$COVERED"'|src/services/grantsService\.ts$'
           COVERED="$COVERED"'|src/utils/grants\.ts$'

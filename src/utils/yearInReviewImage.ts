@@ -34,11 +34,19 @@ const CREAM = '#fff9ec';
 const DISPLAY = 'Arvo, Rockwell, Georgia, serif';
 const BODY = 'Inter, system-ui, sans-serif';
 
-/** The white-and-gold logo. PNG, because Firefox will not draw an SVG without a set size. */
-async function loadLogo(): Promise<HTMLImageElement> {
+/**
+ * Waits for everything the picture needs and hands back the logo. The logo is a
+ * PNG, because Firefox will not draw an SVG without a set size.
+ */
+export async function loadShareAssets(): Promise<HTMLImageElement> {
   const logo = new Image();
   logo.src = '/boxed2built_logo_white.png';
-  await logo.decode();
+  // The canvas does not wait for web fonts by itself. Without them it still
+  // draws, in the fallback faces. The logo is not optional.
+  await Promise.all([
+    logo.decode(),
+    Promise.all([document.fonts.load('700 100px Arvo'), document.fonts.load('600 40px Inter')]).catch(() => {}),
+  ]);
   return logo;
 }
 
@@ -97,14 +105,7 @@ function fitText(ctx: CanvasRenderingContext2D, text: string, x: number, y: numb
   ctx.fillText(text, x, y);
 }
 
-export async function drawShareImage(canvas: HTMLCanvasElement, review: YearInReview): Promise<void> {
-  // The canvas does not wait for web fonts by itself. Without them it still
-  // draws, in the fallback faces. The logo is not optional.
-  const [logo] = await Promise.all([
-    loadLogo(),
-    Promise.all([document.fonts.load('700 100px Arvo'), document.fonts.load('600 40px Inter')]).catch(() => {}),
-  ]);
-
+export function drawShareImage(canvas: HTMLCanvasElement, review: YearInReview, logo: HTMLImageElement): void {
   canvas.width = SHARE_WIDTH;
   canvas.height = SHARE_HEIGHT;
   const ctx = canvas.getContext('2d');

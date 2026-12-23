@@ -166,6 +166,44 @@ test('the picture downloads as a 4:5 image and mentions no money', async ({ page
   expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1080, 1350]);
 });
 
+test('the picture cannot be saved until this year is drawn on it', async ({ page }) => {
+  let release = () => {};
+  const held = new Promise<void>(resolve => { release = resolve; });
+  await page.route('**/boxed2built_logo_white.png', async route => {
+    await held;
+    await route.continue();
+  });
+  await open(page);
+
+  const button = page.getByRole('button', { name: 'Download picture' });
+  await expect(button).toBeDisabled();
+  // Switching years while the first picture is still loading must not free the button.
+  await page.getByRole('button', { name: '2025', exact: true }).click();
+  await expect(button).toBeDisabled();
+
+  release();
+  await expect(button).toBeEnabled();
+  const download = page.waitForEvent('download');
+  await button.click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe('boxed2built-2025-year-in-review.png');
+  // A canvas nobody has drawn on is 300 x 150.
+  expect(readFileSync(await file.path()).readUInt32BE(16)).toBe(1080);
+});
+
+test('jobs past the first thousand are counted', async ({ page }) => {
+  const many = Array.from({ length: 1203 }, (_, i) => done(`job-${i}`, '2026-03-02', 1, 1));
+  await open(page);
+  // The API hands back 1,000 rows at most, whatever is asked for.
+  await page.route('**/rest/v1/jobs?**', route => {
+    const query = new URL(route.request().url()).searchParams;
+    const from = Number(query.get('offset') ?? 0);
+    return route.fulfill({ json: many.slice(from, from + Math.min(1000, Number(query.get('limit') ?? 1000))) });
+  });
+  await page.reload();
+  await expect(page.getByText('$1,203', { exact: true }).first()).toBeVisible();
+});
+
 test('a failed load says so and can be retried', async ({ page }) => {
   let broken = true;
   await open(page, {
