@@ -182,9 +182,12 @@ const Header: React.FC = () => {
     return () => desktopQuery.removeEventListener('change', publishOffset);
   }, [isScrolled, notificationBarVisible, notificationHeight]);
 
-  useEffect(() => {
+  // Moving to another page closes the menu.
+  const [menuPath, setMenuPath] = useState(location.pathname);
+  if (menuPath !== location.pathname) {
+    setMenuPath(location.pathname);
     setIsMenuOpen(false);
-  }, [location.pathname]);
+  }
 
   useEffect(() => {
     if (!isMenuOpen) return;

@@ -22,10 +22,7 @@ export function useRealtimeJobs(businessId: string | null): UseRealtimeJobsResul
   const [isConnected, setIsConnected] = useState(false);
 
   useEffect(() => {
-    if (!businessId) {
-      setLoading(false);
-      return;
-    }
+    if (!businessId) return;
 
     let mounted = true;
 
@@ -96,5 +93,5 @@ export function useRealtimeJobs(businessId: string | null): UseRealtimeJobsResul
     };
   }, [businessId, instanceId]);
 
-  return { jobs, loading, lastUpdated, isConnected };
+  return { jobs, loading: businessId ? loading : false, lastUpdated, isConnected };
 }

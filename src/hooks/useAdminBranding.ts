@@ -35,7 +35,9 @@ export function useAdminBranding() {
   }, []);
 
   useEffect(() => {
-    void refresh(true);
+    void (async () => {
+      await refresh(true);
+    })();
   }, [refresh]);
 
   return { ...state, refresh };

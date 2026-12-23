@@ -29,7 +29,9 @@ export function useGalleryItems(businessId: string, includeInactive = false) {
   }, [businessId, includeInactive]);
 
   useEffect(() => {
-    fetchItems();
+    void (async () => {
+      await fetchItems();
+    })();
   }, [fetchItems]);
 
   const refresh = useCallback(() => {

@@ -16,29 +16,32 @@ interface NotificationBarProps {
 const STORAGE_KEY_PREFIX = 'notification_bar_dismissed_';
 
 export default function NotificationBar({ notification }: NotificationBarProps) {
-  const [isDismissed, setIsDismissed] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
   const { setIsVisible: setContextVisible, setNotificationHeight } = useNotificationBarContext();
   const barRef = useRef<HTMLDivElement>(null);
 
   const storageKey = `${STORAGE_KEY_PREFIX}${notification.id}`;
 
+  // Kept per notification, so dismissing one never hides the next. The bar only
+  // renders after its content is fetched, so it is never in prerendered HTML.
+  const [dismissedKey, setDismissedKey] = useState<string | null>(null);
+  const isDismissed = dismissedKey === storageKey || localStorage.getItem(storageKey) === 'true';
+
   useEffect(() => {
-    const dismissed = localStorage.getItem(storageKey);
-    if (dismissed === 'true') {
-      setIsDismissed(true);
+    if (isDismissed) {
       setContextVisible(false);
       setNotificationHeight(0);
     } else {
-      setTimeout(() => {
+      const timer = setTimeout(() => {
         setIsVisible(true);
         setContextVisible(true);
         if (barRef.current) {
           setNotificationHeight(barRef.current.offsetHeight);
         }
       }, 100);
+      return () => clearTimeout(timer);
     }
-  }, [storageKey, setContextVisible, setNotificationHeight]);
+  }, [isDismissed, storageKey, setContextVisible, setNotificationHeight]);
 
   useEffect(() => {
     if (isVisible && barRef.current) {
@@ -58,7 +61,7 @@ export default function NotificationBar({ notification }: NotificationBarProps) 
     setIsVisible(false);
     setContextVisible(false);
     setTimeout(() => {
-      setIsDismissed(true);
+      setDismissedKey(storageKey);
       localStorage.setItem(storageKey, 'true');
       setNotificationHeight(0);
     }, 300);

@@ -65,7 +65,9 @@ const CartDrawer: React.FC = () => {
   // or a switch to pickup-only only surfaces as a rejection at the final click.
   const [syncNotices, setSyncNotices] = useState<string[]>([]);
   const linesRef = useRef(lines);
-  linesRef.current = lines;
+  useEffect(() => {
+    linesRef.current = lines;
+  }, [lines]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -101,13 +103,14 @@ const CartDrawer: React.FC = () => {
 
   // Keep the selection valid as the cart and store settings change: a
   // pickup-only cart (or a store with shipping switched off) forces pickup.
-  useEffect(() => {
-    if ((pickupOnlyCart || !shippingOffered) && pickupOffered) {
-      setFulfillment('pickup');
-    } else if (!pickupOffered) {
-      setFulfillment('shipping');
-    }
-  }, [pickupOnlyCart, shippingOffered, pickupOffered]);
+  const forcedFulfillment: ShopFulfillmentMethod | null = !pickupOffered
+    ? 'shipping'
+    : pickupOnlyCart || !shippingOffered
+      ? 'pickup'
+      : null;
+  if (forcedFulfillment && fulfillment !== forcedFulfillment) {
+    setFulfillment(forcedFulfillment);
+  }
 
   useEffect(() => {
     if (!isOpen) return;
