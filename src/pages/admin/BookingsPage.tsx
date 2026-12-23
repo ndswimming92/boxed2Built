@@ -75,7 +75,9 @@ export default function BookingsPage() {
   }, [status, searchTerm, flash]);
 
   useEffect(() => {
-    void load();
+    void (async () => {
+      await load();
+    })();
   }, [load]);
 
   const today = useMemo(() => toDateKey(new Date()), []);

@@ -76,7 +76,9 @@ const GiftCardsPage: React.FC = () => {
   };
 
   useEffect(() => {
-    refresh();
+    void (async () => {
+      await refresh();
+    })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status]);
 
@@ -277,7 +279,9 @@ const GiftCardDetail: React.FC<DetailProps> = ({ card, onBack, onChanged, onToas
   };
 
   useEffect(() => {
-    loadRedemptions();
+    void (async () => {
+      await loadRedemptions();
+    })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [card.id]);
 

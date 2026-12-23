@@ -56,45 +56,39 @@ export default function ForecastingPage() {
     confidenceLevel: 95,
   });
 
+  // Saved settings have been looked up, so a forecast can use them.
+  const [settingsReady, setSettingsReady] = useState(false);
+
   useEffect(() => {
-    fetchBusinessId();
+    const fetchBusinessId = async () => {
+      const { data } = await supabase
+        .from('business_info')
+        .select('id')
+        .eq('is_active', true)
+        .maybeSingle();
+
+      if (data) {
+        setBusinessId(data.id);
+      }
+    };
+
+    void fetchBusinessId();
   }, []);
 
   useEffect(() => {
-    if (businessId) {
-      setSettings(prev => ({ ...prev, businessId }));
-      loadSettings();
-    }
-  }, [businessId]);
-
-  useEffect(() => {
-    if (businessId && jobs.length > 0) {
-      generateForecastData();
-    }
-  }, [businessId, jobs]);
-
-  const fetchBusinessId = async () => {
-    const { data } = await supabase
-      .from('business_info')
-      .select('id')
-      .eq('is_active', true)
-      .maybeSingle();
-
-    if (data) {
-      setBusinessId(data.id);
-    }
-  };
-
-  const loadSettings = async () => {
     if (!businessId) return;
 
-    const savedSettings = await loadForecastSettings(businessId);
-    if (savedSettings) {
-      setSettings(savedSettings);
-    }
-  };
+    const loadSettings = async () => {
+      const savedSettings = await loadForecastSettings(businessId);
+      setSettings((prev) => savedSettings ?? { ...prev, businessId });
+      setSettingsReady(true);
+    };
 
-  const generateForecastData = async () => {
+    void loadSettings();
+  }, [businessId]);
+
+  /** Settings are only saved when the owner asks for a forecast, never just by opening the page. */
+  const generateForecastData = async ({ saveSettings }: { saveSettings: boolean }) => {
     if (!businessId || jobs.length === 0) return;
 
     setLoading(true);
@@ -102,7 +96,7 @@ export default function ForecastingPage() {
       const result = await generateForecast(jobs, settings);
       setForecastResult(result);
 
-      await saveForecastSettings(settings);
+      if (saveSettings) await saveForecastSettings(settings);
       await saveForecastData(businessId, result.forecasts, settings.modelPreference);
 
       setMessage({ type: 'success', text: 'Forecast generated successfully!' });
@@ -115,6 +109,16 @@ export default function ForecastingPage() {
       setLoading(false);
     }
   };
+
+  // A new forecast when the page opens and whenever the jobs change. Changing a
+  // setting waits for the button.
+  useEffect(() => {
+    if (!settingsReady) return;
+    void (async () => {
+      await generateForecastData({ saveSettings: false });
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [settingsReady, jobs]);
 
   const handleExportForecast = () => {
     if (!forecastResult) return;
@@ -179,15 +183,14 @@ export default function ForecastingPage() {
     return maskFinancialValue(formatted);
   };
 
-  const getTrendIcon = () => {
-    if (!forecastResult) return Minus;
-    switch (forecastResult.trend) {
+  const renderTrendIcon = () => {
+    switch (forecastResult?.trend) {
       case 'increasing':
-        return TrendingUp;
+        return <TrendingUp className="w-6 h-6" />;
       case 'decreasing':
-        return TrendingDown;
+        return <TrendingDown className="w-6 h-6" />;
       default:
-        return Minus;
+        return <Minus className="w-6 h-6" />;
     }
   };
 
@@ -227,8 +230,6 @@ export default function ForecastingPage() {
     );
   }
 
-  const TrendIcon = getTrendIcon();
-
   return (
     <div className="max-w-[1600px] mx-auto px-4 sm:px-6">
       <div className="mb-6 sm:mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -247,7 +248,7 @@ export default function ForecastingPage() {
             <span className="hidden sm:inline">Settings</span>
           </button>
           <button
-            onClick={generateForecastData}
+            onClick={() => generateForecastData({ saveSettings: true })}
             disabled={loading}
             className="px-3 sm:px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors flex items-center gap-2 disabled:opacity-50"
           >
@@ -339,7 +340,7 @@ export default function ForecastingPage() {
           </div>
           <div className="mt-6 flex justify-end">
             <button
-              onClick={generateForecastData}
+              onClick={() => generateForecastData({ saveSettings: true })}
               disabled={loading}
               className="px-4 py-2 bg-emerald-600 text-white rounded-lg font-medium hover:bg-emerald-700 transition-colors disabled:opacity-50"
             >
@@ -366,7 +367,7 @@ export default function ForecastingPage() {
                 <div className="text-right">
                   <p className="text-sm text-slate-600 mb-1">Trend Direction</p>
                   <div className={`flex items-center gap-2 ${getTrendColor()}`}>
-                    <TrendIcon className="w-6 h-6" />
+                    {renderTrendIcon()}
                     <span className="font-bold capitalize">{forecastResult.trend}</span>
                   </div>
                 </div>

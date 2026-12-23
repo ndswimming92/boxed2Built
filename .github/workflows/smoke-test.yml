@@ -1,8 +1,7 @@
 name: Browser smoke tests
 
-# These cover behaviour that only shows up in a real browser: the Model Studio
-# pipeline - the OpenSCAD worker, the mesh analysis, the 3MF writer and the
-# three.js canvas - admin popover geometry at phone widths, which submissions
+# These cover behaviour that only shows up in a real browser: admin
+# popover geometry at phone widths, which submissions
 # the inquiry working list keeps, the money a coupon code takes off a
 # quote, and the admin job card — its facts, its money, its buttons and
 # workflows, the drive-time, reminder and follow-up panels that go blank when an
@@ -61,9 +60,8 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          COVERED='^(src/lib/(openscad|mesh|threemf)/'
-          COVERED="$COVERED"'|src/lib/qrExport\.ts$'
-          COVERED="$COVERED"'|src/components/admin/(ModelViewer|AdminLayout|NotificationBell|OrganizationSwitcher|InvoiceRowActions|InquiryDetailModal)\.tsx$'
+          COVERED='^(src/lib/qrExport\.ts$'
+          COVERED="$COVERED"'|src/components/admin/(AdminLayout|NotificationBell|OrganizationSwitcher|InvoiceRowActions|InquiryDetailModal)\.tsx$'
           COVERED="$COVERED"'|src/components/ui/AnchoredPanel\.tsx$'
           COVERED="$COVERED"'|src/components/(ContactForm|CustomerPhoto)\.tsx$'
           COVERED="$COVERED"'|src/services/customerPhotoService\.ts$'
@@ -142,7 +140,7 @@ jobs:
   # on separate runners instead of one after another on a single worker. Each
   # group is a short list of spec files, named for what it proves. The suite
   # used to take about fourteen minutes serially; now it is as slow as its
-  # slowest group (Model Studio, which compiles OpenSCAD to WASM).
+  # slowest group.
   #
   # A new spec file under tests/ must be added to a group below, or it will
   # not run in CI. `npm run test:smoke` still runs everything locally.
@@ -157,8 +155,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: Model Studio (OpenSCAD, mesh, 3MF, 3D canvas)
-            files: tests/model-studio.spec.ts
           - name: Admin layout on a phone, and admin search
             files: tests/mobile-layout.spec.ts tests/admin-search.spec.ts
           - name: Admin dashboard

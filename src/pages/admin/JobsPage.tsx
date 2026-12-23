@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase, Job, JobStatus } from '../../lib/supabase';
 import { Plus, CreditCard as Edit2, Trash2, AlertCircle, CheckCircle, Briefcase, DollarSign, Clock, TrendingUp, Search, Filter, Download, Upload, Copy, CheckCircle2, FileText, Link as LinkIcon, XCircle, Ban, Info, Gift, Building2, MapPin, Calendar, ChevronDown, Phone, Mail, Home } from 'lucide-react';
@@ -47,6 +47,11 @@ interface JobsPageLocationState {
   };
 }
 
+const isCompletedMissingHoursWorked = (job: Job) => {
+  const isCompleted = job.job_status === 'completed' || Boolean(job.date_completed);
+  return isCompleted && (job.hours_worked === null || job.hours_worked === undefined || job.hours_worked <= 0);
+};
+
 export default function JobsPage() {
   const { maskFinancialValue } = usePrivacyMode();
   const { currentOrganization } = useAuth();
@@ -58,7 +63,6 @@ export default function JobsPage() {
   const createJobFromInvoice = locationState?.createJobFromInvoice;
 
   const [jobs, setJobs] = useState<Job[]>([]);
-  const [filteredJobs, setFilteredJobs] = useState<Job[]>([]);
   const [loading, setLoading] = useState(true);
   const [businessId, setBusinessId] = useState<string | null>(null);
   const [showCalendarModal, setShowCalendarModal] = useState(false);
@@ -84,6 +88,22 @@ export default function JobsPage() {
   const [showMissingHoursOnly, setShowMissingHoursOnly] = useState(false);
   const [invoiceToConvert, setInvoiceToConvert] = useState<JobsPageLocationState['createJobFromInvoice'] | null>(null);
   const [expandedJobIds, setExpandedJobIds] = useState<Set<string>>(new Set());
+
+  // Arriving from an invoice's "create job" button opens the new-job form filled in.
+  const [handledInvoice, setHandledInvoice] = useState<typeof createJobFromInvoice>(undefined);
+  if (createJobFromInvoice && createJobFromInvoice !== handledInvoice) {
+    setHandledInvoice(createJobFromInvoice);
+    setInvoiceToConvert(createJobFromInvoice);
+    setEditingJob(null);
+    setCopyingJob(createJobFromInvoice.initialData || null);
+    setShowModal(true);
+  }
+
+  // Then forget it, so going back or refreshing does not open the form again.
+  useEffect(() => {
+    if (!createJobFromInvoice) return;
+    navigate(location.pathname, { replace: true, state: null });
+  }, [createJobFromInvoice, navigate, location.pathname]);
 
   // Stamps end time, completion date and hours worked from the scheduled start,
   // then hands the job to the completion wizard with those already filled in.
@@ -119,35 +139,20 @@ export default function JobsPage() {
     });
   };
 
-  useEffect(() => {
-    fetchData();
-  }, []);
+  const calculateStats = (jobsList: Job[], totals: Record<string, number> = {}) => {
+    const completedJobs = jobsList.filter(job => job.date_completed);
+    const totalRevenue = completedJobs.reduce((sum, job) => sum + (job.final_price || 0), 0);
+    const totalProfit = completedJobs.reduce((sum, job) => sum + calculateNetProfit(job.final_price, job.materials_cost, totals[job.id] || 0), 0);
+    const totalHours = completedJobs.reduce((sum, job) => sum + (job.hours_worked || 0), 0);
+    const avgHourlyRate = totalHours > 0 ? totalProfit / totalHours : 0;
 
-  // Deep link from the dashboard's next-job banner: open that job's card and bring it into view.
-  useEffect(() => {
-    if (loading || !linkedJobId || !filteredJobs.some((job) => job.id === linkedJobId)) return;
-    setExpandedJobIds((prev) => new Set(prev).add(linkedJobId));
-    requestAnimationFrame(() => {
-      document.getElementById(`job-${linkedJobId}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setStats({
+      totalJobs: jobsList.length,
+      totalRevenue,
+      totalProfit,
+      avgHourlyRate,
     });
-  }, [linkedJobId, filteredJobs, loading]);
-
-  useEffect(() => {
-    applyFilters();
-  }, [jobs, testJobs, searchTerm, statusFilter, locationFilter, showInactiveJobs, showMissingHoursOnly]);
-
-  useEffect(() => {
-    if (!createJobFromInvoice) {
-      return;
-    }
-
-    setInvoiceToConvert(createJobFromInvoice);
-    setEditingJob(null);
-    setCopyingJob(createJobFromInvoice.initialData || null);
-    setShowModal(true);
-
-    navigate(location.pathname, { replace: true, state: null });
-  }, [createJobFromInvoice, navigate, location.pathname]);
+  };
 
   const fetchData = async () => {
     try {
@@ -191,27 +196,13 @@ export default function JobsPage() {
     }
   };
 
-  const calculateStats = (jobsList: Job[], totals: Record<string, number> = {}) => {
-    const completedJobs = jobsList.filter(job => job.date_completed);
-    const totalRevenue = completedJobs.reduce((sum, job) => sum + (job.final_price || 0), 0);
-    const totalProfit = completedJobs.reduce((sum, job) => sum + calculateNetProfit(job.final_price, job.materials_cost, totals[job.id] || 0), 0);
-    const totalHours = completedJobs.reduce((sum, job) => sum + (job.hours_worked || 0), 0);
-    const avgHourlyRate = totalHours > 0 ? totalProfit / totalHours : 0;
+  useEffect(() => {
+    void (async () => {
+      await fetchData();
+    })();
+  }, []);
 
-    setStats({
-      totalJobs: jobsList.length,
-      totalRevenue,
-      totalProfit,
-      avgHourlyRate,
-    });
-  };
-
-  const isCompletedMissingHoursWorked = (job: Job) => {
-    const isCompleted = job.job_status === 'completed' || Boolean(job.date_completed);
-    return isCompleted && (job.hours_worked === null || job.hours_worked === undefined || job.hours_worked <= 0);
-  };
-
-  const applyFilters = () => {
+  const filteredJobs = useMemo(() => {
     const testOnly = statusFilter === 'Test';
     // Test jobs are listed (newest first, badged) but kept out of `jobs`, which
     // every total, export and schedule is built from.
@@ -249,8 +240,19 @@ export default function JobsPage() {
       filtered = filtered.filter((job) => isCompletedMissingHoursWorked(job));
     }
 
-    setFilteredJobs(filtered);
-  };
+    return filtered;
+  }, [jobs, testJobs, searchTerm, statusFilter, locationFilter, showInactiveJobs, showMissingHoursOnly]);
+
+  // Deep link from the dashboard's next-job banner: open that job's card and bring it into view.
+  useEffect(() => {
+    if (loading || !linkedJobId || !filteredJobs.some((job) => job.id === linkedJobId)) return;
+    requestAnimationFrame(() => {
+      setExpandedJobIds((prev) => new Set(prev).add(linkedJobId));
+      requestAnimationFrame(() => {
+        document.getElementById(`job-${linkedJobId}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+  }, [linkedJobId, filteredJobs, loading]);
 
   const handleDelete = async (id: string) => {
     if (!confirm('Delete this job? This action cannot be undone.')) return;
