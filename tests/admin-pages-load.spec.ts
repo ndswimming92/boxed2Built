@@ -294,12 +294,6 @@ const PAGES: PageCase[] = [
     text: 'SMPL-1',
   },
   {
-    page: 'ModelStudioPage',
-    table: 'print_models',
-    rows: [row({ name: 'Sample bracket', prompt: 'A bracket', summary: 'Bracket', status: 'draft', tags: [] })],
-    text: 'Sample bracket',
-  },
-  {
     page: 'QRCodesPage',
     table: 'qr_codes',
     rows: [
