@@ -41,10 +41,6 @@ export default function PaymentMethodsPage() {
     return orgData?.id ?? null;
   };
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
   const fetchData = async () => {
     try {
       const { data: businessInfo } = await supabase
@@ -87,6 +83,12 @@ export default function PaymentMethodsPage() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    void (async () => {
+      await fetchData();
+    })();
+  }, []);
 
   const handleToggleStripeMode = async () => {
     if (!businessId) return;

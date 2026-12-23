@@ -87,10 +87,6 @@ export default function BurnRatePage() {
     fetchBusinessId();
   }, []);
 
-  useEffect(() => {
-    if (businessId) fetchData();
-  }, [businessId]);
-
   const fetchData = async () => {
     if (!businessId) return;
     setLoading(true);
@@ -108,6 +104,13 @@ export default function BurnRatePage() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (!businessId) return;
+    void (async () => {
+      await fetchData();
+    })();
+  }, [businessId]);
 
   const currentBalance = latestBalance?.balance ?? 0;
 

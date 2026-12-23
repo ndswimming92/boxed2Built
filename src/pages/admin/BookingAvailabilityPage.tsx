@@ -124,7 +124,9 @@ export default function BookingAvailabilityPage() {
   }, [flash]);
 
   useEffect(() => {
-    void loadData();
+    void (async () => {
+      await loadData();
+    })();
   }, [loadData]);
 
   const patchSettings = (patch: Partial<BookingSettings>) => {

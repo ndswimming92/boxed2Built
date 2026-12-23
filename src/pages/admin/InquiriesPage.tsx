@@ -48,10 +48,6 @@ export default function InquiriesPage() {
 
   const { inquiries, refresh } = useRealtimeInquiries({ businessId, includeTestData: showTestData });
 
-  useEffect(() => {
-    fetchBusinessId();
-  }, []);
-
   // A link such as /admin/inquiries?open=<id>, the one in the new-request text, opens that
   // request. It is fetched by id rather than found in the list, so it opens whatever the
   // filters or paging, and the address is tidied afterwards so a refresh does not reopen it.
@@ -87,12 +83,6 @@ export default function InquiriesPage() {
     };
   }, [openId, setSearchParams]);
 
-  useEffect(() => {
-    if (businessId) {
-      fetchStats();
-    }
-  }, [businessId, inquiries, showTestData]);
-
   const fetchBusinessId = async () => {
     try {
       const { data } = await supabase
@@ -111,6 +101,12 @@ export default function InquiriesPage() {
     }
   };
 
+  useEffect(() => {
+    void (async () => {
+      await fetchBusinessId();
+    })();
+  }, []);
+
   const fetchStats = async () => {
     if (!businessId) return;
     try {
@@ -120,6 +116,14 @@ export default function InquiriesPage() {
       console.error('Error fetching stats:', error);
     }
   };
+
+  useEffect(() => {
+    if (businessId) {
+      void (async () => {
+        await fetchStats();
+      })();
+    }
+  }, [businessId, inquiries, showTestData]);
 
   const handleTestSubmitted = async (inquiryId: string) => {
     setShowTestModal(false);

@@ -17,16 +17,18 @@ export default function TestIdentifiersPage() {
   const [isAdding, setIsAdding] = useState(false);
   const [showAddForm, setShowAddForm] = useState(false);
 
-  useEffect(() => {
-    fetchIdentifiers();
-  }, []);
-
   const fetchIdentifiers = async () => {
     setLoading(true);
     const data = await getTestIdentifiers();
     setIdentifiers(data);
     setLoading(false);
   };
+
+  useEffect(() => {
+    void (async () => {
+      await fetchIdentifiers();
+    })();
+  }, []);
 
   const showMessage = (type: 'success' | 'error', text: string) => {
     setMessage({ type, text });

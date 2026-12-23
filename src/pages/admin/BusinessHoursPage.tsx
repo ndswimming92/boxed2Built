@@ -12,10 +12,6 @@ export default function BusinessHoursPage() {
   const [businessId, setBusinessId] = useState<string | null>(null);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
   const fetchData = async () => {
     try {
       const { data: businessInfo } = await supabase
@@ -54,6 +50,12 @@ export default function BusinessHoursPage() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    void (async () => {
+      await fetchData();
+    })();
+  }, []);
 
   const handleSave = async () => {
     if (!businessId) return;

@@ -36,10 +36,6 @@ export default function BusinessInfoPage() {
     longitude: null,
   });
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
   const fetchData = async () => {
     try {
       const { data: info } = await supabase
@@ -68,6 +64,12 @@ export default function BusinessInfoPage() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    void (async () => {
+      await fetchData();
+    })();
+  }, []);
 
   const handleSave = async () => {
     setSaving(true);

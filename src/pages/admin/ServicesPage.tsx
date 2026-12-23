@@ -27,10 +27,6 @@ export default function ServicesPage() {
 
   const [formData, setFormData] = useState<Partial<Service>>(emptyService);
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
   const fetchData = async () => {
     try {
       const { data: businessInfo } = await supabase
@@ -57,6 +53,12 @@ export default function ServicesPage() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    void (async () => {
+      await fetchData();
+    })();
+  }, []);
 
   const handleAdd = () => {
     setIsAdding(true);

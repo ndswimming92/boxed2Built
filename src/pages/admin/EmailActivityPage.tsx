@@ -193,7 +193,11 @@ export default function EmailActivityPage() {
     setRefreshing(false);
   }, []);
 
-  useEffect(() => { fetchEvents(); }, [fetchEvents]);
+  useEffect(() => {
+    void (async () => {
+      await fetchEvents();
+    })();
+  }, [fetchEvents]);
 
   const filtered = events.filter(ev => {
     const matchesType = filterType === 'all' || ev.event_type === filterType;

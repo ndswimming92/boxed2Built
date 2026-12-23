@@ -66,7 +66,9 @@ export default function ClaudeUsagePage() {
   };
 
   useEffect(() => {
-    fetchData();
+    void (async () => {
+      await fetchData();
+    })();
   }, []);
 
   const startEditingBudget = () => {

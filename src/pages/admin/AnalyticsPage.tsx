@@ -105,16 +105,6 @@ export default function AnalyticsPage() {
   const [trackedExpenses, setTrackedExpenses] = useState<number>(0);
   const { jobs, loading, lastUpdated, isConnected } = useRealtimeJobs(businessId);
 
-  useEffect(() => {
-    fetchBusinessId();
-  }, []);
-
-  useEffect(() => {
-    if (businessId) {
-      fetchTaxData();
-    }
-  }, [businessId]);
-
   const fetchBusinessId = async () => {
     const { data } = await supabase
       .from('business_info')
@@ -126,6 +116,12 @@ export default function AnalyticsPage() {
       setBusinessId(data.id);
     }
   };
+
+  useEffect(() => {
+    void (async () => {
+      await fetchBusinessId();
+    })();
+  }, []);
 
   const fetchTaxData = async () => {
     if (!businessId) return;
@@ -140,6 +136,14 @@ export default function AnalyticsPage() {
     const expenses = await getTotalDeductibleExpenses(businessId, currentYear);
     setTrackedExpenses(expenses);
   };
+
+  useEffect(() => {
+    if (businessId) {
+      void (async () => {
+        await fetchTaxData();
+      })();
+    }
+  }, [businessId]);
 
   // Revenue/profitability views: completed jobs inside the range.
   const filteredJobs = useMemo(

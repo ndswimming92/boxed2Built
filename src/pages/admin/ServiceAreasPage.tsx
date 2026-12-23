@@ -24,10 +24,6 @@ export default function ServiceAreasPage() {
 
   const [formData, setFormData] = useState<Partial<ServiceArea>>(emptyArea);
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
   const fetchData = async () => {
     try {
       const { data: businessInfo } = await supabase
@@ -54,6 +50,12 @@ export default function ServiceAreasPage() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    void (async () => {
+      await fetchData();
+    })();
+  }, []);
 
   const handleSave = async () => {
     if (!businessId) return;

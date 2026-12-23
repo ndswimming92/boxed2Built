@@ -23,10 +23,6 @@ export default function ContractorsPage() {
   const [editing, setEditing] = useState<Contractor | null>(null);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
   const fetchData = async () => {
     try {
       const { data: bizData } = await supabase
@@ -46,6 +42,12 @@ export default function ContractorsPage() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    void (async () => {
+      await fetchData();
+    })();
+  }, []);
 
   const handleDelete = async (contractor: Contractor) => {
     if (!confirm(`Remove ${contractor.name}? Their past job payment records are kept for reporting.`)) return;

@@ -135,27 +135,34 @@ export default function CompletionsPage() {
   }, [searchTerm]);
 
   useEffect(() => {
-    fetchData(1, true, debouncedSearchTerm, satisfactionFilter);
+    void (async () => {
+      await fetchData(1, true, debouncedSearchTerm, satisfactionFilter);
+    })();
   }, [debouncedSearchTerm, fetchData, satisfactionFilter]);
 
-  useEffect(() => {
+  const openCompletion = (completion: CompletionRow) => {
+    const cached = detailCache.current.get(completion.id);
     setPhotoError(null);
+    setSelectedCompletion(completion);
+    setSelectedCompletionDetail(cached ?? null);
+    setDetailLoading(!cached);
+  };
 
-    if (!selectedCompletion?.id) {
-      setSelectedCompletionDetail(null);
-      setDetailLoading(false);
-      return;
-    }
+  const closeCompletion = () => {
+    setPhotoError(null);
+    setSelectedCompletion(null);
+    setSelectedCompletionDetail(null);
+    setDetailLoading(false);
+  };
 
-    const cached = detailCache.current.get(selectedCompletion.id);
-    if (cached) {
-      setSelectedCompletionDetail(cached);
-      setDetailLoading(false);
-      return;
-    }
+  useEffect(() => {
+    if (!selectedCompletion?.id || detailCache.current.has(selectedCompletion.id)) return;
+
+    // Set when another job is opened first, so a slow answer cannot put one
+    // customer's details under another's name.
+    let superseded = false;
 
     const fetchCompletionDetail = async () => {
-      setDetailLoading(true);
       try {
         const { data, error } = await supabase
           .from('job_completions')
@@ -194,16 +201,19 @@ export default function CompletionsPage() {
         if (data) {
           const detail = data as unknown as CompletionRow;
           detailCache.current.set(detail.id, detail);
-          setSelectedCompletionDetail(detail);
+          if (!superseded) setSelectedCompletionDetail(detail);
         }
       } catch (error) {
         console.error('Error fetching completion detail:', error);
       } finally {
-        setDetailLoading(false);
+        if (!superseded) setDetailLoading(false);
       }
     };
 
     fetchCompletionDetail();
+    return () => {
+      superseded = true;
+    };
   }, [selectedCompletion?.id]);
 
   const handleLoadMore = () => {
@@ -459,7 +469,7 @@ export default function CompletionsPage() {
               <div
                 key={completion.id}
                 className="bg-white rounded-xl border border-slate-200 p-6 hover:shadow-md transition-shadow cursor-pointer"
-                onClick={() => setSelectedCompletion(completion)}
+                onClick={() => openCompletion(completion)}
               >
                 <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-4">
                   <div className="min-w-0">
@@ -560,10 +570,7 @@ export default function CompletionsPage() {
                 <p className="text-sm text-slate-600 mt-1">Completed on {modalCompletion?.completed_at ? formatDate(modalCompletion.completed_at) : 'N/A'}</p>
               </div>
               <button
-                onClick={() => {
-                  setSelectedCompletion(null);
-                  setSelectedCompletionDetail(null);
-                }}
+                onClick={closeCompletion}
                 className="text-slate-400 hover:text-slate-600 transition-colors"
               >
                 <X className="w-6 h-6" />
@@ -779,10 +786,7 @@ export default function CompletionsPage() {
 
             <div className="p-6 border-t border-slate-200">
               <button
-                onClick={() => {
-                  setSelectedCompletion(null);
-                  setSelectedCompletionDetail(null);
-                }}
+                onClick={closeCompletion}
                 className="w-full px-6 py-3 bg-slate-100 text-slate-700 rounded-lg font-semibold hover:bg-slate-200 transition-colors"
               >
                 Close

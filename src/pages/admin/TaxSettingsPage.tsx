@@ -33,9 +33,21 @@ export default function TaxSettingsPage() {
 
   const [taxYear, setTaxYear] = useState(new Date().getFullYear());
 
-  useEffect(() => {
-    fetchData();
-  }, []);
+  const loadSettings = (settings: TaxSettings) => {
+    setFilingStatus(settings.filing_status);
+    setUseStandardDeduction(settings.use_standard_deduction);
+    setEstimatedItemizedDeductions(settings.estimated_itemized_deductions);
+    setEstimatedAnnualBusinessExpenses(settings.estimated_annual_business_expenses);
+    setQ1PaymentGoal(settings.q1_payment_goal);
+    setQ2PaymentGoal(settings.q2_payment_goal);
+    setQ3PaymentGoal(settings.q3_payment_goal);
+    setQ4PaymentGoal(settings.q4_payment_goal);
+    setIncludeHealthInsurance(settings.include_health_insurance_deduction);
+    setHealthInsuranceAnnualCost(settings.health_insurance_annual_cost);
+    setIncludeRetirement(settings.include_retirement_contributions);
+    setRetirementContributionAnnual(settings.retirement_contribution_annual);
+    setTaxYear(settings.tax_year);
+  };
 
   const fetchData = async () => {
     setLoading(true);
@@ -58,21 +70,11 @@ export default function TaxSettingsPage() {
     setLoading(false);
   };
 
-  const loadSettings = (settings: TaxSettings) => {
-    setFilingStatus(settings.filing_status);
-    setUseStandardDeduction(settings.use_standard_deduction);
-    setEstimatedItemizedDeductions(settings.estimated_itemized_deductions);
-    setEstimatedAnnualBusinessExpenses(settings.estimated_annual_business_expenses);
-    setQ1PaymentGoal(settings.q1_payment_goal);
-    setQ2PaymentGoal(settings.q2_payment_goal);
-    setQ3PaymentGoal(settings.q3_payment_goal);
-    setQ4PaymentGoal(settings.q4_payment_goal);
-    setIncludeHealthInsurance(settings.include_health_insurance_deduction);
-    setHealthInsuranceAnnualCost(settings.health_insurance_annual_cost);
-    setIncludeRetirement(settings.include_retirement_contributions);
-    setRetirementContributionAnnual(settings.retirement_contribution_annual);
-    setTaxYear(settings.tax_year);
-  };
+  useEffect(() => {
+    void (async () => {
+      await fetchData();
+    })();
+  }, []);
 
   const handleSave = async () => {
     if (!businessId) return;
