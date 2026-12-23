@@ -204,11 +204,11 @@ export default function BurnRatePage() {
 
   const handleSaveSubscription = async (data: Partial<Subscription>) => {
     if (!businessId) return;
-    if (editingSub) {
-      await updateSubscription(editingSub.id, data);
-    } else {
-      await createSubscription(data);
-    }
+    const saved = editingSub
+      ? await updateSubscription(editingSub.id, data)
+      : await createSubscription(data);
+    // The form stays open and says so when this throws.
+    if (!saved) throw new Error('The subscription was not saved');
     setShowSubModal(false);
     setEditingSub(null);
     setMessage({ type: 'success', text: 'Subscription saved.' });
@@ -229,7 +229,7 @@ export default function BurnRatePage() {
   };
 
   const handleSaveBalance = async (snapshot: Partial<BalanceSnapshot>) => {
-    await recordBalance(snapshot);
+    if (!(await recordBalance(snapshot))) throw new Error('The balance was not saved');
     setShowBalanceModal(false);
     setMessage({ type: 'success', text: 'Balance updated.' });
     setTimeout(() => setMessage(null), 3000);
