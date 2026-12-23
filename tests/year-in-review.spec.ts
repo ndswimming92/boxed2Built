@@ -267,6 +267,23 @@ test('the van visits each city in order and can drive it again', async ({ page }
   await expect(map).toBeVisible();
 });
 
+test('pausing the map slide holds the van where it is', async ({ page }) => {
+  await recordCanvasText(page);
+  await open(page);
+  await page.getByRole('button', { name: 'Play your 2026' }).click();
+  while (!(await story(page).getByText('On the road').isVisible())) await page.keyboard.press('ArrowRight');
+  await expect.poll(() => canvasText(page)).toContain('first job in Franklin');
+
+  const forget = () => page.evaluate(() => (window as unknown as { canvasText: Set<string> }).canvasText.clear());
+  for (const name of ['Pause', 'Resume']) {
+    await forget();
+    await story(page).getByRole('button', { name }).click();
+    await expect.poll(() => canvasText(page)).toMatch(/first job in|home again/);
+    await page.waitForTimeout(500);
+    expect(await canvasText(page), name).not.toContain('Setting out');
+  }
+});
+
 test('a failed load says so and can be retried', async ({ page }) => {
   let broken = true;
   await open(page, {

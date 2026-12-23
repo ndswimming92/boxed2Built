@@ -363,7 +363,7 @@ function Finale({ review, format, onClose, onShare, onReplay }: SlideProps) {
       <div className="relative z-20 space-y-2">
         <button type="button" className={`${button} yr-ink-bg`} onClick={onClose}>See the full recap</button>
         <button type="button" className={`${button} yr-soft`} onClick={onShare}>
-          <Share2 className="h-5 w-5" aria-hidden="true" /> Get a video or picture to share
+          <Share2 className="h-5 w-5" aria-hidden="true" /> Get a video or picture
         </button>
         <button type="button" className={button} onClick={onReplay}>
           <RotateCcw className="h-5 w-5" aria-hidden="true" /> Play it again

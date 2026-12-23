@@ -36,7 +36,13 @@ export default function ShareVideo({ review, privacyMode }: ShareVideoProps) {
       canvas.width = VIDEO_WIDTH;
       canvas.height = VIDEO_HEIGHT;
       const scenes = await buildVideo(canvas, review, withMoney && !privacyMode);
-      const video = await makeVideo({ ...scenes, canvas, onProgress: setProgress, signal: controller.signal });
+      const video = await makeVideo({
+        ...scenes,
+        canvas,
+        // The frame in hand when Cancel is pressed still reports in, and must not bring the bar back.
+        onProgress: share => { if (!controller.signal.aborted) setProgress(share); },
+        signal: controller.signal,
+      });
       setMade({ ...video, url: URL.createObjectURL(video.blob) });
     } catch (err) {
       if (controller.signal.aborted) return;

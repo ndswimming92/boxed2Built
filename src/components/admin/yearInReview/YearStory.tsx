@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, Pause, Play, X } from 'lucide-react';
 import ConfettiCanvas from '../../ConfettiCanvas';
@@ -31,7 +31,8 @@ export default function YearStory({ review, format, onClose, onShare }: YearStor
   const [confettiDone, setConfettiDone] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
 
-  const slides = buildSlides(review);
+  // Kept between renders, or pausing would hand the map a new trip and restart the drive.
+  const slides = useMemo(() => buildSlides(review), [review]);
   const last = slides.length - 1;
   const slide = slides[index];
 
