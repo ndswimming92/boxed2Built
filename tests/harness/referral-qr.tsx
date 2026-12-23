@@ -16,7 +16,7 @@ import { getReferralQRPayload } from '../../src/services/referralQRService';
 
 const params = new URLSearchParams(window.location.search);
 const code = params.get('code') || 'B2B-ADRIA-4F7D';
-const name = params.get('name') || 'Adria Longmire';
+const name = params.get('name') || 'Ada Sample';
 
 function Harness() {
   return (

@@ -154,7 +154,7 @@ function utcDateOffset(now: Date, days: number): string {
   return new Date(now.getTime() + days * 86_400_000).toISOString().slice(0, 10);
 }
 
-/** "(423) 368-3950" from whatever shape the business row holds. */
+/** "(423) 555-0142" from whatever shape the business row holds. */
 function formatPhoneDisplay(phone: string): string {
   const digits = phone.replace(/\D/g, '');
   const local = digits.length === 11 && digits.startsWith('1') ? digits.slice(1) : digits;

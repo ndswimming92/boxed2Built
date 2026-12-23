@@ -34,10 +34,10 @@ export function job(overrides: Row = {}): Row {
     id: 'job-1',
     business_id: 'biz-1',
     client_id: 'client-1',
-    client_name: 'Kurt Zollner',
-    client_phone: '(423) 368-3950',
-    client_email: 'kjzollner21@yahoo.com',
-    client_address: '2014 Beamon Drive Franklin, TN 37064',
+    client_name: 'Kit Sample',
+    client_phone: '(423) 555-0142',
+    client_email: 'kit@example.com',
+    client_address: '2014 Sample Drive Franklin, TN 37064',
     service_address: null,
     client_type: 'residential',
     job_type: 'Furniture Assembly',
@@ -84,8 +84,8 @@ export function invoice(overrides: Row = {}): Row {
     status: 'sent',
     invoice_date: '2026-09-26',
     due_date: '2026-10-10',
-    client_name: 'Kurt Zollner',
-    client_email: 'kjzollner21@yahoo.com',
+    client_name: 'Kit Sample',
+    client_email: 'kit@example.com',
     total_amount: 300,
     amount_due: 300,
     is_active: true,
@@ -99,7 +99,7 @@ export function travelOk(overrides: Row = {}): Row {
   return {
     status: 'ok',
     originAddress: '10 Home Base Ln, Spring Hill, TN',
-    destinationAddress: '2014 Beamon Drive Franklin, TN 37064',
+    destinationAddress: '2014 Sample Drive Franklin, TN 37064',
     durationSeconds: 24 * 60,
     distanceMeters: 12.8 * 1609.344,
     departureBufferMinutes: 10,
@@ -123,7 +123,7 @@ export function reminderPreview(overrides: Row = {}): Row {
     subject: 'Reminder: your appointment tomorrow',
     html: '<p>See you tomorrow at 11 AM.</p>',
     text: 'See you tomorrow at 11 AM.',
-    recipient: 'kjzollner21@yahoo.com',
+    recipient: 'kit@example.com',
     status: 'scheduled',
     reason: null,
     // 5:00 PM on the business's clock (CDT, UTC-5).
@@ -136,10 +136,10 @@ export function reminderPreview(overrides: Row = {}): Row {
 
 export function followupPreview(overrides: Row = {}): Row {
   return {
-    subject: 'Thanks, Kurt — how did we do?',
+    subject: 'Thanks, Kit — how did we do?',
     html: '<p>Leave us a Google review.</p>',
     text: 'Leave us a Google review.',
-    recipient: 'kjzollner21@yahoo.com',
+    recipient: 'kit@example.com',
     status: 'scheduled',
     reason: null,
     sendAt: '2026-09-26T22:00:00Z',
@@ -371,7 +371,7 @@ function defaultAnswer(key: FunctionKey, call: Call): Answer {
   return {
     json: {
       sent: 1,
-      results: [{ sent: true, to: call.body.test ? 'nick@boxed2built.com' : 'kjzollner21@yahoo.com' }],
+      results: [{ sent: true, to: call.body.test ? 'nick@boxed2built.com' : 'kit@example.com' }],
     },
   };
 }
@@ -386,7 +386,7 @@ export async function signInAsPortalCustomer(page: Page) {
     id: 'user-1',
     aud: 'authenticated',
     role: 'authenticated',
-    email: 'kjzollner21@yahoo.com',
+    email: 'kit@example.com',
     app_metadata: { provider: 'google' },
     user_metadata: {},
     created_at: '2026-09-11T12:00:00Z',
@@ -453,7 +453,7 @@ export function header(page: Page, name: string) {
 }
 
 /** Opens a card. Cards start collapsed and only mount their panels once open. */
-export async function expandCard(page: Page, name = 'Kurt Zollner') {
+export async function expandCard(page: Page, name = 'Kit Sample') {
   const toggle = header(page, name);
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   await toggle.click();

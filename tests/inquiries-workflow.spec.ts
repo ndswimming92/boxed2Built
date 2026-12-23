@@ -76,7 +76,7 @@ function seedRows(): Row[] {
     }),
     inquiry({
       id: 'i-done',
-      client_name: 'Hill Angel',
+      client_name: 'Hal Sample',
       status: 'converted_to_job',
       converted_job_id: 'job-2',
       first_responded_at: submitted(4),
@@ -147,7 +147,7 @@ test('converted inquiries the customer has heard from drop off the list', async 
   await expect(card(page, 'Tom Nguyen')).toBeVisible();
 
   // Finished, or dismissed.
-  await expect(card(page, 'Hill Angel')).toHaveCount(0);
+  await expect(card(page, 'Hal Sample')).toHaveCount(0);
   await expect(card(page, 'Priya Shah')).toHaveCount(0);
   await expect(card(page, 'Casey Lind')).toHaveCount(0);
 
@@ -165,7 +165,7 @@ test('the hidden ones are one click away and nothing is deleted', async ({ page 
 
   await page.getByRole('button', { name: 'Show them' }).click();
 
-  await expect(card(page, 'Hill Angel')).toBeVisible();
+  await expect(card(page, 'Hal Sample')).toBeVisible();
   await expect(card(page, 'Priya Shah')).toBeVisible();
   await expect(card(page, 'Dana Ruiz')).toHaveCount(0);
 });

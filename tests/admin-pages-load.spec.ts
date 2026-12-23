@@ -377,7 +377,8 @@ for (const { page: name, table, rows, text, value } of PAGES) {
         .toContain(value);
     }
 
-    expect(reads, 'the page asks for its data').toBeGreaterThan(0);
+    // Some headings show before the page has asked for anything.
+    await expect.poll(() => reads, { message: 'the page asks for its data' }).toBeGreaterThan(0);
     // Asking over and over is how a loading mistake shows up in the browser.
     expect(reads, 'the page does not keep asking').toBeLessThan(4);
     expect(errors).toEqual([]);

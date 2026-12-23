@@ -189,7 +189,7 @@ test.describe('exporting jobs', () => {
     await mountJobs(page, {
       jobs: [
         job({ job_description: 'Two wardrobes, one desk', notes: 'Said "thanks"' }),
-        job({ id: 'job-2', client_name: 'Mike Edwards', date_completed: null, date_scheduled: '2026-10-02', job_status: 'scheduled' }),
+        job({ id: 'job-2', client_name: 'Mel Placeholder', date_completed: null, date_scheduled: '2026-10-02', job_status: 'scheduled' }),
       ],
     });
 
@@ -205,19 +205,19 @@ test.describe('exporting jobs', () => {
     expect(headerRow.split(',').slice(0, 3)).toEqual(['Customer Name', 'Customer Phone', 'Customer Email']);
     expect(rows).toHaveLength(2);
 
-    const kurt = rows.find((r) => r.startsWith('Kurt Zollner'))!;
+    const kit = rows.find((r) => r.startsWith('Kit Sample'))!;
     // An address with a comma in it is quoted, not split across two columns.
-    expect(kurt).toContain('"2014 Beamon Drive Franklin, TN 37064"');
-    expect(kurt).toContain('"Two wardrobes, one desk"');
-    expect(kurt).toContain('"Said ""thanks"""');
+    expect(kit).toContain('"2014 Sample Drive Franklin, TN 37064"');
+    expect(kit).toContain('"Two wardrobes, one desk"');
+    expect(kit).toContain('"Said ""thanks"""');
     // Quoted on the 11th, finished on the 26th. Read as UTC midnight these
     // came out as the 10th and the 25th.
-    expect(kurt).toContain('09/11/2026');
-    expect(kurt).toContain('09/26/2026');
-    expect(kurt).toContain('Completed');
-    expect(kurt).toContain('300');
+    expect(kit).toContain('09/11/2026');
+    expect(kit).toContain('09/26/2026');
+    expect(kit).toContain('Completed');
+    expect(kit).toContain('300');
 
-    expect(rows.find((r) => r.startsWith('Mike Edwards'))).toContain('10/02/2026');
+    expect(rows.find((r) => r.startsWith('Mel Placeholder'))).toContain('10/02/2026');
 
     await expect(page.getByText('Exported 2 jobs successfully!')).toBeVisible();
   });

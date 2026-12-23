@@ -49,14 +49,14 @@ test.describe('the card at a glance', () => {
   test('a collapsed card shows who, what, where and where the job stands', async ({ page }) => {
     await mountJobs(page);
 
-    await expect(page.getByRole('heading', { level: 3, name: 'Kurt Zollner' })).toBeVisible();
-    const card = header(page, 'Kurt Zollner');
+    await expect(page.getByRole('heading', { level: 3, name: 'Kit Sample' })).toBeVisible();
+    const card = header(page, 'Kit Sample');
     await expect(card).toContainText('Completed');
     await expect(card).toContainText('Signed Off');
-    await expect(card).toContainText('(423) 368-3950');
-    await expect(card).toContainText('kjzollner21@yahoo.com');
+    await expect(card).toContainText('(423) 555-0142');
+    await expect(card).toContainText('kit@example.com');
     await expect(card).toContainText('Furniture Assembly');
-    await expect(card).toContainText('2014 Beamon Drive Franklin, TN 37064');
+    await expect(card).toContainText('2014 Sample Drive Franklin, TN 37064');
 
     // Nothing is fetched for a card nobody opened — each panel is an edge
     // function call, and a page of collapsed rows must cost none.
@@ -70,8 +70,8 @@ test.describe('the card at a glance', () => {
     await expandCard(page);
     await expect(page.getByText('Final Price')).toBeVisible();
 
-    await header(page, 'Kurt Zollner').click();
-    await expect(header(page, 'Kurt Zollner')).toHaveAttribute('aria-expanded', 'false');
+    await header(page, 'Kit Sample').click();
+    await expect(header(page, 'Kit Sample')).toHaveAttribute('aria-expanded', 'false');
     await expect(page.getByText('Final Price')).toHaveCount(0);
   });
 
@@ -146,8 +146,8 @@ test.describe('an open card', () => {
     await mountJobs(page);
     await expandCard(page);
 
-    await expect(tile(page, 'Client Address')).toContainText('2014 Beamon Drive Franklin, TN 37064');
-    await expect(tile(page, 'Work Location')).toContainText('2014 Beamon Drive Franklin, TN 37064');
+    await expect(tile(page, 'Client Address')).toContainText('2014 Sample Drive Franklin, TN 37064');
+    await expect(tile(page, 'Work Location')).toContainText('2014 Sample Drive Franklin, TN 37064');
     await expect(page.getByText('Same as customer address')).toBeVisible();
     await expect(page.getByText('Different address')).toHaveCount(0);
   });
@@ -156,7 +156,7 @@ test.describe('an open card', () => {
     await mountJobs(page, { jobs: [job({ service_address: '99 Rental Rd, Spring Hill, TN 37174' })] });
     await expandCard(page);
 
-    await expect(tile(page, 'Client Address')).toContainText('2014 Beamon Drive Franklin, TN 37064');
+    await expect(tile(page, 'Client Address')).toContainText('2014 Sample Drive Franklin, TN 37064');
     await expect(tile(page, 'Work Location')).toContainText('99 Rental Rd, Spring Hill, TN 37174');
     await expect(page.getByText('Different address')).toBeVisible();
     await expect(page.getByText('Same as customer address')).toHaveCount(0);
@@ -166,10 +166,10 @@ test.describe('an open card', () => {
     await mountJobs(page);
     await expandCard(page);
 
-    const link = tile(page, 'Work Location').getByRole('link', { name: '2014 Beamon Drive Franklin, TN 37064' });
+    const link = tile(page, 'Work Location').getByRole('link', { name: '2014 Sample Drive Franklin, TN 37064' });
     await expect(link).toHaveAttribute(
       'href',
-      'https://www.google.com/maps/dir/?api=1&destination=2014%20Beamon%20Drive%20Franklin%2C%20TN%2037064',
+      'https://www.google.com/maps/dir/?api=1&destination=2014%20Sample%20Drive%20Franklin%2C%20TN%2037064',
     );
     await expect(link).toHaveAttribute('target', '_blank');
   });
@@ -281,8 +281,8 @@ test.describe('the action buttons', () => {
 
     await page.getByRole('button', { name: 'Filters' }).click();
     await page.getByLabel('Show lost and cancelled jobs').check();
-    await expect(header(page, 'Kurt Zollner')).toContainText('Lost');
-    await expect(header(page, 'Kurt Zollner')).toContainText('Price');
+    await expect(header(page, 'Kit Sample')).toContainText('Lost');
+    await expect(header(page, 'Kit Sample')).toContainText('Price');
 
     await expandCard(page);
     await expect(page.getByTitle('Delete job')).toBeVisible();
@@ -331,13 +331,13 @@ test.describe('the action buttons', () => {
 
 test.describe('finding a job', () => {
   const several = () => [
-    job({ id: 'a', client_name: 'Kurt Zollner', client_email: 'kurt@example.com' }),
+    job({ id: 'a', client_name: 'Kit Sample', client_email: 'kit@example.com' }),
     job({
       id: 'b',
-      client_name: 'Mike Edwards',
-      client_email: 'mike@example.com',
-      client_phone: '(615) 828-8778',
-      client_address: '453 Ridgestone Drive, Franklin, TN',
+      client_name: 'Mel Placeholder',
+      client_email: 'mel@example.com',
+      client_phone: '(615) 555-0188',
+      client_address: '453 Testing Drive, Franklin, TN',
       job_type: 'TV Mounting',
       job_status: 'quoted',
       date_scheduled: null,
@@ -352,11 +352,11 @@ test.describe('finding a job', () => {
     const search = page.getByPlaceholder(/Search by customer name/);
 
     for (const [term, shown, hidden] of [
-      ['edwards', 'Mike Edwards', 'Kurt Zollner'],
-      ['615', 'Mike Edwards', 'Kurt Zollner'],
-      ['kurt@example', 'Kurt Zollner', 'Mike Edwards'],
-      ['ridgestone', 'Mike Edwards', 'Kurt Zollner'],
-      ['tv mounting', 'Mike Edwards', 'Kurt Zollner'],
+      ['placeholder', 'Mel Placeholder', 'Kit Sample'],
+      ['615', 'Mel Placeholder', 'Kit Sample'],
+      ['kit@example', 'Kit Sample', 'Mel Placeholder'],
+      ['testing', 'Mel Placeholder', 'Kit Sample'],
+      ['tv mounting', 'Mel Placeholder', 'Kit Sample'],
     ] as const) {
       await search.fill(term);
       await expect(header(page, shown)).toBeVisible();
@@ -415,7 +415,7 @@ test.describe('drive from home base', () => {
     await expandCard(page);
 
     const link = page.getByTitle('Open turn-by-turn directions');
-    await expect(link).toHaveAttribute('href', /google\.com\/maps\/dir\/\?api=1&destination=2014%20Beamon/);
+    await expect(link).toHaveAttribute('href', /google\.com\/maps\/dir\/\?api=1&destination=2014%20Sample/);
   });
 
   test('does not offer a leave-by time when the job has no start hour', async ({ page }) => {
@@ -505,7 +505,7 @@ test.describe('customer reminder email', () => {
 
     await expect(page.getByText('Customer Reminder Email')).toBeVisible();
     await expect(page.getByText('Goes out Fri, Sep 25 at 5:00 PM')).toBeVisible();
-    await expect(page.getByText('to kjzollner21@yahoo.com')).toBeVisible();
+    await expect(page.getByText('to kit@example.com')).toBeVisible();
 
     expect(mounted.calls.reminder[0].body).toEqual({ jobId: 'job-1', preview: true });
   });
@@ -540,7 +540,7 @@ test.describe('customer reminder email', () => {
     await expandCard(page);
 
     page.once('dialog', (dialog) => {
-      expect(dialog.message()).toContain('kjzollner21@yahoo.com');
+      expect(dialog.message()).toContain('kit@example.com');
       void dialog.dismiss();
     });
     await page.getByRole('button', { name: 'Send it now' }).click();
@@ -551,7 +551,7 @@ test.describe('customer reminder email', () => {
     page.once('dialog', (dialog) => void dialog.accept());
     await page.getByRole('button', { name: 'Send it now' }).click();
 
-    await expect(page.getByText('Sent to kjzollner21@yahoo.com.')).toBeVisible();
+    await expect(page.getByText('Sent to kit@example.com.')).toBeVisible();
     expect(mounted.calls.reminder.some((c) => c.body.force === true && c.body.jobId === 'job-1')).toBe(true);
   });
 
@@ -561,7 +561,7 @@ test.describe('customer reminder email', () => {
       reminder: (call) =>
         call.body.preview
           ? { json: { preview: reminderPreview({ status: 'sent', sentAt: '2026-09-25T22:00:00Z' }) } }
-          : { json: { sent: 1, results: [{ sent: true, to: 'kjzollner21@yahoo.com' }] } },
+          : { json: { sent: 1, results: [{ sent: true, to: 'kit@example.com' }] } },
     });
     await expandCard(page);
 
@@ -645,7 +645,7 @@ test.describe('post-job follow-up email', () => {
     const mounted = await mountFollowup(page);
 
     await expect(page.getByText('Goes out Sat, Sep 26 at 5:00 PM')).toBeVisible();
-    await expect(page.getByText('to kjzollner21@yahoo.com')).toBeVisible();
+    await expect(page.getByText('to kit@example.com')).toBeVisible();
     expect(mounted.calls.followup[0].body).toEqual({ jobId: 'job-1', preview: true });
   });
 
@@ -653,7 +653,7 @@ test.describe('post-job follow-up email', () => {
     await mountFollowup(page);
 
     await page.getByRole('button', { name: 'Preview email' }).click();
-    await expect(page.getByText('Thanks, Kurt — how did we do?')).toBeVisible();
+    await expect(page.getByText('Thanks, Kit — how did we do?')).toBeVisible();
     await expect(page.frameLocator('iframe').getByText('Leave us a Google review.')).toBeVisible();
   });
 
@@ -670,12 +670,12 @@ test.describe('post-job follow-up email', () => {
     const mounted = await mountFollowup(page);
 
     page.once('dialog', (dialog) => {
-      expect(dialog.message()).toContain('kjzollner21@yahoo.com');
+      expect(dialog.message()).toContain('kit@example.com');
       void dialog.accept();
     });
     await page.getByRole('button', { name: 'Send it now' }).click();
 
-    await expect(page.getByText('Sent to kjzollner21@yahoo.com.')).toBeVisible();
+    await expect(page.getByText('Sent to kit@example.com.')).toBeVisible();
     expect(mounted.calls.followup.some((c) => c.body.force === true)).toBe(true);
   });
 

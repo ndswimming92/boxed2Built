@@ -14,7 +14,7 @@ function facts(overrides: Partial<FollowupJobFacts> = {}): FollowupJobFacts {
   return {
     dateScheduled: '2026-09-26',
     scheduledEndTime: '16:10',
-    clientEmail: 'kjzollner21@yahoo.com',
+    clientEmail: 'kit@example.com',
     isActive: true,
     jobStatus: 'scheduled',
     followUpForDate: null,
@@ -173,7 +173,7 @@ test('placeholder and malformed emails are never mailed', () => {
 });
 
 test('isSendableEmail accepts ordinary addresses', () => {
-  assert.equal(isSendableEmail('kjzollner21@yahoo.com'), true);
+  assert.equal(isSendableEmail('kit@example.com'), true);
   assert.equal(isSendableEmail('  First.Last+tag@sub.example.co.uk '), true);
 });
 

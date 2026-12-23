@@ -88,7 +88,7 @@ function seed(): Db {
         reminder_type: 'follow_up_call',
         admin_notes: 'Ask about the second bookcase',
         status: 'pending',
-        job: { client_name: 'Hill Angel', client_phone: '(615) 555-0101', job_type: 'Furniture Assembly' },
+        job: { client_name: 'Hal Sample', client_phone: '(615) 555-0101', job_type: 'Furniture Assembly' },
       },
     ],
     business_goals: [],
