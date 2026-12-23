@@ -98,6 +98,7 @@ jobs:
           COVERED="$COVERED"'|src/services/giftCardService\.ts$'
           COVERED="$COVERED"'|src/pages/admin/PortalAdoptionPage\.tsx$'
           COVERED="$COVERED"'|src/services/portalAdoptionReportService\.ts$'
+          COVERED="$COVERED"'|src/pages/admin/(AccountLinkReviewQueue|Analytics|ApiKeys|Attributes|BusinessHours|BusinessInfo|Contractors|InvoiceSettings|MileageSettings|NotificationBar|PaymentMethods|PrivacyRequests|Reviews|ServiceAreas|Services|SocialMedia|TaxSettings|TestIdentifiers)Page\.tsx$'
           COVERED="$COVERED"'|tests/'
           COVERED="$COVERED"'|playwright\.config\.ts$'
           COVERED="$COVERED"'|\.github/workflows/smoke-test\.yml$'
@@ -176,6 +177,8 @@ jobs:
             files: tests/portal-adoption.spec.ts tests/compliance.spec.ts tests/invoice-thank-you.spec.ts
           - name: Gift cards page
             files: tests/gift-cards.spec.ts
+          - name: Admin pages load what is saved
+            files: tests/admin-pages-load.spec.ts
     steps:
       - uses: actions/checkout@v7
 

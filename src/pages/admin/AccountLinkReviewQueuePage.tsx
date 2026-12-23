@@ -37,7 +37,9 @@ export default function AccountLinkReviewQueuePage() {
   };
 
   useEffect(() => {
-    void load();
+    void (async () => {
+      await load();
+    })();
   }, []);
 
   const updateStatus = async (id: string, status: 'resolved' | 'ignored') => {

@@ -19,10 +19,6 @@ export default function SocialMediaPage() {
 
   const [formData, setFormData] = useState<Partial<SocialMedia>>(emptyProfile);
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
   const fetchData = async () => {
     try {
       const { data: businessInfo } = await supabase
@@ -49,6 +45,12 @@ export default function SocialMediaPage() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    void (async () => {
+      await fetchData();
+    })();
+  }, []);
 
   const handleSave = async () => {
     if (!businessId) return;

@@ -17,10 +17,6 @@ export default function NotificationBarPage() {
     scroll_speed: 'medium',
   });
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
   const fetchData = async () => {
     try {
       const { data: businessData } = await supabase
@@ -44,6 +40,12 @@ export default function NotificationBarPage() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    void (async () => {
+      await fetchData();
+    })();
+  }, []);
 
   const handleSave = async () => {
     if (!businessId) {

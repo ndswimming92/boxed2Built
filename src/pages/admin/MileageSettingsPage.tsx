@@ -29,10 +29,6 @@ export default function MileageSettingsPage() {
   const [bufferDraft, setBufferDraft] = useState(String(DEFAULT_DEPARTURE_BUFFER_MINUTES));
   const [savingOrigin, setSavingOrigin] = useState(false);
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
   const fetchData = async () => {
     setLoading(true);
 
@@ -75,6 +71,12 @@ export default function MileageSettingsPage() {
 
     setLoading(false);
   };
+
+  useEffect(() => {
+    void (async () => {
+      await fetchData();
+    })();
+  }, []);
 
   /** Must match normalizeAddress() in the job-travel-estimate function, which owns the cache key. */
   const normalizeOrigin = (address: string) => address.trim().replace(/\s+/g, ' ').toLowerCase();

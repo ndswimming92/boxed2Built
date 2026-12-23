@@ -127,10 +127,6 @@ export default function CouponsPage() {
   // The popup drawn over this page exactly as the home page draws it.
   const [preview, setPreview] = useState<{ coupon: CouponPopupContent; settings: CouponPopupSettings } | null>(null);
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
   const notify = (type: 'success' | 'error', text: string) => {
     setMessage({ type, text });
     setTimeout(() => setMessage(null), 4000);
@@ -185,6 +181,12 @@ export default function CouponsPage() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    void (async () => {
+      await fetchData();
+    })();
+  }, []);
 
   const openCreate = () => {
     setForm(EMPTY_FORM);

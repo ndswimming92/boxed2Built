@@ -30,10 +30,6 @@ export default function ReviewsPage() {
 
   const [formData, setFormData] = useState<Partial<CustomerReview>>(emptyReview);
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
   const fetchData = async () => {
     try {
       const { data: businessInfo } = await supabase
@@ -60,6 +56,12 @@ export default function ReviewsPage() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    void (async () => {
+      await fetchData();
+    })();
+  }, []);
 
   const handleSave = async () => {
     if (!businessId) return;

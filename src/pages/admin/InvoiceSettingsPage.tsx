@@ -21,10 +21,6 @@ export default function InvoiceSettingsPage() {
   const [invoiceNotesTemplate, setInvoiceNotesTemplate] = useState('');
   const [invoiceFooter, setInvoiceFooter] = useState('');
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
   const fetchData = async () => {
     setLoading(true);
     try {
@@ -58,6 +54,12 @@ export default function InvoiceSettingsPage() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    void (async () => {
+      await fetchData();
+    })();
+  }, []);
 
   const handleSave = async () => {
     if (!businessId) return;

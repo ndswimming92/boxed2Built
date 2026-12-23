@@ -40,7 +40,9 @@ export default function PrivacyRequestsPage() {
   };
 
   useEffect(() => {
-    void load();
+    void (async () => {
+      await load();
+    })();
   }, []);
 
   const updateJob = async (jobId: string, status: PrivacyExportJobStatus) => {

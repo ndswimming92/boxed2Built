@@ -10,10 +10,6 @@ export default function AttributesPage() {
   const [newAttrValue, setNewAttrValue] = useState('');
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
   const fetchData = async () => {
     try {
       const { data: businessInfo } = await supabase
@@ -39,6 +35,12 @@ export default function AttributesPage() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    void (async () => {
+      await fetchData();
+    })();
+  }, []);
 
   const handleAdd = async () => {
     if (!businessId || !newAttrName.trim() || !newAttrValue.trim()) return;
