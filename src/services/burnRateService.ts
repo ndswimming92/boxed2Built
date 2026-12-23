@@ -6,7 +6,9 @@ import {
   type FundingProgress,
 } from './fundingProgress';
 
-export type { FundingPeriod, FundingProgress };
+import { addDays, addMonths, occurrence, parseDateOnly, type BillingCycle } from './billingSchedule';
+
+export type { BillingCycle, FundingPeriod, FundingProgress };
 
 /** Safety buffer: this many months of average burn on top of scheduled charges. */
 export const FUNDING_CUSHION_MONTHS = 2;
@@ -17,14 +19,6 @@ export const FUNDING_CUSHION_MONTHS = 2;
  *  Powers the Admin "Burn Rate" page: how long the current cash balance lasts
  *  given all recurring subscriptions and when they are due.
  *  -------------------------------------------------------------------------- */
-
-export type BillingCycle =
-  | 'weekly'
-  | 'biweekly'
-  | 'monthly'
-  | 'quarterly'
-  | 'semiannually'
-  | 'yearly';
 
 export interface Subscription {
   id: string;
@@ -105,30 +99,8 @@ export function todayDateOnly(): Date {
   return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
 }
 
-function parseDateOnly(iso: string): Date {
-  const [y, m, d] = iso.split('-').map(Number);
-  return new Date(Date.UTC(y, (m || 1) - 1, d || 1));
-}
-
 export function formatISODate(d: Date): string {
   return d.toISOString().slice(0, 10);
-}
-
-function addDays(d: Date, n: number): Date {
-  const r = new Date(d);
-  r.setUTCDate(r.getUTCDate() + n);
-  return r;
-}
-
-function addMonths(d: Date, n: number): Date {
-  const r = new Date(d);
-  const day = r.getUTCDate();
-  r.setUTCDate(1);
-  r.setUTCMonth(r.getUTCMonth() + n);
-  // Clamp to the last day of the resulting month (e.g. Jan 31 + 1mo -> Feb 28)
-  const lastDay = new Date(Date.UTC(r.getUTCFullYear(), r.getUTCMonth() + 1, 0)).getUTCDate();
-  r.setUTCDate(Math.min(day, lastDay));
-  return r;
 }
 
 /** Advance a date by one billing interval. */
@@ -148,29 +120,6 @@ function advance(d: Date, cycle: BillingCycle): Date {
       return addMonths(d, 12);
     default:
       return addMonths(d, 1);
-  }
-}
-
-/**
- * The k-th occurrence after `anchor`. Always computed from the original anchor
- * (not by chaining) so a 31st-of-month bill returns to the 31st after short
- * months instead of drifting to the 28th.
- */
-function occurrence(anchor: Date, cycle: BillingCycle, k: number): Date {
-  switch (cycle) {
-    case 'weekly':
-      return addDays(anchor, 7 * k);
-    case 'biweekly':
-      return addDays(anchor, 14 * k);
-    case 'quarterly':
-      return addMonths(anchor, 3 * k);
-    case 'semiannually':
-      return addMonths(anchor, 6 * k);
-    case 'yearly':
-      return addMonths(anchor, 12 * k);
-    case 'monthly':
-    default:
-      return addMonths(anchor, k);
   }
 }
 
