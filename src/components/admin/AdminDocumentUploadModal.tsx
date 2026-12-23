@@ -71,9 +71,17 @@ export default function AdminDocumentUploadModal({
   const [fileError, setFileError] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
 
-  const [jobs, setJobs] = useState<JobOption[]>([]);
-  const [invoices, setInvoices] = useState<InvoiceOption[]>([]);
-  const [loadingRelated, setLoadingRelated] = useState(false);
+  // Kept with the customer they belong to, so a slow answer about one customer
+  // never lists their jobs and invoices under another.
+  const [related, setRelated] = useState<{
+    customerId: string;
+    jobs: JobOption[];
+    invoices: InvoiceOption[];
+  } | null>(null);
+  const shownRelated = related?.customerId === selectedCustomerId ? related : null;
+  const jobs = shownRelated?.jobs ?? [];
+  const invoices = shownRelated?.invoices ?? [];
+  const loadingRelated = Boolean(selectedCustomerId) && !shownRelated;
 
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -81,22 +89,21 @@ export default function AdminDocumentUploadModal({
   const [success, setSuccess] = useState(false);
 
   useEffect(() => {
-    if (!selectedCustomerId) {
-      setJobs([]);
-      setInvoices([]);
-      return;
-    }
-    setLoadingRelated(true);
+    if (!selectedCustomerId) return;
+
+    let cancelled = false;
     Promise.all([
       getJobsForCustomer(selectedCustomerId),
       getInvoicesForCustomer(selectedCustomerId),
     ])
+      .catch((): [JobOption[], InvoiceOption[]] => [[], []])
       .then(([j, i]) => {
-        setJobs(j);
-        setInvoices(i);
-      })
-      .catch(() => {})
-      .finally(() => setLoadingRelated(false));
+        if (!cancelled) setRelated({ customerId: selectedCustomerId, jobs: j, invoices: i });
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, [selectedCustomerId]);
 
   const validateFile = useCallback((f: File): string | null => {
