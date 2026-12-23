@@ -1,16 +1,13 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /**
- * Smoke tests for the Model Studio rendering pipeline.
+ * Browser smoke tests, run against the harness pages in `tests/harness/`.
  *
- * `deviceScaleFactor: 2` is not incidental. A canvas sizing bug that only
- * appears above 1x shipped to production and blanked the preview entirely,
- * so these run at 2x on purpose.
+ * `deviceScaleFactor: 2` is not incidental. A sizing bug that only appears
+ * above 1x has shipped to production before, so these run at 2x on purpose.
  */
 export default defineConfig({
   testDir: './tests',
-  // Compiling OpenSCAD in a browser worker is genuinely slow the first time,
-  // because the 14 MB WASM module has to be fetched and instantiated.
   timeout: 90_000,
   expect: { timeout: 15_000 },
   fullyParallel: false,
@@ -38,7 +35,7 @@ export default defineConfig({
     // which resolves to ::1 first on modern Node, leaving nothing listening on
     // the 127.0.0.1 that Playwright polls.
     command: 'npx vite --host 127.0.0.1 --port 5173 --strictPort',
-    url: 'http://127.0.0.1:5173/tests/harness/index.html',
+    url: 'http://127.0.0.1:5173/tests/harness/mobile.html',
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
     // Surface the dev server's output. Without this a startup failure looks

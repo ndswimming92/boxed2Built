@@ -30,10 +30,7 @@ export default defineConfig({
     target: 'es2022',
   },
   optimizeDeps: {
-    // openscad-wasm is a 14 MB module with the WASM embedded; pre-bundling it
-    // stalls dev startup and gains nothing, since it is only ever fetched from
-    // the Model Studio worker.
-    exclude: ['lucide-react', 'openscad-wasm'],
+    exclude: ['lucide-react'],
     include: ['recharts'],
   },
   ssgOptions: {

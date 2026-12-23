@@ -92,8 +92,6 @@ const PageHeadingsPage = React.lazy(() => import('./pages/admin/PageHeadingsPage
 const SiteReviewPage = React.lazy(() => import('./pages/admin/SiteReviewPage'));
 const StoreProductsPage = React.lazy(() => import('./pages/admin/StoreProductsPage'));
 const StoreOrdersPage = React.lazy(() => import('./pages/admin/StoreOrdersPage'));
-const ModelStudioPage = React.lazy(() => import('./pages/admin/ModelStudioPage'));
-const ModelStudioDetailPage = React.lazy(() => import('./pages/admin/ModelStudioDetailPage'));
 const ApiKeysPage = React.lazy(() => import('./pages/admin/ApiKeysPage'));
 const SecurityPage = React.lazy(() => import('./pages/admin/SecurityPage'));
 const CompliancePage = React.lazy(() => import('./pages/admin/CompliancePage'));
@@ -258,8 +256,6 @@ export const routes: RouteRecord[] = [
           { path: 'coupons', Component: AdminCouponsPage },
           { path: 'store', Component: StoreProductsPage },
           { path: 'store-orders', Component: StoreOrdersPage },
-          { path: 'model-studio', Component: ModelStudioPage },
-          { path: 'model-studio/:id', Component: ModelStudioDetailPage },
           { path: 'privacy-requests', Component: PrivacyRequestsPage },
           { path: 'api-keys', Component: ApiKeysPage },
           { path: 'security', Component: SecurityPage },
