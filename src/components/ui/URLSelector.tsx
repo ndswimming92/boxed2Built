@@ -16,43 +16,17 @@ export function URLSelector({ value, onChange, error, label = 'Destination URL',
   const [pages, setPages] = useState<SitePage[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [selectedOption, setSelectedOption] = useState<string>('');
-  const [customUrl, setCustomUrl] = useState('');
+  // Choosing "Custom URL" clears the address, so the choice has to be remembered
+  // apart from it until something is typed.
+  const [customChosen, setCustomChosen] = useState(false);
 
-  useEffect(() => {
-    loadPages();
-  }, []);
-
-  useEffect(() => {
-    if (isLoading) {
-      return;
-    }
-
-    if (!value) {
-      setSelectedOption('');
-      setCustomUrl('');
-      return;
-    }
-
-    if (pages.length === 0) {
-      setSelectedOption(CUSTOM_URL_VALUE);
-      setCustomUrl(value);
-      return;
-    }
-
-    const matchingPage = pages.find(page => {
-      const fullUrl = buildFullUrl(page.url_path);
-      return fullUrl === value || page.url_path === value;
-    });
-
-    if (matchingPage) {
-      setSelectedOption(matchingPage.id);
-      setCustomUrl('');
-    } else {
-      setSelectedOption(CUSTOM_URL_VALUE);
-      setCustomUrl(value);
-    }
-  }, [value, pages, isLoading]);
+  const matchingPage = pages.find(page => value && (buildFullUrl(page.url_path) === value || page.url_path === value));
+  let selectedOption = '';
+  if (!isLoading) {
+    if (customChosen) selectedOption = CUSTOM_URL_VALUE;
+    else if (value) selectedOption = matchingPage?.id ?? CUSTOM_URL_VALUE;
+  }
+  const customUrl = selectedOption === CUSTOM_URL_VALUE ? value : '';
 
   const loadPages = async () => {
     try {
@@ -70,12 +44,17 @@ export function URLSelector({ value, onChange, error, label = 'Destination URL',
     }
   };
 
+  useEffect(() => {
+    void (async () => {
+      await loadPages();
+    })();
+  }, []);
+
   const handleOptionChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const newValue = e.target.value;
-    setSelectedOption(newValue);
+    setCustomChosen(newValue === CUSTOM_URL_VALUE);
 
     if (newValue === CUSTOM_URL_VALUE) {
-      setCustomUrl('');
       onChange('');
     } else {
       const page = pages.find(p => p.id === newValue);
@@ -87,9 +66,8 @@ export function URLSelector({ value, onChange, error, label = 'Destination URL',
   };
 
   const handleCustomUrlChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const newUrl = e.target.value;
-    setCustomUrl(newUrl);
-    onChange(newUrl);
+    setCustomChosen(true);
+    onChange(e.target.value);
   };
 
   const getPreviewUrl = (): string => {
