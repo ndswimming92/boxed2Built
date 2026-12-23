@@ -8,8 +8,8 @@ It has two halves:
 1. **The story.** "Play your 2026" opens full-screen slides that move on by
    themselves. Tap the right side to skip ahead and the left side to go back.
    Slides with nothing to say (no reviews, no hours logged) are left out.
-2. **The recap.** The same numbers on one page, with month-by-month charts, a road
-   trip map, and a video and a picture to download.
+2. **The recap.** The same numbers on one page, with the year's badges and customer
+   quotes, month-by-month charts, a road trip map, two videos and a picture to download.
 
 It opens on the newest year with completed jobs. In January it opens on the year
 that just ended. Every year with completed jobs has its own button.
@@ -23,6 +23,7 @@ that just ended. Every year with completed jobs has its own button.
 | Repeat customer jobs | Jobs marked as a repeat customer |
 | Services | "Furniture Assembly + Wall Mounting" counts once for each |
 | Five-star reviews | Active reviews, by the date they were published |
+| Quotes | Active five-star reviews with something written in them |
 | What you kept | Money earned minus Burn Rate subscriptions |
 
 ### Subscription costs
@@ -53,7 +54,40 @@ positions are in `src/data/tennesseeTowns.ts`. A city missing from that file is
 named under the recap map as "Not on the map yet"; add a line there to place it.
 With no mapped city besides Spring Hill, the story shows the ranked list instead.
 
-## The video
+## Quotes
+
+The three written five-star reviews with the most to say play in the story, and
+the recap shows them all in full. A review too long for a slide is cut after a
+whole sentence. The author's name is never loaded. The page cannot tell whether a
+review names someone in its own text, so read the wording before posting it.
+
+## Badges
+
+A badge is shown only when the year's numbers earn it. The rules are in
+`src/utils/yearInReviewBadges.ts`.
+
+| Badge | Earned by |
+|---|---|
+| 25 Jobs Built | Reaching 10, 25, 50, 75, 100 jobs and up |
+| Four-City Club | Working in three or more cities |
+| Weekend Warrior | Finishing five or more jobs on a Saturday or Sunday |
+| Straight Fives | Three or more reviews, every one five stars |
+| Welcome Back | Three or more repeat customer jobs |
+| All Year Long | A finished job in all 12 months |
+| 50-Hour Club | Reaching 25, 50, 100 hours and up |
+| Personal Best | More jobs than any year before |
+| On the House | One or more free jobs |
+
+The last three stay out of the thank-you video.
+
+## The thank-you video
+
+"Make the thank-you video" makes a second video for posting in public and sending
+to customers. It says "we" and "you", quotes up to three reviews of your choice,
+and ends with the website and phone number from Business Info. It never shows
+money, last year's numbers or a customer's name.
+
+## Your story as a video
 
 "Make my video" draws the story into a 1080 x 1920 MP4 in the browser. Nothing
 is uploaded and nothing is saved until it is downloaded. It has no sound.
@@ -64,8 +98,8 @@ is uploaded and nothing is saved until it is downloaded. It has no sound.
 - It needs an up-to-date browser. Firefox may make a file that some iPhones
   cannot play, and the page says so when that happens.
 
-The video has its own drawing of each slide, in `videoScenes.tsx`. A change to a
-slide in `slides.tsx` needs the same change there.
+Both videos have their own drawing of each slide, in `videoScenes.tsx`. A change to
+a slide in `slides.tsx` needs the same change there.
 
 ## The picture
 
@@ -80,10 +114,11 @@ in either, with privacy mode on or off. The picture has no money to begin with, 
 ## Code
 
 - `src/utils/yearInReview.ts`: all the maths, tested in `tests/unit/yearInReview.test.ts`
+- `src/utils/yearInReviewBadges.ts` and `yearInReviewQuotes.ts`: which badges and quotes a year gets
 - `src/services/billingSchedule.ts`: billing dates, shared with Burn Rate
 - `src/components/admin/yearInReview/slides.tsx`: the slides, in order
 - `src/utils/yearInReviewText.ts`: wording the story and the video share
 - `src/utils/roadTrip.ts` and `roadTripDrawing.ts`: the route, and the map drawn at any moment
-- `src/components/admin/yearInReview/videoScenes.tsx`: the slides as video scenes
+- `src/components/admin/yearInReview/videoScenes.tsx`: the scenes of both videos
 - `src/utils/yearInReviewVideo.ts`: turns the scenes into an MP4, using mediabunny
 - `src/utils/yearInReviewImage.ts`: the picture

@@ -5,8 +5,11 @@ import { jobsPerBox, percentChange, type Ranked, type YearInReview } from '../..
 import { biggestFan, plural, receiptLines, sameMonthsVerdict, upOrDown, whole, type ReviewFormat } from '../../../utils/yearInReviewText';
 import { planRoadTrip } from '../../../utils/roadTrip';
 import { roadTripSeconds } from '../../../utils/roadTripDrawing';
+import { MAX_QUOTES, quoteSeconds, type Quote } from '../../../utils/yearInReviewQuotes';
 import CountUp from './CountUp';
+import QuoteNote from './QuoteNote';
 import RoadTripMap from './RoadTripMap';
+import { BadgeGrid } from './badges';
 import { BoxPile, BuilderTool, Logo, TapeMeasure, UnboxedYear } from './graphics';
 
 export type SlideFormat = ReviewFormat;
@@ -371,6 +374,29 @@ function Finale({ review, format, onClose, onShare, onReplay }: SlideProps) {
   );
 }
 
+function QuoteSlide({ quote, first, tilt }: { quote: Quote; first: boolean; tilt: number }) {
+  return (
+    <>
+      <Label>{first ? 'In their words' : 'And another'}</Label>
+      <div className="mt-6">
+        <QuoteNote quote={quote} sing tilt={tilt} />
+      </div>
+    </>
+  );
+}
+
+function Badges({ review }: SlideProps) {
+  return (
+    <>
+      <Label>Badges earned</Label>
+      <Title>{review.badges.length === 1 ? 'You earned a badge' : `You earned ${review.badges.length} badges`}</Title>
+      <BadgeGrid badges={review.badges} />
+    </>
+  );
+}
+
+const QUOTE_TONES = ['gold', 'brick', 'kraft'] as const;
+
 /** Only the slides this year has something to say on. */
 export function buildSlides(review: YearInReview): Slide[] {
   const { current } = review;
@@ -407,7 +433,14 @@ export function buildSlides(review: YearInReview): Slide[] {
       render: () => <RankedSlide label="How they found you" title={`${current.sources[0].name} sent the most work your way`} items={current.sources} />,
     },
     { id: 'customers', tone: 'navy', seconds: 8, render: Customers },
+    ...current.quotes.slice(0, MAX_QUOTES).map((quote, i): Slide => ({
+      id: `quote-${quote.id}`,
+      tone: QUOTE_TONES[i],
+      seconds: quoteSeconds(quote.short) + 1,
+      render: () => <QuoteSlide quote={quote} first={i === 0} tilt={i % 2 ? 1.5 : -1.5} />,
+    })),
     current.subscriptionTotal > 0 && { id: 'kept', tone: 'teal', seconds: 9, render: Kept },
+    review.badges.length > 0 && { id: 'badges', tone: 'navy', seconds: 8, render: Badges },
     { id: 'builder', tone: 'brick', render: Builder },
     { id: 'finale', tone: 'navy', render: Finale },
   ];

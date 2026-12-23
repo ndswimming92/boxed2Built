@@ -12,6 +12,7 @@ import { countCharges } from '../../src/services/billingSchedule.ts';
 import { findTown } from '../../src/data/tennesseeTowns.ts';
 import { planRoadTrip } from '../../src/utils/roadTrip.ts';
 import { receiptLines } from '../../src/utils/yearInReviewText.ts';
+import { pickQuotes, shortenReview } from '../../src/utils/yearInReviewQuotes.ts';
 
 let nextId = 0;
 const job = (date: string | null, price: number | null, hours: number | null, over: Record<string, unknown> = {}) =>
@@ -279,4 +280,88 @@ test('a long receipt folds its smallest lines together and still adds up', () =>
 test("the site's security policy lets the page play a video it just made", () => {
   const policy = readFileSync(new URL('../../public/_headers', import.meta.url), 'utf8');
   assert.match(policy, /media-src [^;]*blob:/);
+});
+
+const review = (over: Record<string, unknown> = {}) => ({
+  id: 'r1',
+  rating_value: 5,
+  date_published: '2026-05-01',
+  review_body: 'Great work.',
+  ...over,
+});
+
+test('only written five-star reviews from the year are quoted, longest first', () => {
+  const quotes = pickQuotes(
+    [
+      review({ id: 'short' }),
+      review({ id: 'long', review_body: '  On time,\nand   very tidy. ', date_published: '2026-01-31' }),
+      review({ id: 'silent', review_body: '  ' }),
+      review({ id: 'none', review_body: null }),
+      review({ id: 'four', rating_value: 4 }),
+      review({ id: 'last-year', date_published: '2025-12-31' }),
+      review({ id: 'undated', date_published: null }),
+    ],
+    2026,
+  );
+  assert.deepEqual(quotes.map(quote => quote.id), ['long', 'short']);
+  assert.equal(quotes[0].text, 'On time, and very tidy.');
+  assert.equal(quotes[0].when, 'January 2026');
+});
+
+test('a long review is cut between sentences, never inside one unless it has to be', () => {
+  assert.equal(shortenReview('One two. Three four! Five six?', 20), 'One two. Three four!');
+  assert.equal(shortenReview('One two. Three four!', 20), 'One two. Three four!');
+  assert.equal(shortenReview('A single, very long sentence', 12), 'A single…');
+});
+
+const badgeIds = (jobs: never[], over: Record<string, unknown> = {}, year = 2026) =>
+  buildYearInReview(source(jobs, over), year, NOW).badges.map(badge => badge.id);
+
+test('a quiet year earns nothing it did not', () => {
+  assert.deepEqual(badgeIds([job('2026-03-03', 100, 1)]), []);
+});
+
+test('badges come from the numbers and show them', () => {
+  // The 3rd of each month in 2026: three of them land on a weekend. Two more in January make five.
+  const jobs = [
+    job('2025-03-03', 100, 1),
+    ...Array.from({ length: 12 }, (_, month) =>
+      job(`2026-${String(month + 1).padStart(2, '0')}-03`, 100, 2, {
+        location_city: ['Franklin', 'Columbia', 'Spring Hill'][month % 3],
+        repeat_client: month < 3,
+        is_free: month === 0,
+      })),
+    job('2026-01-04', 100, 2),
+    job('2026-01-10', 100, 2),
+  ];
+  const reviews = ['a', 'b', 'c'].map(id => review({ id }));
+  const { badges } = buildYearInReview(source(jobs, { reviews }), 2026, NOW);
+  assert.deepEqual(badges.map(badge => `${badge.name}: ${badge.detail}`), [
+    '10 Jobs Built: 14 jobs finished',
+    'Three-City Club: 3 cities served',
+    'Weekend Warrior: 5 weekend jobs',
+    'Straight Fives: 3 of 3 reviews',
+    'Welcome Back: 3 repeat jobs',
+    'All Year Long: All 12 months',
+    '25-Hour Club: 28 hours saved',
+    'Personal Best: Most jobs yet',
+    'On the House: 1 free job',
+  ]);
+  assert.deepEqual(badges.filter(badge => !badge.forCustomers).map(badge => badge.id), ['hours', 'best', 'free']);
+});
+
+test('one review short of five stars loses Straight Fives', () => {
+  const reviews = [review({ id: 'a' }), review({ id: 'b' }), review({ id: 'c' }), review({ id: 'd', rating_value: 4, review_body: null })];
+  assert.ok(!badgeIds([job('2026-03-03', 100, 1)], { reviews }).includes('fives'));
+});
+
+test('a personal best has to beat every earlier year, not just the last one', () => {
+  const jobs = [
+    ...['2024-03-04', '2024-03-05', '2024-03-06'].map(date => job(date, 1, 1)),
+    job('2025-03-04', 1, 1),
+    ...['2026-03-03', '2026-03-04', '2026-03-05'].map(date => job(date, 1, 1)),
+  ];
+  assert.ok(!badgeIds(jobs).includes('best'));
+  assert.ok(badgeIds([...jobs, job('2026-03-06', 1, 1)]).includes('best'));
+  assert.ok(!badgeIds(jobs, {}, 2024).includes('best'), 'a first year has nothing to beat');
 });
