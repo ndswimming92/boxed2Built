@@ -79,6 +79,40 @@ const FooterCollapsible: React.FC<{
   );
 };
 
+/* Wrapper for the footer's Quick Question form: below md (phones) it folds
+   into a tap row styled like the link groups above, closed by default; from md
+   up the form shows open exactly as before. The form stays mounted either way
+   (only its display changes), so nothing about how it submits changes. */
+const FooterFormFold: React.FC<{ id: string; label: React.ReactNode; children: React.ReactNode }> = ({
+  id,
+  label,
+  children,
+}) => {
+  const [open, setOpen] = React.useState(false);
+  const panelId = `footer-fold-${id}`;
+  return (
+    <div className="border-t border-gray-800 md:border-0">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen((v) => !v)}
+        className={`${FOOTER_HEADING_CLASS} md:hidden flex w-full min-h-[44px] items-center justify-between gap-3 py-2 text-left`}
+      >
+        {label}
+        <ChevronDown
+          size={18}
+          aria-hidden="true"
+          className={`shrink-0 text-gray-400 transition-transform ${open ? 'rotate-180' : ''}`}
+        />
+      </button>
+      <div id={panelId} className={`${open ? 'block' : 'hidden'} pb-4 md:block md:pb-0`}>
+        {children}
+      </div>
+    </div>
+  );
+};
+
 const serviceLinksSection = {
   title: 'Services',
   links: [
@@ -551,7 +585,11 @@ const Footer: React.FC = () => {
               </a>
             </div>
 
-            {showQuickContactForm && <QuickContactForm />}
+            {showQuickContactForm && (
+              <FooterFormFold id="quick-question" label="Quick question? Send a message">
+                <QuickContactForm />
+              </FooterFormFold>
+            )}
           </div>
         </div>
 
