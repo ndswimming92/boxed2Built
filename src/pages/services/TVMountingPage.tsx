@@ -230,7 +230,7 @@ const TVMountingPage: React.FC = () => {
                 <Link
                   to="/contact"
                   onClick={() => handleContactClick('pricing_quote')}
-                  className="inline-flex items-center text-blue-700 font-semibold hover:text-blue-800 transition-colors"
+                  className="inline-flex items-center text-brand-navy-deep font-semibold hover:text-brand-gold-dark transition-colors"
                 >
                   Get a Custom Quote
                   <ArrowRight className="ml-2 w-5 h-5" />
@@ -388,13 +388,13 @@ const TVMountingPage: React.FC = () => {
               <p className="text-center mt-6">
                 <Link
                   to="/service-areas"
-                  className="inline-flex items-center text-blue-700 font-semibold hover:text-blue-800 transition-colors"
+                  className="inline-flex items-center text-brand-navy-deep font-semibold hover:text-brand-gold-dark transition-colors"
                 >
                   See all service areas
                 </Link>
               </p>
               <p className="text-center text-gray-600 mt-8">
-                Not sure if we serve your area? <Link to="/contact" className="text-blue-700 hover:text-blue-800 font-semibold">Contact us</Link> to find out!
+                Not sure if we serve your area? <Link to="/contact" className="text-brand-navy-deep hover:text-brand-gold-dark font-semibold">Contact us</Link> to find out!
               </p>
             </div>
           </div>
@@ -429,7 +429,7 @@ const TVMountingPage: React.FC = () => {
                 <div className="text-center mt-8">
                   <Link
                     to="/faq"
-                    className="inline-flex items-center text-blue-700 font-semibold hover:text-blue-800 transition-colors"
+                    className="inline-flex items-center text-brand-navy-deep font-semibold hover:text-brand-gold-dark transition-colors"
                   >
                     View All FAQs
                     <ArrowRight className="ml-2 w-5 h-5" />
