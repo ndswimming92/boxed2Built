@@ -147,8 +147,10 @@ const HomeHero: React.FC = () => {
                   className="max-w-xl text-base md:text-[17px] leading-relaxed text-[#C9D2E6] italic mb-7 md:mb-8 transition-opacity duration-500 ease-in-out"
                   style={{ opacity: fadeIn ? 1 : 0 }}
                 >
-                  <span aria-hidden="true" className="not-italic font-extrabold text-[#D9A441] text-3xl leading-none align-[-0.35em] mr-1">&ldquo;</span>
-                  {displayReviews[activeReviewIndex]?.review_body}&rdquo;
+                  <span className="line-clamp-3 sm:line-clamp-none">
+                    <span aria-hidden="true" className="not-italic font-extrabold text-[#D9A441] text-3xl leading-none align-[-0.35em] mr-1">&ldquo;</span>
+                    {displayReviews[activeReviewIndex]?.review_body}&rdquo;
+                  </span>
                   <span className="block mt-2 not-italic font-bold text-sm md:text-[15px] text-white">— {displayReviews[activeReviewIndex]?.author_name}</span>
                 </blockquote>
               )}
