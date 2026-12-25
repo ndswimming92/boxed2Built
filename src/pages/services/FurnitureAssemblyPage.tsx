@@ -350,9 +350,9 @@ const FurnitureAssemblyPage: React.FC = () => {
         <section className="py-16 bg-gray-50">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto">
-              <div className="flex items-center justify-center mb-8">
-                <Home className="w-10 h-10 text-blue-700 mr-3" />
-                <h2 className="text-3xl md:text-4xl font-bold text-gray-900">
+              <div className="flex flex-col items-center mb-8">
+                <Home className="w-10 h-10 text-blue-700 mb-3" />
+                <h2 className="text-3xl md:text-4xl font-bold text-gray-900 text-center">
                   Service Areas
                 </h2>
               </div>
