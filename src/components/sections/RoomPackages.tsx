@@ -91,8 +91,8 @@ const RoomPackages: React.FC = () => {
                   ${pkg.price}
                 </span>
                 {savings > 0 && (
-                  <p className="mt-3 text-sm font-semibold text-green-700">
-                    Save ${savings} vs. ${pkg.separateTotal} in per-item starting prices
+                  <p className="mt-3 text-sm font-semibold text-brand-navy-deep">
+                    Save <span className="text-brand-gold-dark">${savings}</span> vs. ${pkg.separateTotal} in per-item starting prices
                   </p>
                 )}
               </div>
