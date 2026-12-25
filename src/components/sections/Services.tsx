@@ -1,5 +1,5 @@
 import React, { useId, useState } from 'react';
-import { Check, ChevronDown, Phone, Mail, Clock, Sparkles } from 'lucide-react';
+import { Check, ChevronDown, Phone, Clock, Sparkles, ArrowRight } from 'lucide-react';
 import SkeletonCard from '../ui/SkeletonCard';
 import InternalLink from '../ui/InternalLink';
 import { trackEvent } from '../../utils/analytics';
@@ -210,8 +210,8 @@ const Services: React.FC = () => {
               onClick={(e) => { e.preventDefault(); handleEmailClick(); }}
               className="bg-brand-gold-cta hover:bg-brand-gold-cta-hover text-brand-navy-deep px-6 py-3 rounded-lg font-medium shadow-md transition-colors flex items-center justify-center"
             >
-              <Mail size={20} className="mr-2" />
-              Email Quote
+              Get a Free Quote
+              <ArrowRight className="ml-2 w-5 h-5" />
             </a>
           </div>
 

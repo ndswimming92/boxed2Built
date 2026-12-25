@@ -131,7 +131,6 @@ const ServiceAreaPage: React.FC<ServiceAreaPageProps> = ({ location }) => {
                 {location.heroSubtitle}
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <CallButton size="lg" pageSection={`service_area_hero_${location.slug}`} />
                 <Link
                   to="/contact"
                   onClick={() => handleContactClick('hero_quote')}
@@ -140,6 +139,7 @@ const ServiceAreaPage: React.FC<ServiceAreaPageProps> = ({ location }) => {
                   Get a Free Quote
                   <ArrowRight className="ml-2 w-5 h-5" />
                 </Link>
+                <CallButton size="lg" pageSection={`service_area_hero_${location.slug}`} />
               </div>
               <p className="mt-6 text-sm text-gray-600 flex items-center justify-center gap-2">
                 <Clock className="w-4 h-4 text-blue-700" />
@@ -374,7 +374,6 @@ const ServiceAreaPage: React.FC<ServiceAreaPageProps> = ({ location }) => {
                 are happy with the work.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <CallButton size="lg" pageSection={`service_area_cta_${location.slug}`} />
                 <Link
                   to="/contact"
                   onClick={() => handleContactClick('cta_quote')}
@@ -383,6 +382,7 @@ const ServiceAreaPage: React.FC<ServiceAreaPageProps> = ({ location }) => {
                   Get a Free Quote
                   <ArrowRight className="ml-2 w-5 h-5" />
                 </Link>
+                <CallButton size="lg" pageSection={`service_area_cta_${location.slug}`} />
               </div>
             </div>
           </div>

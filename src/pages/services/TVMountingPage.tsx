@@ -125,7 +125,6 @@ const TVMountingPage: React.FC = () => {
                 Expert TV installation for all sizes and wall types. Safe, secure mounting with cable management included. Same-day service available.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <CallButton size="lg" pageSection="tv_mounting_hero" />
                 <Link
                   to="/contact"
                   onClick={() => handleContactClick('hero_quote')}
@@ -134,6 +133,7 @@ const TVMountingPage: React.FC = () => {
                   Get a Free Quote
                   <ArrowRight className="ml-2 w-5 h-5" />
                 </Link>
+                <CallButton size="lg" pageSection="tv_mounting_hero" />
               </div>
             </div>
           </div>
@@ -502,7 +502,6 @@ const TVMountingPage: React.FC = () => {
                 Let our professionals handle your TV mounting in Spring Hill, TN. Safe, secure installation with cable management included. Same-day service available.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <CallButton size="lg" pageSection="tv_mounting_cta" />
                 <Link
                   to="/contact"
                   onClick={() => handleContactClick('cta_quote')}
@@ -511,6 +510,7 @@ const TVMountingPage: React.FC = () => {
                   Get a Free Quote
                   <ArrowRight className="ml-2 w-5 h-5" />
                 </Link>
+                <CallButton size="lg" pageSection="tv_mounting_cta" />
               </div>
 
               <BookingTextLink pageSection="tv_mounting_cta" tone="light" className="mt-6" />

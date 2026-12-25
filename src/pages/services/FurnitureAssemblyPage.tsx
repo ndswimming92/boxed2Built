@@ -104,7 +104,6 @@ const FurnitureAssemblyPage: React.FC = () => {
                     Hire a local furniture assembler for IKEA, Wayfair, Amazon, Target, Walmart, Costco, and more. Flat pack, ready-to-assemble, or anything that came in a box — we handle it from start to finish with no hidden fees.
                   </p>
                   <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-                    <CallButton size="lg" pageSection="furniture_assembly_hero" />
                     <Link
                       to="/contact"
                       onClick={() => handleContactClick('hero_quote')}
@@ -113,6 +112,7 @@ const FurnitureAssemblyPage: React.FC = () => {
                       Get a Free Quote
                       <ArrowRight className="ml-2 w-5 h-5" />
                     </Link>
+                    <CallButton size="lg" pageSection="furniture_assembly_hero" />
                   </div>
                 </div>
                 <div className="hidden lg:block">
@@ -487,7 +487,6 @@ const FurnitureAssemblyPage: React.FC = () => {
                 Skip the frustration of DIY assembly. Let our professionals handle your furniture assembly in Spring Hill, TN. Free quotes, flexible scheduling, and satisfaction guaranteed.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <CallButton size="lg" pageSection="furniture_assembly_cta" />
                 <Link
                   to="/contact"
                   onClick={() => handleContactClick('cta_quote')}
@@ -496,6 +495,7 @@ const FurnitureAssemblyPage: React.FC = () => {
                   Get a Free Quote
                   <ArrowRight className="ml-2 w-5 h-5" />
                 </Link>
+                <CallButton size="lg" pageSection="furniture_assembly_cta" />
               </div>
 
               <BookingTextLink pageSection="furniture_assembly_cta" tone="light" className="mt-6" />
