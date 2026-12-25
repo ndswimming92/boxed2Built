@@ -134,7 +134,6 @@ const ServicesPage: React.FC = () => {
               </div>
 
               <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row gap-4 justify-center">
-                <CallButton size="lg" pageSection="services_page_header" />
                 <Link
                   to="/contact"
                   onClick={() => handleQuoteClick('hero_quote')}
@@ -143,6 +142,7 @@ const ServicesPage: React.FC = () => {
                   Get a Free Quote
                   <ArrowRight className="ml-2 w-5 h-5" />
                 </Link>
+                <CallButton size="lg" pageSection="services_page_header" />
               </div>
 
               {/* Optional: keep the email click logic even if you add a visible email link later */}
@@ -264,7 +264,6 @@ const ServicesPage: React.FC = () => {
                   Contact us today for a free consultation and quote for your furniture assembly project.
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                  <CallButton size="lg" pageSection="services_page_cta" />
                   <Link
                     to="/contact"
                     onClick={() => handleQuoteClick('cta_quote')}
@@ -273,6 +272,7 @@ const ServicesPage: React.FC = () => {
                     Get a Free Quote
                     <ArrowRight className="ml-2 w-5 h-5" />
                   </Link>
+                  <CallButton size="lg" pageSection="services_page_cta" />
                 </div>
               </div>
             </div>

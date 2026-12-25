@@ -332,7 +332,6 @@ const AboutPage: React.FC = () => {
               </p>
               
               <div className="flex flex-col sm:flex-row gap-4 justify-center mb-6">
-                <CallButton size="lg" pageSection="about_page_cta" />
                 <Link
                   to="/contact"
                   className="inline-flex items-center justify-center px-8 py-4 bg-brand-gold-cta text-brand-navy-deep font-semibold rounded-lg hover:bg-brand-gold-cta-hover transition-colors shadow-md border-2 border-brand-gold-cta hover:border-brand-gold-cta-hover"
@@ -340,6 +339,7 @@ const AboutPage: React.FC = () => {
                   Get a Free Quote
                   <ArrowRight className="ml-2 w-5 h-5" />
                 </Link>
+                <CallButton size="lg" pageSection="about_page_cta" />
               </div>
               
               <p className="text-xs text-blue-50 font-medium">
