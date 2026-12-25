@@ -108,7 +108,6 @@ const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({ content }) => {
                 {content.heroSubtitle}
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <CallButton size="lg" pageSection={`${content.slug}_hero`} />
                 <Link
                   to="/contact"
                   onClick={() => handleContactClick('hero_quote')}
@@ -117,6 +116,7 @@ const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({ content }) => {
                   Get a Free Quote
                   <ArrowRight className="ml-2 w-5 h-5" />
                 </Link>
+                <CallButton size="lg" pageSection={`${content.slug}_hero`} />
               </div>
             </div>
           </div>
@@ -353,7 +353,6 @@ const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({ content }) => {
                 are happy with the work.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <CallButton size="lg" pageSection={`${content.slug}_cta`} />
                 <Link
                   to="/contact"
                   onClick={() => handleContactClick('cta_quote')}
@@ -362,6 +361,7 @@ const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({ content }) => {
                   Get a Free Quote
                   <ArrowRight className="ml-2 w-5 h-5" />
                 </Link>
+                <CallButton size="lg" pageSection={`${content.slug}_cta`} />
               </div>
             </div>
           </div>

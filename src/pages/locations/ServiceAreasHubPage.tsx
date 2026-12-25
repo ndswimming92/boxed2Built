@@ -113,7 +113,6 @@ const ServiceAreasHubPage: React.FC = () => {
                 counties and the Nashville metro — with no travel fee inside our standard area.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <CallButton size="lg" pageSection="service_areas_hub_hero" />
                 <Link
                   to="/contact"
                   className="inline-flex items-center justify-center px-8 py-4 bg-brand-gold-cta text-brand-navy-deep font-semibold rounded-lg hover:bg-brand-gold-cta-hover transition-colors shadow-md border-2 border-brand-gold-cta hover:border-brand-gold-cta-hover"
@@ -121,6 +120,7 @@ const ServiceAreasHubPage: React.FC = () => {
                   Check Your Address
                   <ArrowRight className="ml-2 w-5 h-5" />
                 </Link>
+                <CallButton size="lg" pageSection="service_areas_hub_hero" />
               </div>
             </div>
           </div>
@@ -267,10 +267,6 @@ const ServiceAreasHubPage: React.FC = () => {
                 standard area and what the job would cost.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <CallButton
-                  size="lg"
-                  pageSection="service_areas_hub_cta"
-                />
                 <Link
                   to="/contact"
                   className="inline-flex items-center justify-center px-8 py-4 bg-brand-gold-cta text-brand-navy-deep font-semibold rounded-lg hover:bg-brand-gold-cta-hover transition-colors shadow-md border-2 border-brand-gold-cta hover:border-brand-gold-cta-hover"
@@ -278,6 +274,10 @@ const ServiceAreasHubPage: React.FC = () => {
                   Contact Us
                   <ArrowRight className="ml-2 w-5 h-5" />
                 </Link>
+                <CallButton
+                  size="lg"
+                  pageSection="service_areas_hub_cta"
+                />
               </div>
             </div>
           </div>
