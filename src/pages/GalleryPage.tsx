@@ -59,15 +59,15 @@ const GalleryPage: React.FC = () => {
               
               <div className="flex flex-wrap justify-center items-center gap-8 text-sm">
                 <div className="flex items-center text-gray-700">
-                  <Video size={18} className="text-blue-700 mr-2" />
+                  <Video size={18} className="text-brand-gold-dark mr-2" />
                   <span className="font-medium">Time-lapse Videos</span>
                 </div>
                 <div className="flex items-center text-gray-700">
-                  <Camera size={18} className="text-green-700 mr-2" />
+                  <Camera size={18} className="text-brand-gold-dark mr-2" />
                   <span className="font-medium">Before & After Photos</span>
                 </div>
                 <div className="flex items-center text-gray-700">
-                  <CheckCircle size={18} className="text-purple-700 mr-2" />
+                  <CheckCircle size={18} className="text-brand-gold-dark mr-2" />
                   <span className="font-medium">Completed Projects</span>
                 </div>
               </div>
