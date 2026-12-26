@@ -351,7 +351,7 @@ const Footer: React.FC = () => {
       <div className="container mx-auto px-4">
 
         {/* Top section — 3-col grid: Brand | Hours+Info | CTA */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-12 mb-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-12 mb-0 md:mb-10">
 
           {/* Col 1: Brand + NAP + Social */}
           <div className="flex flex-col">
@@ -594,7 +594,7 @@ const Footer: React.FC = () => {
         </div>
 
         {/* Divider */}
-        <div className="border-t border-gray-800 mb-8" />
+        <div className="border-t border-gray-800 md:mb-8" />
 
         {/* Navigation Links — 4 cols */}
         <nav aria-label="Footer navigation" className="mb-8">
