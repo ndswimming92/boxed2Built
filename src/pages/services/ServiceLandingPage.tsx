@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Head } from 'vite-react-ssg';
 import { ArrowRight, CheckCircle2, Sparkles } from 'lucide-react';
@@ -33,6 +33,7 @@ const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({ content }) => {
   const h1 = usePageH1(`/services/${content.slug}`, content.h1);
   const h2 = usePageH2s(`/services/${content.slug}`, landingPageH2s(content));
   const businessData = useBusinessLoaderData();
+  const [introOpen, setIntroOpen] = useState(false);
   const phoneDisplay = formatPhoneForDisplay(
     (businessData?.info?.phone || '+16154034538').replace(/^\+1/, ''),
   );
@@ -125,11 +126,27 @@ const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({ content }) => {
         <section className="py-16 bg-white">
           <div className="container mx-auto px-4">
             <div className="max-w-3xl mx-auto">
+              {/* On phones only the first paragraph shows until "Read more" is
+                  tapped; every paragraph stays in the page and shows from md up. */}
               {content.intro.map((paragraph, index) => (
-                <p key={index} className="text-lg text-gray-700 leading-relaxed mb-6">
+                <p
+                  key={index}
+                  className={`text-base md:text-lg text-gray-700 leading-relaxed mb-6 ${
+                    index > 0 && !introOpen ? 'hidden md:block' : ''
+                  }`}
+                >
                   {paragraph}
                 </p>
               ))}
+              {content.intro.length > 1 && !introOpen && (
+                <button
+                  type="button"
+                  onClick={() => setIntroOpen(true)}
+                  className="md:hidden -mt-3 min-h-[44px] text-brand-navy-deep font-semibold"
+                >
+                  Read more
+                </button>
+              )}
             </div>
           </div>
         </section>
