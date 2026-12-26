@@ -186,14 +186,14 @@ const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({ content }) => {
                 ))}
               </div>
 
-              <div className="mt-8 bg-blue-50 border border-blue-200 rounded-lg p-6">
+              <div className="mt-8 bg-white border border-gray-200 border-l-4 border-l-brand-gold-cta rounded-lg p-6">
                 <h3 className="text-lg font-semibold text-gray-900 mb-3">
                   Included with every job:
                 </h3>
                 <ul className="space-y-2 text-gray-700">
                   {content.alsoIncluded.map((item, index) => (
                     <li key={index} className="flex items-start">
-                      <CheckCircle2 className="w-5 h-5 text-blue-700 mr-2 shrink-0 mt-0.5" />
+                      <CheckCircle2 className="w-5 h-5 text-brand-gold-dark mr-2 shrink-0 mt-0.5" />
                       <span>{item}</span>
                     </li>
                   ))}
