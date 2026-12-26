@@ -67,9 +67,9 @@ const YouTubeChannelCTA: React.FC = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={handleClick}
-                className="group inline-flex items-center gap-3 bg-red-600 hover:bg-red-700 text-white font-bold text-lg px-7 py-4 rounded-xl shadow-md hover:shadow-lg transition-all"
+                className="group inline-flex items-center gap-3 bg-brand-navy-deep hover:bg-brand-navy text-white font-semibold px-6 py-3 rounded-lg shadow-md hover:shadow-lg transition-all"
               >
-                <Youtube size={26} aria-hidden="true" />
+                <Youtube size={22} className="text-red-500" aria-hidden="true" />
                 Subscribe on YouTube
                 <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" aria-hidden="true" />
               </a>
