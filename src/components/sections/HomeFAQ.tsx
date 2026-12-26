@@ -73,7 +73,7 @@ const HomeFAQ: React.FC<HomeFAQProps> = ({
             <div className="text-center mt-10">
               <InternalLink
                 to="/faq"
-                className="inline-flex items-center text-blue-700 font-semibold text-lg hover:text-blue-800 transition-colors duration-200"
+                className="inline-flex items-center text-brand-navy-deep font-semibold text-lg hover:text-brand-gold-dark transition-colors duration-200"
               >
                 View All FAQs
                 <ArrowRight className="ml-2 w-5 h-5" />

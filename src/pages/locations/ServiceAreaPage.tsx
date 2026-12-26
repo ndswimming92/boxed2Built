@@ -312,7 +312,7 @@ const ServiceAreaPage: React.FC<ServiceAreaPageProps> = ({ location }) => {
               <div className="text-center mt-8">
                 <Link
                   to="/faq"
-                  className="inline-flex items-center text-blue-700 font-semibold hover:text-blue-800 transition-colors"
+                  className="inline-flex items-center text-brand-navy-deep font-semibold hover:text-brand-gold-dark transition-colors"
                 >
                   View all frequently asked questions
                   <ArrowRight className="ml-2 w-5 h-5" />
@@ -352,7 +352,7 @@ const ServiceAreaPage: React.FC<ServiceAreaPageProps> = ({ location }) => {
                 <div className="text-center mt-6">
                   <Link
                     to="/service-areas"
-                    className="inline-flex items-center text-blue-700 font-semibold hover:text-blue-800 transition-colors"
+                    className="inline-flex items-center text-brand-navy-deep font-semibold hover:text-brand-gold-dark transition-colors"
                   >
                     See all service areas
                     <ArrowRight className="ml-2 w-5 h-5" />

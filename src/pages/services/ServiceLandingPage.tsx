@@ -208,7 +208,7 @@ const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({ content }) => {
                 <Link
                   to="/contact"
                   onClick={() => handleContactClick('pricing_quote')}
-                  className="inline-flex items-center text-blue-700 font-semibold hover:text-blue-800 transition-colors"
+                  className="inline-flex items-center text-brand-navy-deep font-semibold hover:text-brand-gold-dark transition-colors"
                 >
                   Get a Custom Quote
                   <ArrowRight className="ml-2 w-5 h-5" />
@@ -309,7 +309,7 @@ const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({ content }) => {
               <div className="text-center mt-8">
                 <Link
                   to="/faq"
-                  className="inline-flex items-center text-blue-700 font-semibold hover:text-blue-800 transition-colors"
+                  className="inline-flex items-center text-brand-navy-deep font-semibold hover:text-brand-gold-dark transition-colors"
                 >
                   View All FAQs
                   <ArrowRight className="ml-2 w-5 h-5" />
