@@ -341,10 +341,10 @@ const MediaGallery: React.FC<MediaGalleryProps> = ({
                 setVisibleCount((count) => count + PAGE_SIZE);
                 trackEvent('gallery-load-more', String(visibleCount + PAGE_SIZE));
               }}
-              className="inline-flex items-center gap-2 rounded-lg border-2 border-blue-600 px-6 py-3 font-semibold text-blue-700 hover:bg-blue-50 transition-colors"
+              className="inline-flex items-center gap-2 rounded-lg border-2 border-brand-navy-deep px-6 py-3 font-semibold text-brand-navy-deep hover:bg-brand-navy-deep hover:text-white transition-colors"
             >
               Show more projects
-              <span className="text-sm font-normal text-blue-600">({remaining} more)</span>
+              <span className="text-sm font-normal">({remaining} more)</span>
             </button>
           </div>
         )}
