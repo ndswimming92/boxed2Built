@@ -3,11 +3,14 @@ import { Link } from 'react-router-dom';
 import { Head } from 'vite-react-ssg';
 import {
   ArrowRight,
+  CalendarCheck,
   CheckCircle2,
   Clock,
   Home as HomeIcon,
   MapPin,
-  Sparkles,
+  PackageCheck,
+  ShieldCheck,
+  Wrench,
 } from 'lucide-react';
 import EnhancedLocalBusinessSchema from '../../components/seo/EnhancedLocalBusinessSchema';
 import LocationServiceSchema from '../../components/seo/LocationServiceSchema';
@@ -33,6 +36,10 @@ import {
 import { SERVICE_LANDING_PAGES } from '../../constants/serviceLandingPages';
 import { usePageH1, usePageH2s } from '../../hooks/usePageHeadings';
 import { cityPageH2s } from '../../constants/pageH2s';
+
+// One distinct icon per card, picked by position, so a row of cards doesn't
+// repeat the same mark.
+const HIGHLIGHT_ICONS = [ShieldCheck, Wrench, Clock, MapPin, PackageCheck, CalendarCheck];
 
 interface ServiceAreaPageProps {
   location: ServiceLocation;
@@ -189,17 +196,20 @@ const ServiceAreaPage: React.FC<ServiceAreaPageProps> = ({ location }) => {
                 that means in {location.city}.
               </p>
               <div className="grid md:grid-cols-3 gap-8">
-                {location.highlights.map((highlight, index) => (
-                  <div key={index} className="bg-white rounded-lg shadow-md p-6">
-                    <div className="inline-flex items-center justify-center w-12 h-12 bg-brand-navy-deep rounded-full mb-4">
-                      <Sparkles className="w-6 h-6 text-brand-gold-cta" />
+                {location.highlights.map((highlight, index) => {
+                  const HighlightIcon = HIGHLIGHT_ICONS[index % HIGHLIGHT_ICONS.length];
+                  return (
+                    <div key={index} className="bg-white rounded-lg shadow-md p-6">
+                      <div className="inline-flex items-center justify-center w-12 h-12 bg-brand-navy-deep rounded-full mb-4">
+                        <HighlightIcon className="w-6 h-6 text-brand-gold-cta" />
+                      </div>
+                      <h3 className="text-xl font-semibold text-gray-900 mb-2">
+                        {highlight.title}
+                      </h3>
+                      <p className="text-gray-600 leading-relaxed">{highlight.description}</p>
                     </div>
-                    <h3 className="text-xl font-semibold text-gray-900 mb-2">
-                      {highlight.title}
-                    </h3>
-                    <p className="text-gray-600 leading-relaxed">{highlight.description}</p>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           </div>
