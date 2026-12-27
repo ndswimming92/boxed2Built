@@ -80,7 +80,7 @@ const RoomPackages: React.FC = () => {
               <ul className="text-sm text-gray-700 space-y-2 mb-5">
                 {pkg.items.map((item) => (
                   <li key={item} className="flex items-start gap-2.5">
-                    <Check size={15} className="text-blue-600 mt-0.5 shrink-0" strokeWidth={3} />
+                    <Check size={15} className="text-brand-gold-dark mt-0.5 shrink-0" strokeWidth={3} />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -107,7 +107,7 @@ const RoomPackages: React.FC = () => {
         <a
           href="tel:+16154034538"
           onClick={() => trackEvent('room_packages_call_click')}
-          className="inline-flex items-center gap-1 text-blue-700 underline font-medium"
+          className="inline-flex items-center gap-1 text-brand-navy-deep hover:text-brand-gold-dark underline font-medium"
         >
           <Phone size={12} /> Call for a package quote
         </a>
