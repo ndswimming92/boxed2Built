@@ -43,13 +43,13 @@ const YouTubeChannelCTA: React.FC = () => {
   };
 
   return (
-    <section className="py-16 bg-linear-to-br from-blue-50 via-white to-blue-50 border-t border-gray-200">
+    <section className="py-16 bg-gray-50 border-t border-gray-200">
       <div className="container mx-auto px-4">
-        <div className="max-w-5xl mx-auto bg-white rounded-2xl shadow-lg border border-blue-100 overflow-hidden">
+        <div className="max-w-5xl mx-auto bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden">
           <div className="grid md:grid-cols-5">
             {/* Pitch */}
             <div className="md:col-span-3 p-8 md:p-10">
-              <div className="inline-flex items-center gap-2 bg-red-50 text-red-700 text-xs font-bold uppercase tracking-wide px-3 py-1 rounded-full mb-4">
+              <div className="inline-flex items-center gap-2 bg-brand-gold-light text-brand-gold-dark text-xs font-bold uppercase tracking-wide px-3 py-1 rounded-full mb-4">
                 <Play size={14} className="fill-current" aria-hidden="true" />
                 Watch more on YouTube
               </div>
@@ -79,14 +79,14 @@ const YouTubeChannelCTA: React.FC = () => {
             </div>
 
             {/* What you'll find */}
-            <div className="md:col-span-2 bg-blue-50 p-8 md:p-10 border-t md:border-t-0 md:border-l border-blue-100">
-              <p className="text-sm font-semibold text-blue-800 uppercase tracking-wide mb-5">
+            <div className="md:col-span-2 bg-brand-gold-light p-8 md:p-10 border-t md:border-t-0 md:border-l border-gray-200">
+              <p className="text-sm font-semibold text-brand-navy-deep uppercase tracking-wide mb-5">
                 What you'll find
               </p>
               <ul className="space-y-4">
                 {HIGHLIGHTS.map(({ icon: Icon, title, text }) => (
                   <li key={title} className="flex items-start gap-3">
-                    <span className="shrink-0 w-9 h-9 rounded-lg bg-white text-blue-700 flex items-center justify-center shadow-sm">
+                    <span className="shrink-0 w-9 h-9 rounded-lg bg-white text-brand-gold-dark flex items-center justify-center shadow-sm">
                       <Icon size={18} aria-hidden="true" />
                     </span>
                     <span>
@@ -100,8 +100,8 @@ const YouTubeChannelCTA: React.FC = () => {
           </div>
 
           {/* Customer quote */}
-          <figure className="border-t border-blue-100 bg-white px-8 md:px-10 py-6 flex items-start gap-4">
-            <Quote size={28} className="text-blue-300 shrink-0" aria-hidden="true" />
+          <figure className="border-t border-gray-200 bg-white px-8 md:px-10 py-6 flex items-start gap-4">
+            <Quote size={28} className="text-brand-gold shrink-0" aria-hidden="true" />
             <div>
               <blockquote className="text-gray-700 italic">
                 &ldquo;Enjoyed having Nick in my home. Put two pieces of furniture together in 2 hours on a Friday night.&rdquo;
