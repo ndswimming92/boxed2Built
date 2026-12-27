@@ -2,7 +2,19 @@ import { useEffect } from 'react';
 import { LOCAL_SEO_CONTENT } from '../../constants/localSEO';
 import { LEGAL_NAME, DBA_NAME } from '../../constants/legalEntity';
 
-const TermsOfService = () => {
+/* The page and its effective dates, shown centered in the page hero on
+   /terms-of-service and at the top of the policy in the modal. */
+export const TermsOfServiceTitle = ({ centered = false }: { centered?: boolean }) => (
+  <>
+    <h1 className={centered ? 'text-3xl sm:text-4xl font-bold text-gray-900 mb-3' : 'text-3xl font-bold mb-2'}>
+      Terms of Service - Boxed2Built Furniture Assembly
+    </h1>
+    <p className="text-sm text-gray-500 mb-1">Effective Date: March 3, 2026</p>
+    <p className="text-sm text-gray-500">Last Updated: October 24, 2026</p>
+  </>
+);
+
+const TermsOfService = ({ showTitle = true }: { showTitle?: boolean }) => {
   useEffect(() => {
     document.title = LOCAL_SEO_CONTENT.termsOfService.title;
 
@@ -14,9 +26,11 @@ const TermsOfService = () => {
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-12">
-      <h1 className="text-3xl font-bold mb-2">Terms of Service - Boxed2Built Furniture Assembly</h1>
-      <p className="text-sm text-gray-500 mb-1">Effective Date: March 3, 2026</p>
-      <p className="text-sm text-gray-500 mb-8">Last Updated: October 24, 2026</p>
+      {showTitle && (
+        <div className="mb-8">
+          <TermsOfServiceTitle />
+        </div>
+      )}
 
       <section className="mb-8">
         <h2 className="text-xl font-semibold mb-2">1. Acceptance of Terms</h2>

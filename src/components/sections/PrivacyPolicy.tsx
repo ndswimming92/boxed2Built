@@ -4,7 +4,19 @@ import { LEGAL_NAME, DBA_NAME } from '../../constants/legalEntity';
 import { useBusinessDataWithFallback } from '../../hooks/useBusinessData';
 import { formatPhoneForDisplay } from '../../services/communicationService';
 
-const PrivacyPolicy = () => {
+/* The page and its effective dates, shown centered in the page hero on
+   /privacy-policy and at the top of the policy in the modal. */
+export const PrivacyPolicyTitle = ({ centered = false }: { centered?: boolean }) => (
+  <>
+    <h1 className={centered ? 'text-3xl sm:text-4xl font-bold text-gray-900 mb-3' : 'text-3xl font-bold mb-2'}>
+      Privacy Policy - Boxed2Built Furniture Assembly
+    </h1>
+    <p className="text-sm text-gray-500 mb-1">Effective Date: March 3, 2026</p>
+    <p className="text-sm text-gray-500">Last Updated: October 24, 2026</p>
+  </>
+);
+
+const PrivacyPolicy = ({ showTitle = true }: { showTitle?: boolean }) => {
   const { data: businessData } = useBusinessDataWithFallback();
   const phoneRaw = businessData?.info?.phone || "+16154034538";
   const phoneDisplay = formatPhoneForDisplay(phoneRaw.replace(/^\+1/, ""));
@@ -19,9 +31,11 @@ const PrivacyPolicy = () => {
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-12">
-      <h1 className="text-3xl font-bold mb-2">Privacy Policy - Boxed2Built Furniture Assembly</h1>
-      <p className="text-sm text-gray-500 mb-1">Effective Date: March 3, 2026</p>
-      <p className="text-sm text-gray-500 mb-8">Last Updated: October 24, 2026</p>
+      {showTitle && (
+        <div className="mb-8">
+          <PrivacyPolicyTitle />
+        </div>
+      )}
 
       <p className="mb-8">
         This Privacy Policy is provided by {LEGAL_NAME}, doing business as {DBA_NAME} ("{DBA_NAME}," "we," "us," or "our").

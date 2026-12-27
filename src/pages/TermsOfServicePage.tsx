@@ -2,7 +2,7 @@ import { Head } from 'vite-react-ssg';
 import React from 'react';
 import Header from '../components/layout/Header';
 import Footer from '../components/layout/Footer';
-import TermsOfService from '../components/sections/TermsOfService';
+import TermsOfService, { TermsOfServiceTitle } from '../components/sections/TermsOfService';
 import Breadcrumbs from '../components/ui/Breadcrumbs';
 import { LOCAL_SEO_CONTENT } from '../constants/localSEO';
 
@@ -22,19 +22,21 @@ const TermsOfServicePage: React.FC = () => {
       </Head>
       <Header />
       <main className="pt-10 xl:pt-20">
-        <section className="pt-12 pb-6 bg-linear-to-br from-blue-50 to-gray-100">
+        <section className="py-12 bg-linear-to-br from-blue-50 to-gray-100">
           <div className="container mx-auto px-4">
-            <div className="max-w-4xl mx-auto">
+            <div className="max-w-4xl mx-auto text-center">
               <Breadcrumbs
                 items={[
                   { label: 'Home', href: '/' },
                   { label: 'Terms of Service', href: '/terms-of-service', current: true },
                 ]}
+                className="mb-6"
               />
+              <TermsOfServiceTitle centered />
             </div>
           </div>
         </section>
-        <TermsOfService />
+        <TermsOfService showTitle={false} />
         <section className="py-8 bg-gray-50 border-t border-gray-200">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto text-center">
