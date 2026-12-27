@@ -59,7 +59,7 @@ export default function ReferralProgram() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link
               to="/contact"
-              className="inline-flex items-center gap-2 bg-white text-blue-800 font-bold px-8 py-4 rounded-xl hover:bg-blue-50 transition-all duration-200 shadow-lg hover:shadow-xl hover:-translate-y-0.5 text-base"
+              className="inline-flex items-center gap-2 bg-brand-gold-cta text-brand-navy-deep font-bold px-8 py-4 rounded-xl hover:bg-brand-gold-cta-hover transition-all duration-200 shadow-lg hover:shadow-xl hover:-translate-y-0.5 text-base"
             >
               Get a Free Quote
               <ArrowRight className="w-5 h-5" />
