@@ -170,9 +170,7 @@ const NewsCard: React.FC<{ item: NewsItem }> = ({ item }) => {
       )}
       <div className={`flex flex-wrap items-center gap-x-3 gap-y-2 mb-3 ${isNew ? 'pl-10' : ''}`}>
         <span
-          className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${
-            item.topic === 'deals' ? 'bg-emerald-50 text-emerald-800' : 'bg-blue-50 text-blue-800'
-          }`}
+          className="inline-flex items-center rounded-full bg-brand-gold-light px-3 py-1 text-xs font-semibold text-brand-gold-dark"
         >
           {NEWS_TOPIC_LABELS[item.topic] ?? 'News'}
         </span>
@@ -193,7 +191,7 @@ const NewsCard: React.FC<{ item: NewsItem }> = ({ item }) => {
           </time>
         )}
         {endsOn && (
-          <span className="text-sm font-medium text-emerald-800">Ends {endsOn}</span>
+          <span className="text-sm font-semibold text-brand-navy">Ends {endsOn}</span>
         )}
       </div>
 
@@ -240,7 +238,7 @@ const NewsCard: React.FC<{ item: NewsItem }> = ({ item }) => {
               action_value: sourceUrl,
             })
           }
-          className="inline-flex items-center gap-1.5 text-blue-700 hover:text-blue-800 font-medium underline underline-offset-2"
+          className="inline-flex items-center gap-1.5 text-brand-navy hover:text-brand-navy-dark font-medium underline underline-offset-2"
         >
           Read at {item.source_name}
           <ExternalLink size={16} aria-hidden="true" />
@@ -591,7 +589,7 @@ const NewsPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => handleSaleFiltersChange(NO_SALES_FILTERS)}
-                        className="mt-3 mr-4 text-blue-700 hover:text-blue-800 font-medium underline"
+                        className="mt-3 mr-4 text-brand-navy hover:text-brand-navy-dark font-medium underline"
                       >
                         Clear filters
                       </button>
@@ -600,7 +598,7 @@ const NewsPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => handleTopicChange('all')}
-                        className="mt-3 text-blue-700 hover:text-blue-800 font-medium underline"
+                        className="mt-3 text-brand-navy hover:text-brand-navy-dark font-medium underline"
                       >
                         Show all news
                       </button>
@@ -644,7 +642,7 @@ const NewsPage: React.FC = () => {
                           type="button"
                           onClick={handleLoadMore}
                           disabled={loadingMore}
-                          className="rounded-lg border-2 border-blue-700 px-6 py-2.5 font-medium text-blue-700 hover:bg-blue-50 transition-colors disabled:border-gray-400 disabled:text-gray-500 disabled:cursor-not-allowed"
+                          className="rounded-lg border-2 border-brand-navy px-6 py-2.5 font-medium text-brand-navy hover:border-brand-navy-dark hover:text-brand-navy-dark hover:bg-gray-50 transition-colors disabled:border-gray-400 disabled:text-gray-500 disabled:cursor-not-allowed"
                         >
                           {loadingMore ? 'Loading...' : 'Load more'}
                         </button>
@@ -694,7 +692,7 @@ const NewsPage: React.FC = () => {
                     <p className="text-gray-900 font-semibold text-sm">Furniture Assembly Service</p>
                     <p className="text-gray-500 text-xs mt-0.5">IKEA, Wayfair, Amazon &amp; all brands</p>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-blue-600 group-hover:translate-x-1 transition-transform shrink-0 ml-3" />
+                  <ArrowRight className="w-4 h-4 text-brand-navy group-hover:translate-x-1 transition-transform shrink-0 ml-3" />
                 </a>
                 <a
                   href="/faq"
@@ -711,7 +709,7 @@ const NewsPage: React.FC = () => {
                     <p className="text-gray-900 font-semibold text-sm">Furniture Assembly FAQ</p>
                     <p className="text-gray-500 text-xs mt-0.5">Pricing, scheduling &amp; what to expect</p>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-blue-600 group-hover:translate-x-1 transition-transform shrink-0 ml-3" />
+                  <ArrowRight className="w-4 h-4 text-brand-navy group-hover:translate-x-1 transition-transform shrink-0 ml-3" />
                 </a>
               </div>
 
