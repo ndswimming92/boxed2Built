@@ -514,8 +514,8 @@ const NewsPage: React.FC = () => {
                 className="mb-4"
               />
 
-              <p className="inline-flex items-center gap-2 rounded-full bg-emerald-100 px-3 py-1 text-sm font-semibold text-emerald-900 mb-3">
-                <span className="h-2 w-2 rounded-full bg-emerald-600" aria-hidden="true" />
+              <p className="inline-flex items-center gap-2 rounded-full bg-brand-gold-light px-3 py-1 text-sm font-semibold text-brand-gold-dark mb-3">
+                <span className="h-2 w-2 rounded-full bg-brand-gold-cta" aria-hidden="true" />
                 Updated daily
               </p>
               <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-3">{h1}</h1>
