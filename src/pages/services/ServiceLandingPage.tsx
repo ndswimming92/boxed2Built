@@ -1,7 +1,16 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Head } from 'vite-react-ssg';
-import { ArrowRight, CheckCircle2, Sparkles } from 'lucide-react';
+import {
+  ArrowRight,
+  CalendarCheck,
+  CheckCircle2,
+  Clock,
+  MapPin,
+  PackageCheck,
+  ShieldCheck,
+  Wrench,
+} from 'lucide-react';
 import EnhancedLocalBusinessSchema from '../../components/seo/EnhancedLocalBusinessSchema';
 import FAQSchema from '../../components/seo/FAQSchema';
 import BreadcrumbSchema from '../../components/seo/BreadcrumbSchema';
@@ -24,6 +33,10 @@ import {
 } from '../../constants/serviceLocations';
 import { usePageH1, usePageH2s } from '../../hooks/usePageHeadings';
 import { landingPageH2s } from '../../constants/pageH2s';
+
+// One distinct icon per card, picked by position, so a row of cards doesn't
+// repeat the same mark.
+const HIGHLIGHT_ICONS = [ShieldCheck, Wrench, Clock, MapPin, PackageCheck, CalendarCheck];
 
 interface ServiceLandingPageProps {
   content: ServiceLandingContent;
@@ -156,15 +169,18 @@ const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({ content }) => {
             <div className="max-w-6xl mx-auto">
               <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-12 text-center">{h2.benefits}</h2>
               <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-                {content.highlights.map((highlight, index) => (
-                  <div key={index} className="text-center">
-                    <div className="inline-flex items-center justify-center w-16 h-16 bg-brand-navy-deep rounded-full mb-4">
-                      <Sparkles className="w-8 h-8 text-brand-gold-cta" />
+                {content.highlights.map((highlight, index) => {
+                  const HighlightIcon = HIGHLIGHT_ICONS[index % HIGHLIGHT_ICONS.length];
+                  return (
+                    <div key={index} className="text-center">
+                      <div className="inline-flex items-center justify-center w-16 h-16 bg-brand-navy-deep rounded-full mb-4">
+                        <HighlightIcon className="w-8 h-8 text-brand-gold-cta" />
+                      </div>
+                      <h3 className="text-xl font-semibold text-gray-900 mb-2">{highlight.title}</h3>
+                      <p className="text-gray-600 leading-relaxed">{highlight.description}</p>
                     </div>
-                    <h3 className="text-xl font-semibold text-gray-900 mb-2">{highlight.title}</h3>
-                    <p className="text-gray-600 leading-relaxed">{highlight.description}</p>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           </div>
