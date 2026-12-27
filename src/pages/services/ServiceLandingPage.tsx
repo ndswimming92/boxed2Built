@@ -281,13 +281,14 @@ const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({ content }) => {
             <div className="max-w-4xl mx-auto">
               <h2 className="text-3xl md:text-4xl font-bold mb-6 text-center">{h2.showcase}</h2>
               <p className="text-lg text-center text-blue-100 mb-12">{content.showcase.intro}</p>
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 text-center">
+              <ul className="flex flex-wrap justify-center gap-x-6 gap-y-3">
                 {content.showcase.items.map((item, index) => (
-                  <div key={index} className="bg-white/10 border border-white/30 rounded-lg p-4 font-semibold text-sm">
+                  <li key={index} className="flex items-center text-lg font-medium text-blue-50">
+                    <span className="mr-2 text-brand-gold-cta" aria-hidden="true">•</span>
                     {item}
-                  </div>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
           </div>
         </section>
