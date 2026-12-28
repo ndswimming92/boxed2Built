@@ -93,11 +93,11 @@ const FAQPage: React.FC = () => {
 
 <p className="text-lg sm:text-xl text-left sm:text-center text-gray-600 mb-8">
   Find answers to common questions about our{' '}
-  <a href="/services/furniture-assembly" className="text-blue-700 hover:text-blue-800 underline font-medium">
+  <a href="/services/furniture-assembly" className="text-brand-navy hover:text-brand-navy-dark underline font-medium">
     professional furniture assembly
   </a>
   ,{' '}
-  <a href="/services/tv-mounting" className="text-blue-700 hover:text-blue-800 underline font-medium">
+  <a href="/services/tv-mounting" className="text-brand-navy hover:text-brand-navy-dark underline font-medium">
     TV mounting
   </a>
   , and handyman services in Spring Hill, TN.
@@ -270,7 +270,7 @@ const FAQPage: React.FC = () => {
                 <div className="flex flex-wrap justify-center gap-4">
                   <a
                     href="/services/furniture-assembly"
-                    className="text-blue-600 hover:text-blue-800 font-medium underline"
+                    className="text-brand-navy hover:text-brand-navy-dark font-medium underline"
                     onClick={() => trackEvent('link_click', 'faq_page', {
                       event_category: 'navigation',
                       event_label: 'faq_to_furniture_assembly',
@@ -282,7 +282,7 @@ const FAQPage: React.FC = () => {
                   <span className="text-gray-400">•</span>
                   <a
                     href="/services/tv-mounting"
-                    className="text-blue-600 hover:text-blue-800 font-medium underline"
+                    className="text-brand-navy hover:text-brand-navy-dark font-medium underline"
                     onClick={() => trackEvent('link_click', 'faq_page', {
                       event_category: 'navigation',
                       event_label: 'faq_to_tv_mounting',
@@ -294,7 +294,7 @@ const FAQPage: React.FC = () => {
                   <span className="text-gray-400">•</span>
                   <a
                     href="/services"
-                    className="text-blue-600 hover:text-blue-800 font-medium underline"
+                    className="text-brand-navy hover:text-brand-navy-dark font-medium underline"
                     onClick={() => trackEvent('link_click', 'faq_page', {
                       event_category: 'navigation',
                       event_label: 'faq_to_services',
@@ -306,7 +306,7 @@ const FAQPage: React.FC = () => {
                   <span className="text-gray-400">•</span>
                   <a
                     href="/gallery"
-                    className="text-blue-600 hover:text-blue-800 font-medium underline"
+                    className="text-brand-navy hover:text-brand-navy-dark font-medium underline"
                     onClick={() => trackEvent('link_click', 'faq_page', {
                       event_category: 'navigation',
                       event_label: 'faq_to_gallery',
@@ -318,7 +318,7 @@ const FAQPage: React.FC = () => {
                   <span className="text-gray-400">•</span>
                   <a
                     href="/about"
-                    className="text-blue-600 hover:text-blue-800 font-medium underline"
+                    className="text-brand-navy hover:text-brand-navy-dark font-medium underline"
                     onClick={() => trackEvent('link_click', 'faq_page', {
                       event_category: 'navigation',
                       event_label: 'faq_to_about',
@@ -330,7 +330,7 @@ const FAQPage: React.FC = () => {
                   <span className="text-gray-400">•</span>
                   <a
                     href="/contact"
-                    className="text-blue-600 hover:text-blue-800 font-medium underline"
+                    className="text-brand-navy hover:text-brand-navy-dark font-medium underline"
                     onClick={() => trackEvent('link_click', 'faq_page', {
                       event_category: 'navigation',
                       event_label: 'faq_to_contact',

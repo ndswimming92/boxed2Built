@@ -107,7 +107,7 @@ const HomePage: React.FC = () => {
               </p>
 
               <div className="text-center mt-6">
-                <a href="/faq#build-day-process" className="text-blue-700 hover:text-blue-800 underline font-medium text-base">
+                <a href="/faq#build-day-process" className="text-brand-navy hover:text-brand-navy-dark underline font-medium text-base">
                   Learn about our assembly process and what to expect on build day →
                 </a>
               </div>

@@ -106,8 +106,8 @@ const TermsOfService = ({ showTitle = true }: { showTitle?: boolean }) => {
 
           <p className="text-sm text-gray-600">
             For more information about Stripe's payment processing terms, please review{' '}
-            <a href="https://stripe.com/legal/ssa" target="_blank" rel="noopener noreferrer" className="text-blue-700 hover:text-blue-800 underline">Stripe's Terms of Service</a> and{' '}
-            <a href="https://stripe.com/privacy" target="_blank" rel="noopener noreferrer" className="text-blue-700 hover:text-blue-800 underline">Privacy Policy</a>.
+            <a href="https://stripe.com/legal/ssa" target="_blank" rel="noopener noreferrer" className="text-brand-navy hover:text-brand-navy-dark underline">Stripe's Terms of Service</a> and{' '}
+            <a href="https://stripe.com/privacy" target="_blank" rel="noopener noreferrer" className="text-brand-navy hover:text-brand-navy-dark underline">Privacy Policy</a>.
           </p>
         </div>
       </section>
@@ -165,9 +165,9 @@ const TermsOfService = ({ showTitle = true }: { showTitle?: boolean }) => {
           <li><strong>How to join:</strong> Check the text message consent box on our service request form. Consent is not a condition of purchase.</li>
           <li><strong>Frequency and cost:</strong> Message frequency varies. Message and data rates may apply.</li>
           <li><strong>Opt out:</strong> Reply STOP at any time to cancel. You will receive one confirmation text, then no further messages.</li>
-          <li><strong>Help:</strong> Reply HELP for help, or call <a href="tel:+16154034538" className="text-blue-700 hover:text-blue-800 underline">(615) 403-4538</a> or email <a href="mailto:nicholas.davidson@boxed2built.com" className="text-blue-700 hover:text-blue-800 underline">nicholas.davidson@boxed2built.com</a>.</li>
+          <li><strong>Help:</strong> Reply HELP for help, or call <a href="tel:+16154034538" className="text-brand-navy hover:text-brand-navy-dark underline">(615) 403-4538</a> or email <a href="mailto:nicholas.davidson@boxed2built.com" className="text-brand-navy hover:text-brand-navy-dark underline">nicholas.davidson@boxed2built.com</a>.</li>
           <li><strong>Carriers:</strong> Carriers are not liable for delayed or undelivered messages.</li>
-          <li><strong>Privacy:</strong> See our <a href="/privacy-policy" className="text-blue-700 hover:text-blue-800 underline">Privacy Policy</a>. We do not share mobile information with third parties or affiliates for marketing or promotional purposes.</li>
+          <li><strong>Privacy:</strong> See our <a href="/privacy-policy" className="text-brand-navy hover:text-brand-navy-dark underline">Privacy Policy</a>. We do not share mobile information with third parties or affiliates for marketing or promotional purposes.</li>
         </ul>
       </section>
 
@@ -208,14 +208,14 @@ const TermsOfService = ({ showTitle = true }: { showTitle?: boolean }) => {
         <h2 className="text-xl font-semibold mb-2">12. Contact Boxed2Built</h2>
         <p className="mb-4">If you have questions about these Terms or our furniture assembly services in Spring Hill, TN, contact us at:</p>
         <ul className="list-none pl-0 mt-2 space-y-1">
-          <li>Email: <a href="mailto:nicholas.davidson@boxed2built.com" className="text-blue-700 hover:text-blue-800 underline">nicholas.davidson@boxed2built.com</a></li>
-          <li>Phone: <a href="tel:+16154034538" className="text-blue-700 hover:text-blue-800 underline">(615) 403-4538</a></li>
+          <li>Email: <a href="mailto:nicholas.davidson@boxed2built.com" className="text-brand-navy hover:text-brand-navy-dark underline">nicholas.davidson@boxed2built.com</a></li>
+          <li>Phone: <a href="tel:+16154034538" className="text-brand-navy hover:text-brand-navy-dark underline">(615) 403-4538</a></li>
           <li>Service Area: Spring Hill, Columbia, Franklin, Thompson's Station, Brentwood, TN</li>
           <li>Services: IKEA Assembly, Target Furniture Assembly, Walmart Furniture Assembly, Professional Furniture Assembly</li>
         </ul>
         <p className="mt-4 text-sm text-gray-600">
           For payment processing questions or disputes, please contact Stripe customer support directly at{' '}
-          <a href="https://stripe.com/contact" target="_blank" rel="noopener noreferrer" className="text-blue-700 hover:text-blue-800 underline">stripe.com/contact</a>.
+          <a href="https://stripe.com/contact" target="_blank" rel="noopener noreferrer" className="text-brand-navy hover:text-brand-navy-dark underline">stripe.com/contact</a>.
         </p>
       </section>
     </div>

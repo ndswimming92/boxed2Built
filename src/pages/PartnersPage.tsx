@@ -186,7 +186,7 @@ const PartnersPage: React.FC = () => {
                   <h3 className="font-semibold mb-2">Closing gift customers actually use</h3>
                   <p className="text-sm text-gray-600">
                     Professional{' '}
-                    <a href="/services/furniture-assembly" className="text-blue-700 hover:text-blue-800 underline font-medium">
+                    <a href="/services/furniture-assembly" className="text-brand-navy hover:text-brand-navy-dark underline font-medium">
                       furniture assembly
                     </a>{' '}
                     your buyers will appreciate on day one.
@@ -201,7 +201,7 @@ const PartnersPage: React.FC = () => {
                   <p className="text-sm text-gray-600">
                     We coordinate directly with closing timelines and buyer schedules.
                     See our{' '}
-                    <a href="/gallery" className="text-blue-700 hover:text-blue-800 underline font-medium">
+                    <a href="/gallery" className="text-brand-navy hover:text-brand-navy-dark underline font-medium">
                       completed projects
                     </a>{' '}
                     for real examples.
@@ -216,7 +216,7 @@ const PartnersPage: React.FC = () => {
                   <p className="text-sm text-gray-600">
                     Track referrals and provide added value with personalized codes.
                     View our{' '}
-                    <a href="/services" className="text-blue-700 hover:text-blue-800 underline font-medium">
+                    <a href="/services" className="text-brand-navy hover:text-brand-navy-dark underline font-medium">
                       services &amp; pricing
                     </a>{' '}
                     to share with clients.
@@ -254,7 +254,7 @@ const PartnersPage: React.FC = () => {
                   <h3 className="font-semibold mb-2">A whole unit furnished in one visit</h3>
                   <p className="text-sm text-gray-600">
                     Beds, dressers, desks and shelving assembled and placed room by room. See our{' '}
-                    <a href="/gallery" className="text-blue-700 hover:text-blue-800 underline font-medium">
+                    <a href="/gallery" className="text-brand-navy hover:text-brand-navy-dark underline font-medium">
                       completed projects
                     </a>{' '}
                     for real examples.
@@ -278,7 +278,7 @@ const PartnersPage: React.FC = () => {
                   <h3 className="font-semibold mb-2">Simple per-room pricing</h3>
                   <p className="text-sm text-gray-600">
                     {hostRoomPriceLabel()} See our{' '}
-                    <a href="/services" className="text-blue-700 hover:text-blue-800 underline font-medium">
+                    <a href="/services" className="text-brand-navy hover:text-brand-navy-dark underline font-medium">
                       services &amp; pricing
                     </a>{' '}
                     for per-item rates.
