@@ -1,5 +1,6 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2.49.1';
+import { fetchPrimaryAccount, type GoogleAccount } from '../_shared/googleBusiness.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -16,11 +17,6 @@ interface GoogleTokenResponse {
   expires_in: number;
   scope: string;
   token_type: string;
-}
-
-interface GoogleAccount {
-  name: string;
-  accountName?: string;
 }
 
 function redirect(params: Record<string, string>): Response {
@@ -48,16 +44,6 @@ async function exchangeCodeForTokens(code: string, redirectUri: string): Promise
     throw new Error(body?.error_description || body?.error || 'Failed to exchange code for tokens');
   }
   return body as GoogleTokenResponse;
-}
-
-async function fetchPrimaryAccount(accessToken: string): Promise<GoogleAccount | null> {
-  const res = await fetch('https://mybusinessaccountmanagement.googleapis.com/v1/accounts', {
-    headers: { Authorization: `Bearer ${accessToken}` },
-  });
-  if (!res.ok) return null;
-  const body = await res.json().catch(() => ({}));
-  const accounts = (body?.accounts ?? []) as GoogleAccount[];
-  return accounts[0] ?? null;
 }
 
 Deno.serve(async (req) => {
@@ -106,12 +92,9 @@ Deno.serve(async (req) => {
     let account: GoogleAccount | null = null;
     let syncError: string | null = null;
     try {
-      account = await fetchPrimaryAccount(tokens.access_token);
-      if (!account) {
-        syncError = 'Connected, but no Business Profile account was returned yet. This usually means Google Business Profile API access is still pending approval.';
-      }
+      ({ account, error: syncError } = await fetchPrimaryAccount(tokens.access_token));
     } catch {
-      syncError = 'Connected, but could not load account details yet — Google Business Profile API access may still be pending approval.';
+      syncError = 'Connected, but could not reach Google to load account details. Press "Check again".';
     }
 
     const tokenExpiresAt = new Date(Date.now() + tokens.expires_in * 1000).toISOString();

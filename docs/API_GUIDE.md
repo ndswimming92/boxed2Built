@@ -207,8 +207,9 @@ Both providers follow the same shape:
 
 Google Business Profile best-effort fetches the account name to label the
 connection; if Basic API Access hasn't been approved yet, this fails
-harmlessly and the connection shows `connected` with a `sync_error` noting
-that account details are pending. `sync-google-business-profile` retries that
+harmlessly and the connection shows `connected` with a `sync_error` giving
+Google's reason: an API that is not enabled, a project not yet approved (quota
+0), or a Google login with no Business Profile. `sync-google-business-profile` retries that
 lookup whenever `account_identifier` is still null, so the connection heals
 itself once approval clears — either on the next Business Info/Hours save, or
 on demand via **Check again** on the Connections page. That button posts
