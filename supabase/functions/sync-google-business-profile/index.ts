@@ -1,5 +1,6 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2.49.1';
+import { describeGoogleError, fetchPrimaryAccount } from '../_shared/googleBusiness.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -32,11 +33,6 @@ interface GoogleTokens {
   token_type: string;
   expires_at?: string;
   obtained_at: string;
-}
-
-interface GoogleAccount {
-  name: string;
-  accountName?: string;
 }
 
 interface BusinessInfo {
@@ -89,16 +85,6 @@ async function refreshAccessToken(refreshToken: string): Promise<{ access_token:
     throw new Error(body?.error_description || body?.error || 'Failed to refresh the Google access token');
   }
   return body;
-}
-
-async function fetchPrimaryAccount(accessToken: string): Promise<GoogleAccount | null> {
-  const res = await fetch('https://mybusinessaccountmanagement.googleapis.com/v1/accounts', {
-    headers: { Authorization: `Bearer ${accessToken}` },
-  });
-  if (!res.ok) return null;
-  const body = await res.json().catch(() => ({}));
-  const accounts = (body?.accounts ?? []) as GoogleAccount[];
-  return accounts[0] ?? null;
 }
 
 Deno.serve(async (req) => {
@@ -194,11 +180,10 @@ Deno.serve(async (req) => {
         // Access approval is still pending, leaving account_identifier null.
         // Retry it here so the connection heals itself once approval lands,
         // instead of needing a disconnect/reconnect round trip.
-        const account = await fetchPrimaryAccount(accessToken);
+        const { account, error: accountErr } = await fetchPrimaryAccount(accessToken);
         if (!account) {
-          const msg = 'No Google Business Profile account is available yet. This usually means Google Business Profile API access is still pending approval.';
-          await markSyncResult(msg);
-          return json({ error: msg }, 409);
+          await markSyncResult(accountErr);
+          return json({ error: accountErr }, 409);
         }
         accountName = account.name;
         accountLabel = account.accountName ?? null;
@@ -212,7 +197,7 @@ Deno.serve(async (req) => {
         { headers: { Authorization: `Bearer ${accessToken}` } },
       );
       if (!listRes.ok) {
-        const msg = 'Could not look up your Google Business Profile location. This usually means Google Business Profile API access is still pending approval.';
+        const msg = describeGoogleError(listRes.status, await listRes.json().catch(() => ({})));
         await markSyncResult(msg);
         return json({ error: msg }, listRes.status);
       }

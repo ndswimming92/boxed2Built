@@ -1,0 +1,62 @@
+/*
+ * Looking up the Business Profile account, and saying in plain words why Google
+ * refused. Kept free of Deno and npm imports so the unit tests can load it.
+ */
+
+const ACCOUNTS_URL = 'https://mybusinessaccountmanagement.googleapis.com/v1/accounts';
+
+export interface GoogleAccount {
+  name: string;
+  accountName?: string;
+}
+
+export type AccountLookup =
+  | { account: GoogleAccount; error: null }
+  | { account: null; error: string };
+
+interface GoogleErrorBody {
+  error?: {
+    message?: string;
+    status?: string;
+    details?: { reason?: string; metadata?: Record<string, string> }[];
+  };
+}
+
+/** Turns a refused Business Profile API call into the step that fixes it. */
+export function describeGoogleError(status: number, body: unknown): string {
+  const error = (body as GoogleErrorBody | null)?.error;
+  const details = Array.isArray(error?.details) ? error.details : [];
+  const info = details.find((detail) => detail?.reason);
+  const reason = info?.reason;
+  const metadata = info?.metadata ?? {};
+  const projectNumber = metadata.consumer?.match(/^projects\/(\d+)$/)?.[1];
+  const project = projectNumber ? ` (project number ${projectNumber})` : '';
+
+  if (reason === 'SERVICE_DISABLED') {
+    const service = metadata.serviceTitle || metadata.service || 'a Business Profile API';
+    return `Google says ${service} is turned off in your Google Cloud project${project}. Enable it there, wait a few minutes, then check again.`;
+  }
+  if (reason === 'ACCESS_TOKEN_SCOPE_INSUFFICIENT') {
+    return 'Business Profile permission was not granted during Google sign-in. Disconnect, connect again, and allow every permission.';
+  }
+  if (status === 429 && metadata.quota_limit_value === '0') {
+    return `Google has not approved your Google Cloud project${project} for the Business Profile API: its quota is 0. Submit Google's "Application for Basic API Access" form, or follow up on it if you already have.`;
+  }
+  const said = error?.message ? `: ${error.message}` : '.';
+  return `Google refused the Business Profile request (${[status, error?.status].filter(Boolean).join(' ')})${said}`;
+}
+
+export async function fetchPrimaryAccount(
+  accessToken: string,
+  fetcher: typeof fetch = fetch,
+): Promise<AccountLookup> {
+  const res = await fetcher(ACCOUNTS_URL, { headers: { Authorization: `Bearer ${accessToken}` } });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) return { account: null, error: describeGoogleError(res.status, body) };
+  const account = (body?.accounts as GoogleAccount[] | undefined)?.[0];
+  if (account) return { account, error: null };
+  return {
+    account: null,
+    error: 'Google answered, but the Google login you connected has no Business Profile. Disconnect, then connect with the login that manages your profile.',
+  };
+}
