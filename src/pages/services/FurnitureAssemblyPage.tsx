@@ -286,7 +286,7 @@ const FurnitureAssemblyPage: React.FC = () => {
               <p className="text-xl text-center mb-12">
                 We have experience assembling furniture from all major retailers and brands. If it comes in a box with instructions, we can build it!
               </p>
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 text-center">
+              <ul className="flex flex-wrap justify-center gap-x-6 gap-y-3">
                 {[
                   'IKEA',
                   'Wayfair',
@@ -305,11 +305,12 @@ const FurnitureAssemblyPage: React.FC = () => {
                   'Article',
                   'And Many More'
                 ].map((brand, index) => (
-                  <div key={index} className="bg-white/10 border border-white/30 rounded-lg p-4 font-semibold">
+                  <li key={index} className="flex items-center text-lg font-medium text-blue-50">
+                    <span className="mr-2 text-brand-gold-cta" aria-hidden="true">•</span>
                     {brand}
-                  </div>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
           </div>
         </section>
