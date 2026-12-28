@@ -104,7 +104,7 @@ const PrivacyPolicy = ({ showTitle = true }: { showTitle?: boolean }) => {
         </ul>
         <p className="mt-4 text-sm text-gray-600">
           Note: Stripe and Google Analytics have their own privacy policies and data handling practices. We recommend reviewing their privacy policies for more information about how they process data:
-          <br />• Stripe Privacy Policy: <a href="https://stripe.com/privacy" target="_blank" rel="noopener noreferrer" className="text-blue-700 hover:text-blue-800 underline">https://stripe.com/privacy</a>
+          <br />• Stripe Privacy Policy: <a href="https://stripe.com/privacy" target="_blank" rel="noopener noreferrer" className="text-brand-navy hover:text-brand-navy-dark underline">https://stripe.com/privacy</a>
           <br />• Google Analytics privacy policy is available on their website
         </p>
       </section>
@@ -138,8 +138,8 @@ const PrivacyPolicy = ({ showTitle = true }: { showTitle?: boolean }) => {
 
           <p className="text-sm text-gray-600 mb-3">
             For more information about how Stripe handles your payment data, please review{' '}
-            <a href="https://stripe.com/privacy" target="_blank" rel="noopener noreferrer" className="text-blue-700 hover:text-blue-800 underline">Stripe's Privacy Policy</a> and{' '}
-            <a href="https://stripe.com/legal/ssa" target="_blank" rel="noopener noreferrer" className="text-blue-700 hover:text-blue-800 underline">Terms of Service</a>.
+            <a href="https://stripe.com/privacy" target="_blank" rel="noopener noreferrer" className="text-brand-navy hover:text-brand-navy-dark underline">Stripe's Privacy Policy</a> and{' '}
+            <a href="https://stripe.com/legal/ssa" target="_blank" rel="noopener noreferrer" className="text-brand-navy hover:text-brand-navy-dark underline">Terms of Service</a>.
           </p>
         </div>
       </section>
@@ -156,7 +156,7 @@ const PrivacyPolicy = ({ showTitle = true }: { showTitle?: boolean }) => {
           <li>Contact Stripe directly regarding payment data through their customer support</li>
         </ul>
         <p className="mt-4 text-sm text-gray-600">
-          To exercise any of these rights, contact us at <a href="mailto:nicholas.davidson@boxed2built.com" className="text-blue-700 hover:text-blue-800 underline">nicholas.davidson@boxed2built.com</a> or <a href={`tel:${phoneRaw}`} className="text-blue-700 hover:text-blue-800 underline">{phoneDisplay}</a>.
+          To exercise any of these rights, contact us at <a href="mailto:nicholas.davidson@boxed2built.com" className="text-brand-navy hover:text-brand-navy-dark underline">nicholas.davidson@boxed2built.com</a> or <a href={`tel:${phoneRaw}`} className="text-brand-navy hover:text-brand-navy-dark underline">{phoneDisplay}</a>.
         </p>
       </section>
 
@@ -189,7 +189,7 @@ const PrivacyPolicy = ({ showTitle = true }: { showTitle?: boolean }) => {
             </ul>
             <p className="text-sm text-gray-600 mb-3">
               Google Analytics uses cookies to track your activity. You can opt out of Google Analytics by installing the{' '}
-              <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer" className="text-blue-700 hover:text-blue-800 underline">Google Analytics Opt-out Browser Add-on</a>.
+              <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer" className="text-brand-navy hover:text-brand-navy-dark underline">Google Analytics Opt-out Browser Add-on</a>.
             </p>
           </div>
 
@@ -239,12 +239,12 @@ const PrivacyPolicy = ({ showTitle = true }: { showTitle?: boolean }) => {
         <h2 className="text-xl font-semibold mb-2">11. Contact Boxed2Built</h2>
         <p className="mb-4">If you have questions about this privacy policy or our furniture assembly services in Spring Hill, TN, you can contact us at:</p>
         <ul className="list-none pl-0 mt-2 space-y-1">
-          <li>Email: <a href="mailto:nicholas.davidson@boxed2built.com" className="text-blue-700 hover:text-blue-800 underline">nicholas.davidson@boxed2built.com</a></li>
-          <li>Phone: <a href="tel:+16154034538" className="text-blue-700 hover:text-blue-800 underline">(615) 403-4538</a></li>
+          <li>Email: <a href="mailto:nicholas.davidson@boxed2built.com" className="text-brand-navy hover:text-brand-navy-dark underline">nicholas.davidson@boxed2built.com</a></li>
+          <li>Phone: <a href="tel:+16154034538" className="text-brand-navy hover:text-brand-navy-dark underline">(615) 403-4538</a></li>
           <li>Service Area: Spring Hill, Columbia, Franklin, Thompson's Station, Brentwood, TN</li>
         </ul>
         <p className="mt-4 text-sm text-gray-600">
-          For payment-related inquiries, you may also contact Stripe directly through their customer support channels at <a href="https://stripe.com/contact" target="_blank" rel="noopener noreferrer" className="text-blue-700 hover:text-blue-800 underline">stripe.com/contact</a>.
+          For payment-related inquiries, you may also contact Stripe directly through their customer support channels at <a href="https://stripe.com/contact" target="_blank" rel="noopener noreferrer" className="text-brand-navy hover:text-brand-navy-dark underline">stripe.com/contact</a>.
         </p>
       </section>
     </div>

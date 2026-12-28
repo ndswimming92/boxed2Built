@@ -274,7 +274,7 @@ const MediaGallery: React.FC<MediaGalleryProps> = ({
           <p className="text-sm text-gray-500 mb-4">
             Showing {filteredItems.length} {filteredItems.length === 1 ? 'project' : 'projects'}
             {' · '}
-            <button type="button" onClick={clearFilters} className="text-blue-700 hover:text-blue-800 underline">
+            <button type="button" onClick={clearFilters} className="text-brand-navy hover:text-brand-navy-dark underline">
               Clear filters
             </button>
           </p>
@@ -354,7 +354,7 @@ const MediaGallery: React.FC<MediaGalleryProps> = ({
             <h3 className="text-xl font-semibold text-gray-900 mb-2">No projects found</h3>
             <p className="text-gray-600">
               {isFiltered ? (
-                <button type="button" onClick={clearFilters} className="text-blue-700 hover:text-blue-800 underline">
+                <button type="button" onClick={clearFilters} className="text-brand-navy hover:text-brand-navy-dark underline">
                   Clear filters to see all of our work
                 </button>
               ) : (

@@ -44,11 +44,11 @@ const PrivacyPolicyPage: React.FC = () => {
                 Questions about our privacy practices? We're happy to help.
               </p>
               <div className="flex flex-wrap justify-center gap-4 text-sm">
-                <a href="/contact" className="text-blue-700 hover:text-blue-800 font-medium underline">Contact Us</a>
+                <a href="/contact" className="text-brand-navy hover:text-brand-navy-dark font-medium underline">Contact Us</a>
                 <span className="text-gray-400">•</span>
-                <a href="/terms-of-service" className="text-blue-700 hover:text-blue-800 font-medium underline">Terms of Service</a>
+                <a href="/terms-of-service" className="text-brand-navy hover:text-brand-navy-dark font-medium underline">Terms of Service</a>
                 <span className="text-gray-400">•</span>
-                <a href="/services" className="text-blue-700 hover:text-blue-800 font-medium underline">Our Services</a>
+                <a href="/services" className="text-brand-navy hover:text-brand-navy-dark font-medium underline">Our Services</a>
               </div>
             </div>
           </div>

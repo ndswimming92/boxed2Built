@@ -57,7 +57,7 @@ const Hero: React.FC = () => {
               {/* Terms notice */}
               <p className="text-xs text-gray-500 mb-6">
                 By submitting any request, you agree to our{' '}
-                <a href="/terms-of-service" className="text-blue-700 hover:text-blue-800 underline">
+                <a href="/terms-of-service" className="text-brand-navy hover:text-brand-navy-dark underline">
                   Terms of Service
                 </a>
               </p>

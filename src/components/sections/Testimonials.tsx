@@ -241,7 +241,7 @@ const Testimonials: React.FC = () => {
                     href={GOOGLE_REVIEWS_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-blue-700 hover:text-blue-800 underline font-medium text-sm"
+                    className="text-brand-navy hover:text-brand-navy-dark underline font-medium text-sm"
                   >
                     Read more on Google
                   </a>

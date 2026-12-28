@@ -44,13 +44,13 @@ const TermsOfServicePage: React.FC = () => {
                 Ready to book your furniture assembly service?
               </p>
               <div className="flex flex-wrap justify-center gap-4 text-sm">
-                <a href="/contact" className="text-blue-700 hover:text-blue-800 font-medium underline">Get a Free Quote</a>
+                <a href="/contact" className="text-brand-navy hover:text-brand-navy-dark font-medium underline">Get a Free Quote</a>
                 <span className="text-gray-400">•</span>
-                <a href="/services" className="text-blue-700 hover:text-blue-800 font-medium underline">View Our Services</a>
+                <a href="/services" className="text-brand-navy hover:text-brand-navy-dark font-medium underline">View Our Services</a>
                 <span className="text-gray-400">•</span>
-                <a href="/privacy-policy" className="text-blue-700 hover:text-blue-800 font-medium underline">Privacy Policy</a>
+                <a href="/privacy-policy" className="text-brand-navy hover:text-brand-navy-dark font-medium underline">Privacy Policy</a>
                 <span className="text-gray-400">•</span>
-                <a href="/faq" className="text-blue-700 hover:text-blue-800 font-medium underline">FAQ</a>
+                <a href="/faq" className="text-brand-navy hover:text-brand-navy-dark font-medium underline">FAQ</a>
               </div>
             </div>
           </div>

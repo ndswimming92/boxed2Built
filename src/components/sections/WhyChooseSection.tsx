@@ -134,7 +134,7 @@ const WhyChooseSection: React.FC = () => {
                 <span className="text-[15px] font-semibold text-gray-900">5.0 on Google</span>
                 <a
                   href="https://www.google.com/search?q=boxed2built"
-                  className="text-sm font-medium text-blue-700 underline ml-auto"
+                  className="text-sm font-medium text-brand-navy hover:text-brand-navy-dark underline ml-auto"
                 >
                   Read reviews
                 </a>

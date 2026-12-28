@@ -18,7 +18,7 @@ const InternalLink: React.FC<InternalLinkProps> = ({
   to,
   href,
   children,
-  className = 'text-blue-700 hover:text-blue-800 underline font-medium transition-colors',
+  className = 'text-brand-navy hover:text-brand-navy-dark underline font-medium transition-colors',
   title,
   'aria-label': ariaLabel,
   trackingCategory = 'internal_link',

@@ -50,7 +50,7 @@ const GalleryPage: React.FC = () => {
               <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-6">{h1}</h1>
               <p className="text-xl text-gray-600 mb-8">
                 See our expert{' '}
-                <a href="/services/furniture-assembly" className="text-blue-700 hover:text-blue-800 underline font-medium">
+                <a href="/services/furniture-assembly" className="text-brand-navy hover:text-brand-navy-dark underline font-medium">
                   furniture assembly
                 </a>{' '}
                 in action with time-lapse videos, before & after photos,

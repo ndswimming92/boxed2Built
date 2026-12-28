@@ -79,7 +79,7 @@ const AboutPage: React.FC = () => {
                     Ever since I was a kid, I've loved opening a new box of furniture and figuring out how it all fits together. 
                     What started as a fun challenge in my childhood has grown into a passion for helping families feel settled 
                     and stress-free in their homes. Explore our{' '}
-                    <a href="/services" className="text-blue-700 hover:text-blue-800 underline font-medium">
+                    <a href="/services" className="text-brand-navy hover:text-brand-navy-dark underline font-medium">
                       full range of services
                     </a>{' '}
                     to see how we can help your family.
@@ -138,7 +138,7 @@ const AboutPage: React.FC = () => {
                   <div>
                     <p className="text-gray-700 mb-6 leading-relaxed text-lg">
                       Families today are busier than ever. Between work, kids, and the endless to-do list,{' '}
-                      <a href="/services" className="text-blue-700 hover:text-blue-800 underline font-medium">
+                      <a href="/services" className="text-brand-navy hover:text-brand-navy-dark underline font-medium">
                         furniture assembly
                       </a>{' '}
                       shouldn't be one more thing weighing you down. At Boxed2Built, we step in to take the stress off your
@@ -171,7 +171,7 @@ const AboutPage: React.FC = () => {
                 <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-8">{h2.expect}</h2>
                 <p className="text-gray-700 mb-6 leading-relaxed">
                   We believe transparency builds trust. From the moment you book to the final walkthrough, we keep you informed and comfortable.{' '}
-                  <a href="/faq#build-day-process" className="text-blue-700 hover:text-blue-800 underline font-medium">
+                  <a href="/faq#build-day-process" className="text-brand-navy hover:text-brand-navy-dark underline font-medium">
                     Learn about our assembly day process
                   </a>{' '}
                   to see exactly how we work with families in Spring Hill.
@@ -243,7 +243,7 @@ const AboutPage: React.FC = () => {
                   Based in Spring Hill, TN, we proudly serve local families in the surrounding area with honest work and
                   a helpful attitude. Whether it's a single chair or a whole nursery setup, we're here to make your life
                   a little easier—and your home a lot more comfortable. Browse our{' '}
-                  <a href="/gallery" className="text-blue-700 hover:text-blue-800 underline font-medium">
+                  <a href="/gallery" className="text-brand-navy hover:text-brand-navy-dark underline font-medium">
                     completed project gallery
                   </a>{' '}
                   to see real results from real Spring Hill families.

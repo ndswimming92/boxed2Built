@@ -53,7 +53,7 @@ const Breadcrumbs: React.FC<BreadcrumbsProps> = ({ items, className = '' }) => {
             ) : (
               <a
                 href={item.href}
-                className="text-blue-700 hover:text-blue-800 hover:underline transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1 rounded px-1"
+                className="text-brand-navy hover:text-brand-navy-dark hover:underline transition-colors focus:outline-none focus:ring-2 focus:ring-brand-gold focus:ring-offset-1 rounded px-1"
                 onClick={() => handleBreadcrumbClick(item.label, item.href)}
                 itemProp="item"
               >

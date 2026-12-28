@@ -175,7 +175,7 @@ const ServiceAreaPage: React.FC<ServiceAreaPageProps> = ({ location }) => {
                 and the surrounding {location.county} area. Call or text{' '}
                 <a
                   href={`tel:${businessData?.info?.phone || '+16154034538'}`}
-                  className="text-blue-700 font-semibold hover:text-blue-800"
+                  className="text-brand-navy font-semibold hover:text-brand-navy-dark"
                 >
                   {phoneDisplay}
                 </a>{' '}

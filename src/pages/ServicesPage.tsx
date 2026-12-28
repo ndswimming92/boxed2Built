@@ -203,11 +203,11 @@ const ServicesPage: React.FC = () => {
                       We specialize in assembling furniture from major brands like IKEA, Target, Walmart, Wayfair, and
                       Amazon. From simple chairs to complex bedroom sets, we handle the full build, placement, and cleanup.
                       Curious about our process?{' '}
-                      <a href="/faq#build-day-process" className="text-blue-700 hover:text-blue-800 underline font-medium">
+                      <a href="/faq#build-day-process" className="text-brand-navy hover:text-brand-navy-dark underline font-medium">
                         See what to expect on assembly day
                       </a>
                       . Read more{' '}
-                      <a href="/about" className="text-blue-700 hover:text-blue-800 underline font-medium">
+                      <a href="/about" className="text-brand-navy hover:text-brand-navy-dark underline font-medium">
                         about Boxed2Built and our approach
                       </a>{' '}
                       to quality and care.
@@ -243,7 +243,7 @@ const ServicesPage: React.FC = () => {
                       furniture assembly and light handyman services. Most of our furniture assembly jobs are in Spring
                       Hill, Thompson’s Station, Franklin, and Columbia—especially for move-ins, nursery setups, and home
                       office builds. Learn more{' '}
-                      <a href="/about" className="text-blue-700 hover:text-blue-800 underline font-medium">
+                      <a href="/about" className="text-brand-navy hover:text-brand-navy-dark underline font-medium">
                         about our local commitment
                       </a>{' '}
                       and family-focused approach.

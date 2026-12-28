@@ -93,7 +93,7 @@ export const BookingTextLink: React.FC<BookingTextLinkProps> = ({
   const linkTone =
     tone === 'light'
       ? 'text-white decoration-blue-300 hover:decoration-white'
-      : 'text-blue-700 decoration-blue-300 hover:text-blue-800 hover:decoration-blue-500';
+      : 'text-brand-navy decoration-brand-navy/40 hover:text-brand-navy-dark hover:decoration-brand-navy-dark';
 
   return (
     <p className={`text-sm sm:text-base ${bodyTone} ${className}`}>

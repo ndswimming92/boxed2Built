@@ -105,7 +105,7 @@ const ContactPage: React.FC = () => {
                         <h3 className="text-base font-semibold text-gray-900 mb-1">Phone</h3>
                         <a 
                           href={`tel:${phoneMachine}`} 
-                          className="text-blue-700 hover:text-blue-800 text-lg"
+                          className="text-brand-navy hover:text-brand-navy-dark text-lg"
                         >
                           {phoneDisplay}
                         </a>
@@ -122,7 +122,7 @@ const ContactPage: React.FC = () => {
                         <a 
                           href="#" 
                           onClick={(e) => { e.preventDefault(); handleEmailClick(); }}
-                          className="text-blue-700 hover:text-blue-800"
+                          className="text-brand-navy hover:text-brand-navy-dark"
                         >
                           nicholas.davidson@boxed2built.com
                         </a>
@@ -223,7 +223,7 @@ const ContactPage: React.FC = () => {
                   <p className="text-gray-600">
                     You can schedule service by calling us at {phoneDisplay}, sending an email, or booking
                     online through our website. We offer flexible scheduling to fit your needs. Once booked,{' '}
-                    <a href="/faq#build-day-process" className="text-blue-700 hover:text-blue-800 underline font-medium">
+                    <a href="/faq#build-day-process" className="text-brand-navy hover:text-brand-navy-dark underline font-medium">
                       learn what to expect on assembly day
                     </a>{' '}
                     to prepare for our arrival.
