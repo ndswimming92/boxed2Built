@@ -5,7 +5,7 @@ import { Activity, BarChart3, Binoculars, Boxes, Briefcase, Building, Building2,
 import { DndContext, closestCenter, PointerSensor, KeyboardSensor, useSensor, useSensors, DragEndEvent, Modifier } from '@dnd-kit/core';
 import { SortableContext, verticalListSortingStrategy, useSortable, arrayMove, sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { Youtube } from '../ui/BrandIcons';
+import { Facebook, Youtube } from '../ui/BrandIcons';
 import { supabase } from '../../lib/supabase';
 import { useRealtimeInquiries } from '../../hooks/useRealtimeInquiries';
 import { useSocialCommentsBadge } from '../../hooks/useSocialCommentsBadge';
@@ -171,6 +171,7 @@ const navigationGroups: NavigationGroup[] = [
       { name: 'Site Design Review', href: '/admin/site-review', icon: Gauge },
       { name: 'Page Headings', href: '/admin/page-headings', icon: Heading1 },
       { name: 'QR Codes', href: '/admin/qr-codes', icon: QrCode },
+      { name: 'Facebook Posts', href: '/admin/facebook-posts', icon: Facebook },
       { name: 'Social Media', href: '/admin/social-media', icon: Share2 },
       { name: 'Social Metrics', href: '/admin/social-metrics', icon: Activity },
       { name: 'YouTube Stats', href: '/admin/youtube-stats', icon: Youtube },
