@@ -1,0 +1,30 @@
+/* Only what is drawn takes a tap; the empty space around him passes it through. */
+.snowman-button { pointer-events: none; }
+.snowman-button svg * { pointer-events: visiblePainted; }
+
+.snowman-part {
+  animation: snowman-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.snowman-wave {
+  animation: snowman-wave 0.6s ease-in-out 5 alternate;
+  transform-box: fill-box;
+  transform-origin: 0% 100%;
+}
+
+@keyframes snowman-pop {
+  from { transform: scale(0.3); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@keyframes snowman-wave {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(-26deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowman-part,
+  .snowman-wave { animation: none; }
+}
