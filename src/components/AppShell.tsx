@@ -9,6 +9,7 @@ import { CartProvider } from '../contexts/CartContext';
 import CartHost from './store/CartHost';
 import ScrollToTop from './ui/ScrollToTop';
 import TextUsButton from './ui/TextUsButton';
+import HolidayTheme from './holiday/HolidayTheme';
 import NotificationBar from './NotificationBar';
 import { useNotificationBar } from '../hooks/useNotificationBar';
 import { useManifestManager } from '../hooks/useManifestManager';
@@ -215,6 +216,7 @@ function ClientOnlyBrowserComponents() {
           <HashHandler />
           <ScrollToTop />
           <TextUsButtonWrapper />
+          <HolidayTheme />
         </>
       )}
     </ClientOnly>
