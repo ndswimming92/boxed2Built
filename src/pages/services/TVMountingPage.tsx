@@ -197,7 +197,7 @@ const TVMountingPage: React.FC = () => {
                         <p className="text-gray-600">{service.description}</p>
                       </div>
                       <div className="mt-4 sm:mt-0 sm:ml-6 text-right">
-                        <div className="text-sm text-gray-500 mb-1">starting at</div>
+                        <div className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">Starting at</div>
                         <div className="text-3xl font-bold text-brand-navy-deep">${service.price}</div>
                       </div>
                     </div>

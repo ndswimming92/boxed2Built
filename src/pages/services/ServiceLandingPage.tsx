@@ -205,7 +205,7 @@ const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({ content }) => {
                       <div className="mt-4 sm:mt-0 sm:ml-6 sm:text-right sm:min-w-[9rem]">
                         {tier.price ? (
                           <>
-                            <div className="text-sm text-gray-500 mb-1">starting at</div>
+                            <div className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">Starting at</div>
                             <div className="text-3xl font-bold text-brand-navy-deep">${tier.price}</div>
                           </>
                         ) : (
