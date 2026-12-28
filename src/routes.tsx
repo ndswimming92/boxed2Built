@@ -89,6 +89,7 @@ const JobMapPage = React.lazy(() => import('./pages/admin/JobMapPage'));
 const GrantsPage = React.lazy(() => import('./pages/admin/GrantsPage'));
 const CompetitorsPage = React.lazy(() => import('./pages/admin/CompetitorsPage'));
 const PartnerLeadsPage = React.lazy(() => import('./pages/admin/PartnerLeadsPage'));
+const FacebookPostsPage = React.lazy(() => import('./pages/admin/FacebookPostsPage'));
 const PageHeadingsPage = React.lazy(() => import('./pages/admin/PageHeadingsPage'));
 const SiteReviewPage = React.lazy(() => import('./pages/admin/SiteReviewPage'));
 const StoreProductsPage = React.lazy(() => import('./pages/admin/StoreProductsPage'));
@@ -244,6 +245,7 @@ export const routes: RouteRecord[] = [
           { path: 'bookings', Component: BookingsAdminPage },
           { path: 'booking-availability', Component: BookingAvailabilityPage },
           { path: 'payment-methods', Component: PaymentMethodsPage },
+          { path: 'facebook-posts', Component: FacebookPostsPage },
           { path: 'social-media', Component: SocialMediaPage },
           { path: 'utm-link-builder', Component: UTMLinkBuilderPage },
           { path: 'attributes', Component: AttributesPage },
