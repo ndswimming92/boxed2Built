@@ -39,7 +39,7 @@ const SERVICE_MENU_ITEMS = [
 const DESKTOP_NAV_ITEM_BASE = [
   'relative inline-flex items-center whitespace-nowrap rounded-lg px-3 py-2',
   'text-sm font-medium transition-colors duration-200 2xl:px-4 2xl:text-base',
-  "after:absolute after:inset-x-3 after:bottom-1 after:h-0.5 after:rounded-full after:bg-blue-700 after:content-['']",
+  "after:absolute after:inset-x-3 after:bottom-1 after:h-0.5 after:rounded-full after:bg-brand-gold after:content-['']",
   'after:origin-center after:transition-transform after:duration-300 after:ease-out 2xl:after:inset-x-4',
   'motion-reduce:after:transition-none',
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2',
@@ -50,7 +50,7 @@ const DESKTOP_NAV_ITEM_BASE = [
 const desktopNavItemClass = (active: boolean, open = false) =>
   [
     DESKTOP_NAV_ITEM_BASE,
-    active || open ? 'text-blue-700' : 'text-gray-800 hover:text-blue-700',
+    active || open ? 'text-brand-navy' : 'text-gray-800 hover:text-brand-navy',
     active ? 'font-semibold' : '',
     active || open
       ? 'after:scale-x-100'
@@ -338,7 +338,7 @@ const Header: React.FC = () => {
                       <a
                         href="/services"
                         onClick={() => handleNavClick('all_services', '/services')}
-                        className="block px-4 py-3 text-gray-800 hover:bg-blue-50 hover:text-blue-700 transition-colors"
+                        className="block px-4 py-3 text-gray-800 hover:bg-gray-50 hover:text-brand-navy transition-colors"
                       >
                         <div className="font-semibold">All Services</div>
                         <div className="text-sm text-gray-600">View complete service list</div>
@@ -349,7 +349,7 @@ const Header: React.FC = () => {
                           key={item.href}
                           href={item.href}
                           onClick={() => handleNavClick(item.trackingId, item.href)}
-                          className="block px-4 py-3 text-gray-800 hover:bg-blue-50 hover:text-blue-700 transition-colors"
+                          className="block px-4 py-3 text-gray-800 hover:bg-gray-50 hover:text-brand-navy transition-colors"
                         >
                           <div className="font-semibold">{item.label}</div>
                           <div className="text-sm text-gray-600">{item.description}</div>
@@ -421,7 +421,7 @@ const Header: React.FC = () => {
             {hasStoreProducts && cartCount > 0 && (
               <button
                 onClick={openCart}
-                className="relative inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-white px-3 py-2 text-sm font-semibold text-blue-700 transition-colors hover:bg-blue-50"
+                className="relative inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-brand-navy transition-colors hover:bg-gray-50"
                 aria-label={`View cart — ${cartCount} item${cartCount === 1 ? '' : 's'}`}
               >
                 <ShoppingCart size={17} />
