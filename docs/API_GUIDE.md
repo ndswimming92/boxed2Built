@@ -289,10 +289,14 @@ the same Google Cloud project as the other Business Profile APIs.
   Google now** on Admin → Reviews. It links hand-typed reviews to their Google
   originals by wording, then by name and stars, adds the rest, and emails the
   business address about new ones (not on the first run). Names are shortened to
-  "Cathy H.". A review gone from Google is hidden at once and deleted after 30
-  days, the longest Google's API policy allows a copy to be kept; neither
-  happens unless Google returned its full list. A failed run leaves its reason
+  "Cathy H.". A review gone from Google is hidden at once and deleted 30 days
+  after it was last seen there, the longest Google's API policy allows a copy to
+  be kept; neither happens unless Google returned its full list. A failed run leaves its reason
   on the Connections page, starting with "Reviews:".
+- **Replies** (`reply-google-review`, admin only) drafts a reply with Claude, or
+  sends the text the owner approved. Nothing is sent without pressing **Send to
+  Google**. Replies written on Google itself are copied back by the hourly sync.
+  The API key is `Claude_Review_Replies`, else `Claude_Gallery_Image_Creation`.
 
 Facebook's callback additionally: exchanges the short-lived user token for a
 long-lived one, lists the Pages the admin manages via `/me/accounts` (using

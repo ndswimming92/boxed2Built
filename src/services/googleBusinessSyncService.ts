@@ -114,3 +114,16 @@ export async function syncGoogleReviews(): Promise<GoogleReviewSyncResult> {
   if (!ok) throw new Error(payload?.error || 'Could not get your Google reviews');
   return payload as GoogleReviewSyncResult;
 }
+
+/** A suggested reply. Nothing is sent. */
+export async function draftReviewReply(reviewId: string): Promise<string> {
+  const { ok, payload } = await callFunction('reply-google-review', { action: 'draft', review_id: reviewId });
+  if (!ok) throw new Error(payload?.error || 'Could not write a draft');
+  return payload.draft;
+}
+
+/** Puts the reply on Google, replacing any earlier one. */
+export async function sendReviewReply(reviewId: string, comment: string): Promise<void> {
+  const { ok, payload } = await callFunction('reply-google-review', { action: 'send', review_id: reviewId, comment });
+  if (!ok) throw new Error(payload?.error || 'Google did not take the reply');
+}

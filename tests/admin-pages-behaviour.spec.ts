@@ -222,8 +222,9 @@ test('Check Google now reports what came in, and a Google review cannot be rewor
   await expect(page.getByText('Checked 11 Google reviews: 1 new. Not found on Google: Cathy H.')).toBeVisible();
 
   const card = page.locator('div.rounded-xl', { hasText: 'From Google' });
-  await expect(card.getByRole('button')).toHaveCount(2);
-  await card.getByRole('button').last().click();
+  // Header toggle, edit and reply. No delete.
+  await expect(card.getByRole('button')).toHaveCount(3);
+  await card.getByRole('button').nth(1).click();
   await expect(page.locator('textarea[name="review_body"]')).toBeDisabled();
   await page.locator('input[name="is_active"]').uncheck();
   await page.getByRole('button', { name: 'Save' }).click();
@@ -260,4 +261,46 @@ test('a gallery photo is sent to Google once, after a yes', async ({ page }) => 
   await expect(page.getByText('Sent to Google.')).toBeVisible();
   await expect(page.getByText('On your Google profile')).toHaveCount(2);
   await expect(page.getByRole('button', { name: 'Send to Google' })).toHaveCount(0);
+});
+
+test('a reply is drafted, edited and only then sent to Google', async ({ page }) => {
+  const tables = await signInAsAdmin(page);
+  const mounted = await stubNetwork(page, {
+    tables: {
+      ...tables,
+      customer_reviews: [review({ source: 'google', google_review_id: 'g1' }), review({ id: 'rev-2', author_name: 'Typed In' })],
+    },
+  });
+  const calls: Record<string, string>[] = [];
+  await page.route('**/functions/v1/reply-google-review', (route) => {
+    const body = route.request().postDataJSON();
+    calls.push(body);
+    if (body.action === 'draft') return route.fulfill({ json: { draft: 'Thanks, Cathy.' } });
+    if (calls.filter((c) => c.action === 'send').length === 1) {
+      return route.fulfill({ status: 502, json: { error: 'Google is having trouble.' } });
+    }
+    mounted.db.customer_reviews[0].google_reply = body.comment;
+    return route.fulfill({ json: { google_reply: body.comment } });
+  });
+  await page.goto('/tests/harness/admin-page.html?page=ReviewsPage');
+
+  // Only the review that is on Google can be answered there.
+  await page.getByRole('button', { name: 'Reply on Google' }).click();
+  await expect(page.getByRole('button', { name: 'Send to Google' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Draft it for me' }).click();
+  const box = page.locator('textarea[name="google_reply"]');
+  await expect(box).toHaveValue('Thanks, Cathy.');
+  await box.fill('Thanks so much, Cathy.');
+  expect(calls.map((c) => c.action)).toEqual(['draft']);
+
+  // A refusal keeps the words, so nothing has to be typed twice.
+  await page.getByRole('button', { name: 'Send to Google' }).click();
+  await expect(page.getByRole('alert')).toHaveText('Google is having trouble.');
+  await expect(box).toHaveValue('Thanks so much, Cathy.');
+
+  await page.getByRole('button', { name: 'Send to Google' }).click();
+  await expect(page.getByText('Your reply to Cathy H. is on Google.')).toBeVisible();
+  await expect(page.getByText('Thanks so much, Cathy.')).toBeVisible();
+  expect(calls.at(-1)).toEqual({ action: 'send', review_id: 'rev-1', comment: 'Thanks so much, Cathy.' });
+  await expect(page.getByRole('button', { name: 'Change reply' })).toHaveCount(1);
 });

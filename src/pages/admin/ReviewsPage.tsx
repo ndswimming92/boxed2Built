@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { supabase, CustomerReview } from '../../lib/supabase';
 import { getWrittenReviews, isRatingOnly } from '../../utils/ratingCalculations';
 import { Plus, CreditCard as Edit2, Trash2, Save, X, AlertCircle, CheckCircle, Star, LayoutGrid as Layout, RefreshCw } from 'lucide-react';
+import GoogleReviewReply from '../../components/admin/GoogleReviewReply';
 import { syncGoogleReviews } from '../../services/googleBusinessSyncService';
 
 function formatDateWithoutTimezone(dateString: string): string {
@@ -399,6 +400,15 @@ export default function ReviewsPage() {
                   </div>
                 </div>
               </div>
+              {review.google_review_id && !review.google_removed_at && (
+                <GoogleReviewReply
+                  review={review}
+                  onSent={() => {
+                    setMessage({ type: 'success', text: `Your reply to ${review.author_name} is on Google.` });
+                    void fetchData();
+                  }}
+                />
+              )}
             </div>
           ))
         )}

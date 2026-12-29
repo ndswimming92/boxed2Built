@@ -20,9 +20,12 @@ const stored = (over: Partial<StoredReview> = {}): StoredReview => ({
   rating_value: 5,
   date_published: '2026-04-12',
   source: 'manual',
+  is_active: true,
   google_review_id: null,
   google_synced_at: null,
   google_removed_at: null,
+  google_reply: null,
+  google_replied_at: null,
   ...over,
 });
 const synced = (over: Partial<StoredReview> = {}) =>
@@ -45,6 +48,7 @@ test('a new review is added, dated by the day in Tennessee', () => {
   const plan = planReviewSync([google()], [], true, NOW);
   assert.deepEqual(plan.inserts, [{
     google_review_id: 'g1', author_name: 'Cathy H.', review_body: 'Great work!', rating_value: 5, date_published: '2026-04-12',
+    google_reply: null, google_replied_at: null,
   }]);
 });
 
@@ -84,11 +88,30 @@ test('an unchanged review is left alone, and an edited one follows Google', () =
   assert.ok(!('is_active' in update.changes), 'a review the owner hid stays hidden');
 });
 
-test('a review gone from Google is hidden, then deleted after 30 days', () => {
+test('a review gone from Google is hidden, then deleted 30 days after it was last seen', () => {
   assert.deepEqual(planReviewSync([], [synced()], true, NOW).hide, ['r1']);
-  const recent = planReviewSync([], [synced({ google_removed_at: '2026-12-20T00:00:00Z' })], true, NOW);
+  const hidden = { is_active: false, google_removed_at: '2026-12-20T00:00:00Z' };
+  const recent = planReviewSync([], [synced({ ...hidden, google_synced_at: '2026-12-19T00:00:00Z' })], true, NOW);
   assert.deepEqual([recent.hide, recent.remove], [[], []]);
-  assert.deepEqual(planReviewSync([], [synced({ google_removed_at: '2026-11-01T00:00:00Z' })], true, NOW).remove, ['r1']);
+  assert.deepEqual(planReviewSync([], [synced({ ...hidden, google_synced_at: '2026-11-01T00:00:00Z' })], true, NOW).remove, ['r1']);
+  // Back on Google: shown again.
+  assert.equal(planReviewSync([google()], [synced(hidden)], true, NOW).updates[0].changes.is_active, true);
+});
+
+test('a review the owner hid is never marked as hidden by the sync, so it cannot come back', () => {
+  const plan = planReviewSync([], [synced({ is_active: false })], true, NOW);
+  assert.deepEqual([plan.hide, plan.remove], [[], []]);
+  assert.deepEqual(planReviewSync([google()], [synced({ is_active: false })], true, NOW).updates, []);
+});
+
+test('replies follow Google, but one just sent is not wiped', () => {
+  const reviewReply = { comment: 'Thank you!', updateTime: '2026-04-14T00:00:00Z' };
+  const [update] = planReviewSync([google({ reviewReply })], [synced()], true, NOW).updates;
+  assert.equal(update.changes.google_reply, 'Thank you!');
+  const sent = { google_reply: 'New', google_replied_at: '2026-12-29T11:59:00Z' };
+  assert.deepEqual(planReviewSync([google()], [synced(sent)], true, NOW).updates, []);
+  const old = { google_reply: 'Old', google_replied_at: '2026-10-01T00:00:00Z' };
+  assert.equal(planReviewSync([google()], [synced(old)], true, NOW).updates[0].changes.google_reply, null);
 });
 
 test('a partial list from Google hides and deletes nothing', () => {
