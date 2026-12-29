@@ -245,8 +245,9 @@ auto-sync, unlike creative content.
    Business Profile **location** resource name via a locations-list call, and
    caches the location in `integration_connections.external_resource_id` —
    every subsequent sync reuses the cached id instead of re-resolving it.
-3. It `PATCH`es the location with a fixed `updateMask` covering exactly the
-   fields below, so nothing on Google is touched outside this list.
+3. It `PATCH`es the location with an `updateMask` covering exactly the fields
+   below, so nothing on Google is touched outside this list. When the street
+   address is blank, the whole address is left out and Google keeps its own.
 4. `integration_connections` (`google_business` row)'s `sync_error` /
    `last_synced_at` reflect the most recent sync attempt, superseding the
    original connect-time "pending approval" note once a real sync succeeds or

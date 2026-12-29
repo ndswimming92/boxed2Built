@@ -60,3 +60,27 @@ export async function fetchPrimaryAccount(
     error: 'Google answered, but the Google login you connected has no Business Profile. Disconnect, then connect with the login that manages your profile.',
   };
 }
+
+export interface BusinessAddress {
+  street_address: string | null;
+  address_locality: string | null;
+  address_region: string | null;
+  postal_code: string | null;
+  address_country: string | null;
+}
+
+/**
+ * The address to send, or null to leave Google's alone. With no street on file
+ * the rest would replace a full address on Google, or get the update refused.
+ */
+export function toStorefrontAddress(address: BusinessAddress | null) {
+  const street = address?.street_address?.trim();
+  if (!address || !street) return null;
+  return {
+    addressLines: [street],
+    locality: address.address_locality ?? undefined,
+    administrativeArea: address.address_region ?? undefined,
+    postalCode: address.postal_code ?? undefined,
+    regionCode: address.address_country ?? undefined,
+  };
+}

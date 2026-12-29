@@ -1,6 +1,11 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2.49.1';
-import { describeGoogleError, fetchPrimaryAccount } from '../_shared/googleBusiness.ts';
+import {
+  describeGoogleError,
+  fetchPrimaryAccount,
+  toStorefrontAddress,
+  type BusinessAddress,
+} from '../_shared/googleBusiness.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -16,7 +21,7 @@ const GOOGLE_CLIENT_SECRET = Deno.env.get('GOOGLE_CLIENT_SECRET');
 
 const BUSINESS_INFO_URL = 'https://mybusinessbusinessinformation.googleapis.com/v1';
 const REFRESH_BUFFER_MS = 60_000;
-const UPDATE_MASK = 'title,phoneNumbers,websiteUri,profile,storefrontAddress,regularHours';
+const UPDATE_FIELDS = ['title', 'phoneNumbers', 'websiteUri', 'profile', 'regularHours'];
 const DAY_NAME_TO_GOOGLE = {
   Monday: 'MONDAY',
   Tuesday: 'TUESDAY',
@@ -40,14 +45,6 @@ interface BusinessInfo {
   phone: string;
   website: string;
   description: string;
-}
-
-interface BusinessAddress {
-  street_address: string | null;
-  address_locality: string | null;
-  address_region: string | null;
-  postal_code: string | null;
-  address_country: string | null;
 }
 
 interface BusinessHour {
@@ -251,7 +248,6 @@ Deno.serve(async (req) => {
       .select('day_of_week, opens, closes, is_closed')
       .eq('business_id', info.id);
 
-    const addr = address as BusinessAddress | null;
     const locationBody: Record<string, unknown> = {
       title: info.name,
       phoneNumbers: { primaryPhone: info.phone },
@@ -259,14 +255,13 @@ Deno.serve(async (req) => {
       profile: { description: info.description },
     };
 
-    if (addr && (addr.address_locality || addr.street_address)) {
-      locationBody.storefrontAddress = {
-        addressLines: addr.street_address ? [addr.street_address] : [],
-        locality: addr.address_locality ?? undefined,
-        administrativeArea: addr.address_region ?? undefined,
-        postalCode: addr.postal_code ?? undefined,
-        regionCode: addr.address_country ?? undefined,
-      };
+    // A field named in the mask but missing from the body is cleared on Google,
+    // so the address joins both or neither.
+    const updateFields = [...UPDATE_FIELDS];
+    const storefrontAddress = toStorefrontAddress(address as BusinessAddress | null);
+    if (storefrontAddress) {
+      locationBody.storefrontAddress = storefrontAddress;
+      updateFields.push('storefrontAddress');
     }
 
     const periods = ((hours ?? []) as BusinessHour[])
@@ -282,7 +277,7 @@ Deno.serve(async (req) => {
     }
 
     const patchRes = await fetch(
-      `${BUSINESS_INFO_URL}/${locationName}?updateMask=${encodeURIComponent(UPDATE_MASK)}`,
+      `${BUSINESS_INFO_URL}/${locationName}?updateMask=${encodeURIComponent(updateFields.join(','))}`,
       {
         method: 'PATCH',
         headers: {
