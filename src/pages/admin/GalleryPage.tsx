@@ -1,11 +1,12 @@
 import { useState, useEffect, useRef } from 'react';
-import { Image, Video, Plus, CreditCard as Edit2, Trash2, Eye, EyeOff, Upload, Search, ArrowUpDown, Share2, CheckCircle2, AlertCircle, ShieldAlert, Clock, X } from 'lucide-react';
+import { Image, Video, Plus, CreditCard as Edit2, Trash2, Eye, EyeOff, Upload, Search, ArrowUpDown, Share2, CheckCircle2, AlertCircle, ShieldAlert, Clock, X, MapPin } from 'lucide-react';
 import { Facebook, Instagram, Youtube } from '../../components/ui/BrandIcons';
 import { useGalleryItems } from '../../hooks/useGalleryItems';
 import { GalleryService } from '../../services/galleryService';
 import type { GalleryItem } from '../../services/galleryService';
 import { publishGalleryPhoto, checkSocialPostStatus, SocialPlatform, YoutubeUploadResult } from '../../services/socialPublishService';
 import type { PublishGalleryPhotoResult } from '../../services/socialPublishService';
+import { isGoogleBusinessConnected, publishPhotoToGoogle } from '../../services/googleBusinessSyncService';
 import { OptimizedImage } from '../../utils/imageOptimizationUpload';
 import { supabase } from '../../lib/supabase';
 import Button from '../../components/ui/Button';
@@ -71,6 +72,8 @@ export default function GalleryPage() {
   const [togglingId, setTogglingId] = useState<string | null>(null);
   const [reorderMode, setReorderMode] = useState(false);
   const [publishingId, setPublishingId] = useState<string | null>(null);
+  const [googleConnected, setGoogleConnected] = useState(false);
+  const [sendingToGoogleId, setSendingToGoogleId] = useState<string | null>(null);
   const [postTarget, setPostTarget] = useState<'both' | SocialPlatform>('both');
   const [publishMessage, setPublishMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [postProgress, setPostProgress] = useState<PostProgress | null>(null);
@@ -166,6 +169,25 @@ export default function GalleryPage() {
   };
 
   useEffect(() => () => stopProgressTimer(), []);
+
+  useEffect(() => {
+    isGoogleBusinessConnected().then(setGoogleConnected, () => setGoogleConnected(false));
+  }, []);
+
+  const handleSendToGoogle = async (item: GalleryItem) => {
+    if (!confirm(`Add "${item.title}" to your Google profile? Anyone can see photos there.`)) return;
+    setSendingToGoogleId(item.id);
+    try {
+      await publishPhotoToGoogle(item.id);
+      setPublishMessage({ type: 'success', text: 'Sent to Google. It can take a while to show on your profile.' });
+    } catch (err) {
+      setPublishMessage({ type: 'error', text: err instanceof Error ? err.message : 'Google did not take the photo.' });
+    } finally {
+      await refresh();
+      setSendingToGoogleId(null);
+      setTimeout(() => setPublishMessage(null), 6000);
+    }
+  };
 
   const handlePostToSocial = async (item: GalleryItem) => {
     // Progress state and timer are shared, so only one post can run at a time.
@@ -694,6 +716,25 @@ export default function GalleryPage() {
                       Schedule
                     </button>
                   </div>
+                )}
+
+                {item.type === 'image' && item.google_post_error && (
+                  <p className="text-xs text-red-600 mb-2">Google: {item.google_post_error}</p>
+                )}
+                {item.type === 'image' && item.google_posted_at && (
+                  <p className="mb-1.5 text-xs text-emerald-700 flex items-center gap-1">
+                    <MapPin size={12} /> On your Google profile
+                  </p>
+                )}
+                {item.type === 'image' && googleConnected && !item.google_posted_at && (
+                  <button
+                    onClick={() => handleSendToGoogle(item)}
+                    disabled={sendingToGoogleId !== null}
+                    className="w-full mb-1.5 px-2 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded text-xs font-medium transition-colors disabled:opacity-50 flex items-center justify-center gap-1.5"
+                  >
+                    <MapPin size={12} />
+                    {sendingToGoogleId === item.id ? 'Sending…' : 'Send to Google'}
+                  </button>
                 )}
 
                 {postProgress?.itemId === item.id && (

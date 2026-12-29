@@ -173,6 +173,8 @@ export type CustomerReview = {
   show_in_header: boolean;
   job_completion_id: string | null;
   source: string;
+  google_review_id?: string | null;
+  google_removed_at?: string | null;
   collected_at_completion: boolean;
   created_at: string;
   updated_at: string;

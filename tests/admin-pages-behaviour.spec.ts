@@ -189,3 +189,75 @@ test('an admin sent back from a refused sign-in is told why, and trying again cl
   await page.locator('button[type="submit"]').click();
   await expect(page.getByText('Access was refused')).toHaveCount(0);
 });
+
+const review = (over: object) => ({
+  id: 'rev-1',
+  business_id: 'biz-1',
+  author_name: 'Cathy H.',
+  review_body: 'Great work!',
+  rating_value: 5,
+  date_published: '2026-04-12',
+  is_featured: false,
+  is_verified: true,
+  is_active: true,
+  show_in_header: false,
+  source: 'manual',
+  google_review_id: null,
+  ...over,
+});
+
+test('Check Google now reports what came in, and a Google review cannot be reworded', async ({ page }) => {
+  const tables = await signInAsAdmin(page);
+  const mounted = await stubNetwork(page, {
+    tables: {
+      ...tables,
+      customer_reviews: [review({}), review({ id: 'rev-2', author_name: 'Lee B.', source: 'google', google_review_id: 'g2' })],
+    },
+  });
+  await page.route('**/functions/v1/sync-google-reviews', (route) =>
+    route.fulfill({ json: { total: 11, added: 1, hidden: 0, unmatched: ['Cathy H.'] } }));
+  await page.goto('/tests/harness/admin-page.html?page=ReviewsPage');
+
+  await page.getByRole('button', { name: 'Check Google now' }).click();
+  await expect(page.getByText('Checked 11 Google reviews: 1 new. Not found on Google: Cathy H.')).toBeVisible();
+
+  const card = page.locator('div.rounded-xl', { hasText: 'From Google' });
+  await expect(card.getByRole('button')).toHaveCount(2);
+  await card.getByRole('button').last().click();
+  await expect(page.locator('textarea[name="review_body"]')).toBeDisabled();
+  await page.locator('input[name="is_active"]').uncheck();
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('Review updated!')).toBeVisible();
+  const [write] = mounted.writes.filter((w) => w.table === 'customer_reviews');
+  expect(write.body).toEqual({
+    author_name: 'Lee B.', is_featured: false, is_verified: true, is_active: false, show_in_header: false,
+  });
+});
+
+test('a gallery photo is sent to Google once, after a yes', async ({ page }) => {
+  const tables = await signInAsAdmin(page);
+  const photo = (id: string, over: object) => ({
+    id, business_id: 'biz-1', type: 'image', src: '/none.webp', title: id, category: 'photos', display_order: 1,
+    is_active: true, show_on_website: true, eligible_for_social: true, created_at: '2026-11-01T00:00:00Z', ...over,
+  });
+  const mounted = await stubNetwork(page, {
+    tables: {
+      ...tables,
+      gallery_items: [photo('Bunk bed', {}), photo('Desk', { google_posted_at: '2026-12-01T00:00:00Z' })],
+      integration_connections: [{ provider: 'google_business', status: 'connected', external_resource_id: 'locations/2' }],
+    },
+  });
+  await page.route('**/functions/v1/publish-google-photo', (route) => {
+    expect(route.request().postDataJSON()).toEqual({ gallery_item_id: 'Bunk bed' });
+    mounted.db.gallery_items[0].google_posted_at = '2026-12-29T00:00:00Z';
+    return route.fulfill({ json: { success: true } });
+  });
+  page.on('dialog', (dialog) => void dialog.accept());
+  await page.goto('/tests/harness/admin-page.html?page=GalleryPage');
+
+  await expect(page.getByRole('button', { name: 'Send to Google' })).toHaveCount(1);
+  await page.getByRole('button', { name: 'Send to Google' }).click();
+  await expect(page.getByText('Sent to Google.')).toBeVisible();
+  await expect(page.getByText('On your Google profile')).toHaveCount(2);
+  await expect(page.getByRole('button', { name: 'Send to Google' })).toHaveCount(0);
+});

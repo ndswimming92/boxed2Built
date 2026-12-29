@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { X, ChevronLeft, ChevronRight, Check, Camera, FileText, PenTool, AlertCircle, Download, Share2, ExternalLink, Image as ImageIcon, type LucideIcon } from 'lucide-react';
 import { supabase, Job } from '../../lib/supabase';
 import SignatureCapture from './SignatureCapture';
@@ -7,6 +7,7 @@ import { PhotoFile, downloadPhoto, sharePhoto, openPhotoInNewTab, isIOS, isMobil
 import { hasSeparateWorkAddress, resolveWorkAddress } from '../../utils/jobAddress';
 import { toLocalDateString } from '../../utils/jobCalculations';
 import { notifyJobBoardChanged, notifyJobCompleted } from '../../services/jobBoardService';
+import { isGoogleBusinessConnected, shareJobPhotosOnGoogle } from '../../services/googleBusinessSyncService';
 
 type WizardStep = 'details' | 'photos' | 'signoff' | 'finish';
 
@@ -41,6 +42,8 @@ export default function JobCompletionWizard({ job, onClose, onSuccess }: JobComp
     { id: '5', label: 'Tools and materials accounted for', checked: false, required: false },
   ]);
   const [photos, setPhotos] = useState<PhotoFile[]>([]);
+  const [googleConnected, setGoogleConnected] = useState(false);
+  const [googlePhotos, setGooglePhotos] = useState<PhotoFile[]>([]);
   const [satisfactionRating, setSatisfactionRating] = useState(5);
   const [satisfactionComment, setSatisfactionComment] = useState('');
   const [signatureData, setSignatureData] = useState('');
@@ -56,6 +59,10 @@ export default function JobCompletionWizard({ job, onClose, onSuccess }: JobComp
 
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const galleryInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    isGoogleBusinessConnected().then(setGoogleConnected, () => setGoogleConnected(false));
+  }, []);
 
   const steps: WizardStep[] = ['details', 'photos', 'signoff', 'finish'];
   const currentStepIndex = steps.indexOf(currentStep);
@@ -138,7 +145,12 @@ export default function JobCompletionWizard({ job, onClose, onSuccess }: JobComp
     input.value = '';
   };
 
+  const toggleGooglePhoto = (photo: PhotoFile) => {
+    setGooglePhotos((chosen) => (chosen.includes(photo) ? chosen.filter((p) => p !== photo) : [...chosen, photo]));
+  };
+
   const removePhoto = (index: number) => {
+    setGooglePhotos(googlePhotos.filter((photo) => photo !== photos[index]));
     setPhotos(photos.filter((_, i) => i !== index));
   };
 
@@ -298,6 +310,17 @@ export default function JobCompletionWizard({ job, onClose, onSuccess }: JobComp
       }
 
       await Promise.all(followUps);
+
+      // The job is done by now, so a photo Google refuses must not look like a failed completion.
+      if (googlePhotos.length > 0) {
+        const { failed, error: googleError } = await shareJobPhotosOnGoogle(job, googlePhotos.map((photo) => photo.file));
+        if (failed > 0) {
+          alert(
+            `The job is complete, but ${failed} of ${googlePhotos.length} photos did not reach Google.` +
+              `${googleError ? ` ${googleError}` : ''} You can send them from the Gallery page.`,
+          );
+        }
+      }
 
       // Off the board, and Buildy gets to unpack it.
       notifyJobBoardChanged();
@@ -510,6 +533,11 @@ export default function JobCompletionWizard({ job, onClose, onSuccess }: JobComp
 
             {photos.length > 0 && (
               <>
+                {googleConnected && (
+                  <p className="text-sm text-slate-600">
+                    Photos you tick are public on Google once you finish the job. Leave out faces, addresses and anything private.
+                  </p>
+                )}
                 <div className="grid grid-cols-1 gap-3">
                   {photos.map((photo, index) => (
                     <div key={index} className="bg-slate-50 rounded-lg p-3">
@@ -523,6 +551,18 @@ export default function JobCompletionWizard({ job, onClose, onSuccess }: JobComp
                           <div>
                             <p className="text-sm font-medium text-slate-900">Photo {index + 1}</p>
                             <p className="text-xs text-slate-500">{photo.file.name}</p>
+                            {googleConnected && (
+                              <label className="flex items-center gap-2 py-2 text-sm font-medium text-slate-900">
+                                <input
+                                  type="checkbox"
+                                  name="share_on_google"
+                                  checked={googlePhotos.includes(photo)}
+                                  onChange={() => toggleGooglePhoto(photo)}
+                                  className="w-4 h-4 text-emerald-600 border-slate-300 rounded focus:ring-emerald-500"
+                                />
+                                Add to Google profile
+                              </label>
+                            )}
                           </div>
                           <div className="flex gap-2 flex-wrap">
                             {canShare() && (

@@ -7,6 +7,7 @@ import {
   mountJobs,
   rowOf,
   scheduledJob,
+  signInAsAdmin,
   tile,
   writesTo,
 } from './support/jobCardStubs';
@@ -357,6 +358,76 @@ test.describe('the completion wizard', () => {
       source: 'job_completion',
       date_published: '2026-09-26',
     });
+  });
+
+  const PHOTO = {
+    mimeType: 'image/png',
+    buffer: Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+      'base64',
+    ),
+  };
+
+  async function finishWithPhotos(page: Page, googleAnswer: { status: number; json: object }) {
+    const sent: unknown[] = [];
+    const tables = await signInAsAdmin(page);
+    const mounted = await mountJobs(page, {
+      jobs: [scheduledJob()],
+      tables: {
+        ...tables,
+        integration_connections: [
+          { provider: 'google_business', status: 'connected', external_resource_id: 'locations/2' },
+        ],
+      },
+    });
+    await page.route('**/storage/v1/object/**', (route) => route.fulfill({ json: { Key: 'k', Id: 'i' } }));
+    await page.route('**/functions/v1/publish-google-photo', (route) => {
+      sent.push(route.request().postDataJSON());
+      return route.fulfill(googleAnswer);
+    });
+    await expandCard(page);
+    await page.getByTitle('Complete job with customer signature').click();
+    await fillDetails(page);
+    await next(page).click();
+    await page.locator('input[name="file"][multiple]').setInputFiles([
+      { name: 'private.png', ...PHOTO },
+      { name: 'finished.png', ...PHOTO },
+    ]);
+    const ticks = page.getByLabel('Add to Google profile');
+    await expect(ticks).toHaveCount(2);
+    await expect(ticks.first()).not.toBeChecked();
+    await ticks.nth(1).check();
+    await next(page).click();
+    await page.getByText('Skip signature for this job').click();
+    await next(page).click();
+    await page.getByRole('button', { name: 'Complete Job' }).last().click();
+    return { mounted, sent };
+  }
+
+  test('only the ticked photo goes to Google, and stays off the website', async ({ page }) => {
+    const { mounted, sent } = await finishWithPhotos(page, { status: 200, json: { success: true } });
+
+    await expect(page.getByText('Job completed successfully!')).toBeVisible();
+    const added = writesTo(mounted, 'gallery_items', 'POST');
+    expect(added).toHaveLength(1);
+    expect(rowOf(added[0])).toMatchObject({ title: 'Furniture Assembly in Franklin', show_on_website: false });
+    expect(String(rowOf(added[0]).src)).toContain('finished');
+    expect(JSON.stringify(added)).not.toContain('Kit Sample');
+    expect(sent).toEqual([{ gallery_item_id: mounted.db.gallery_items[0].id }]);
+  });
+
+  test('a photo Google refuses does not undo the completed job', async ({ page }) => {
+    const alerts: string[] = [];
+    page.on('dialog', (dialog) => {
+      alerts.push(dialog.message());
+      void dialog.accept();
+    });
+    await finishWithPhotos(page, { status: 502, json: { error: 'Google said no.' } });
+
+    await expect(page.getByText('Job completed successfully!')).toBeVisible();
+    expect(alerts).toEqual([
+      'The job is complete, but 1 of 1 photos did not reach Google. Google said no. You can send them from the Gallery page.',
+    ]);
   });
 
   test('no comment, no review', async ({ page }) => {
