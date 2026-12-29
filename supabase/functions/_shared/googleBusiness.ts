@@ -84,3 +84,22 @@ export function toStorefrontAddress(address: BusinessAddress | null) {
     regionCode: address.address_country ?? undefined,
   };
 }
+
+/** Photos and reviews are still served by the older v4 API. */
+export const GOOGLE_V4_URL = 'https://mybusiness.googleapis.com/v4';
+
+/** v4 wants "accounts/1/locations/2"; the connection stores the two halves. */
+export function locationPath(connection: { account_identifier: string | null; external_resource_id: string | null } | null) {
+  if (!connection?.account_identifier || !connection.external_resource_id) return null;
+  return `${connection.account_identifier}/${connection.external_resource_id}`;
+}
+
+const PHOTO_MIN_EDGE = 250;
+const PHOTO_MAX_EDGE = 2048;
+
+/** The size to send a photo at, or null when it is smaller than Google accepts. */
+export function googlePhotoSize(width: number, height: number) {
+  if (Math.min(width, height) < PHOTO_MIN_EDGE) return null;
+  const scale = Math.min(1, PHOTO_MAX_EDGE / Math.max(width, height));
+  return { width: Math.round(width * scale), height: Math.round(height * scale) };
+}

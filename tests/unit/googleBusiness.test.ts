@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { describeGoogleError, fetchPrimaryAccount, toStorefrontAddress } from '../../supabase/functions/_shared/googleBusiness.ts';
+import { describeGoogleError, fetchPrimaryAccount, googlePhotoSize, locationPath, toStorefrontAddress } from '../../supabase/functions/_shared/googleBusiness.ts';
 
 const refusal = (status: string, reason: string, metadata: Record<string, string>) => ({
   error: { status, message: 'raw message', details: [{ reason, metadata }] },
@@ -46,4 +46,16 @@ test('an address without a street is never sent', () => {
   assert.deepEqual(toStorefrontAddress({ street_address: '1 Main St', ...town }), {
     addressLines: ['1 Main St'], locality: 'Spring Hill', administrativeArea: 'TN', postalCode: '37174', regionCode: 'US',
   });
+});
+
+test('photos are shrunk to fit and tiny ones refused', () => {
+  assert.deepEqual(googlePhotoSize(4096, 3072), { width: 2048, height: 1536 });
+  assert.deepEqual(googlePhotoSize(800, 600), { width: 800, height: 600 });
+  assert.equal(googlePhotoSize(1920, 224), null);
+});
+
+test('a half-finished connection has no location', () => {
+  assert.equal(locationPath({ account_identifier: 'accounts/1', external_resource_id: 'locations/2' }), 'accounts/1/locations/2');
+  assert.equal(locationPath({ account_identifier: 'accounts/1', external_resource_id: null }), null);
+  assert.equal(locationPath(null), null);
 });

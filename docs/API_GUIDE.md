@@ -275,6 +275,25 @@ corresponding Google Business Profile field via this API and stays local
 only — same as `service_areas`, which would need Google Places IDs (a
 separate integration) to map to Google's `serviceArea`, and isn't wired up.
 
+### Google photos and reviews
+
+Both use Google's older v4 API, so **Google My Business API** must be enabled in
+the same Google Cloud project as the other Business Profile APIs.
+
+- **Photos** (`publish-google-photo`, admin only) sends one gallery photo as a
+  JPEG copy. It runs from **Send to Google** on Admin → Gallery, and for the
+  photos ticked in the job completion wizard. Those are kept in the gallery with
+  `show_on_website = false`, so a refused one can be sent again.
+  `google_posted_at` stops a photo going up twice.
+- **Reviews** (`sync-google-reviews`) runs hourly from pg_cron and from **Check
+  Google now** on Admin → Reviews. It links hand-typed reviews to their Google
+  originals by wording, then by name and stars, adds the rest, and emails the
+  business address about new ones (not on the first run). Names are shortened to
+  "Cathy H.". A review gone from Google is hidden at once and deleted after 30
+  days, the longest Google's API policy allows a copy to be kept; neither
+  happens unless Google returned its full list. A failed run leaves its reason
+  on the Connections page, starting with "Reviews:".
+
 Facebook's callback additionally: exchanges the short-lived user token for a
 long-lived one, lists the Pages the admin manages via `/me/accounts` (using
 the *first* Page returned), and reads that Page's linked

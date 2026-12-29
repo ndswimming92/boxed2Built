@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { supabase, CustomerReview } from '../../lib/supabase';
 import { getWrittenReviews, isRatingOnly } from '../../utils/ratingCalculations';
-import { Plus, CreditCard as Edit2, Trash2, Save, X, AlertCircle, CheckCircle, Star, LayoutGrid as Layout } from 'lucide-react';
+import { Plus, CreditCard as Edit2, Trash2, Save, X, AlertCircle, CheckCircle, Star, LayoutGrid as Layout, RefreshCw } from 'lucide-react';
+import { syncGoogleReviews } from '../../services/googleBusinessSyncService';
 
 function formatDateWithoutTimezone(dateString: string): string {
   const [year, month, day] = dateString.split('-');
@@ -15,6 +16,7 @@ export default function ReviewsPage() {
   const [businessId, setBusinessId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isAdding, setIsAdding] = useState(false);
+  const [syncing, setSyncing] = useState(false);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   const emptyReview: Partial<CustomerReview> = {
@@ -68,7 +70,16 @@ export default function ReviewsPage() {
 
     // Trimmed so a body of only whitespace is stored as a star-only rating
     // rather than rendering as a blank testimonial on the site.
-    const payload = { ...formData, review_body: (formData.review_body || '').trim() };
+    // Google's own words, stars and date are left out: the hourly check owns them.
+    const payload = formData.google_review_id
+      ? {
+          author_name: formData.author_name,
+          is_featured: formData.is_featured,
+          is_verified: formData.is_verified,
+          is_active: formData.is_active,
+          show_in_header: formData.show_in_header,
+        }
+      : { ...formData, review_body: (formData.review_body || '').trim() };
 
     try {
       if (editingId) {
@@ -96,6 +107,26 @@ export default function ReviewsPage() {
     } catch (error) {
       console.error('Error saving:', error);
       setMessage({ type: 'error', text: 'Failed to save review' });
+    }
+  };
+
+  const handleSync = async () => {
+    setSyncing(true);
+    setMessage(null);
+    try {
+      const { total, added, hidden, unmatched } = await syncGoogleReviews();
+      const parts = [
+        `Checked ${total} Google ${total === 1 ? 'review' : 'reviews'}: ${added} new${hidden > 0 ? `, ${hidden} no longer on Google and now hidden` : ''}.`,
+      ];
+      if (unmatched.length > 0) {
+        parts.push(`Not found on Google: ${unmatched.join(', ')}. If one is there under another name, delete the copy you typed in.`);
+      }
+      setMessage({ type: 'success', text: parts.join(' ') });
+      await fetchData();
+    } catch (error) {
+      setMessage({ type: 'error', text: error instanceof Error ? error.message : 'Could not get your Google reviews' });
+    } finally {
+      setSyncing(false);
     }
   };
 
@@ -169,15 +200,29 @@ export default function ReviewsPage() {
           </p>
         </div>
         {!isAdding && !editingId && (
-          <button
-            onClick={() => { setIsAdding(true); setFormData(emptyReview); }}
-            className="px-4 py-2 bg-emerald-600 text-white rounded-lg font-semibold hover:bg-emerald-700 transition-colors flex items-center gap-2 self-start sm:self-auto"
-          >
-            <Plus className="w-5 h-5" />
-            Add Review
-          </button>
+          <div className="flex flex-wrap gap-2 self-start sm:self-auto">
+            <button
+              onClick={handleSync}
+              disabled={syncing}
+              className="px-4 py-2 bg-white border border-slate-300 text-slate-700 rounded-lg font-semibold hover:bg-slate-50 transition-colors flex items-center gap-2 disabled:opacity-50"
+            >
+              <RefreshCw className={`w-5 h-5 ${syncing ? 'animate-spin' : ''}`} />
+              {syncing ? 'Checking…' : 'Check Google now'}
+            </button>
+            <button
+              onClick={() => { setIsAdding(true); setFormData(emptyReview); }}
+              className="px-4 py-2 bg-emerald-600 text-white rounded-lg font-semibold hover:bg-emerald-700 transition-colors flex items-center gap-2"
+            >
+              <Plus className="w-5 h-5" />
+              Add Review
+            </button>
+          </div>
         )}
       </div>
+
+      <p className="mb-6 text-sm text-slate-600">
+        New Google reviews are added every hour and show on your website by themselves. You get an email for each one.
+      </p>
 
       <div className="mb-6 flex items-center gap-3 px-4 py-3 bg-blue-50 border border-blue-200 rounded-lg">
         <Layout className="w-5 h-5 text-blue-600 shrink-0" />
@@ -207,6 +252,11 @@ export default function ReviewsPage() {
           </div>
 
           <div className="space-y-4">
+            {formData.google_review_id && (
+              <p className="text-sm text-slate-600">
+                This review comes from Google, so its words, stars and date can only change there. Untick Active to take it off your website.
+              </p>
+            )}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-2">Author Name *</label>
@@ -214,13 +264,13 @@ export default function ReviewsPage() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-2">Date Published *</label>
-                <input name="date_published" type="date" value={formData.date_published || ''} onChange={(e) => setFormData({ ...formData, date_published: e.target.value })} className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500" required />
+                <input name="date_published" type="date" disabled={Boolean(formData.google_review_id)} value={formData.date_published || ''} onChange={(e) => setFormData({ ...formData, date_published: e.target.value })} className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500" required />
               </div>
             </div>
 
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-2">Review</label>
-              <textarea name="review_body" value={formData.review_body || ''} onChange={(e) => setFormData({ ...formData, review_body: e.target.value })} rows={4} className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500" />
+              <textarea name="review_body" disabled={Boolean(formData.google_review_id)} value={formData.review_body || ''} onChange={(e) => setFormData({ ...formData, review_body: e.target.value })} rows={4} className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500" />
               <p className="mt-1.5 text-xs text-slate-500">
                 Leave blank for a star-only rating — someone who rated you on Google without writing anything.
                 It counts toward your rating total but is never shown on the site.
@@ -234,6 +284,7 @@ export default function ReviewsPage() {
                   <button
                     key={rating}
                     type="button"
+                    disabled={Boolean(formData.google_review_id)}
                     onClick={() => setFormData({ ...formData, rating_value: rating })}
                     className="focus:outline-none"
                   >
@@ -300,6 +351,7 @@ export default function ReviewsPage() {
                     <h3 className="text-lg font-semibold text-slate-900">{review.author_name}</h3>
                     {review.is_featured && <span className="px-2 py-1 bg-amber-100 text-amber-700 text-xs font-semibold rounded">Featured</span>}
                     {review.is_verified && <span className="px-2 py-1 bg-emerald-100 text-emerald-700 text-xs font-semibold rounded">Verified</span>}
+                    {review.google_review_id && <span className="px-2 py-1 bg-slate-100 text-slate-700 text-xs font-semibold rounded">{review.google_removed_at ? 'Removed from Google' : 'From Google'}</span>}
                     {!review.is_active && <span className="px-2 py-1 bg-slate-100 text-slate-600 text-xs font-semibold rounded">Inactive</span>}
                     {isRatingOnly(review) && <span className="px-2 py-1 bg-slate-100 text-slate-600 text-xs font-semibold rounded">Rating only</span>}
                     {review.show_in_header && (
@@ -338,9 +390,12 @@ export default function ReviewsPage() {
                     <button onClick={() => { setEditingId(review.id); setFormData(review); }} className="p-2 text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">
                       <Edit2 className="w-5 h-5" />
                     </button>
-                    <button onClick={() => handleDelete(review.id)} className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors">
-                      <Trash2 className="w-5 h-5" />
-                    </button>
+                    {/* The next hourly check would only bring a Google review back. */}
+                    {!review.google_review_id && (
+                      <button onClick={() => handleDelete(review.id)} className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors">
+                        <Trash2 className="w-5 h-5" />
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>

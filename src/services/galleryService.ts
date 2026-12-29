@@ -37,6 +37,8 @@ export interface GalleryItem {
   instagram_post_removed_at?: string | null;
   instagram_post_removed_reason?: string | null;
   social_scheduled_at?: string | null;
+  google_posted_at?: string | null;
+  google_post_error?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -90,6 +92,15 @@ export interface UpdateGalleryItemInput {
   focus_y?: number;
   social_scheduled_at?: string | null;
 }
+
+/** Every field goes through, so "not on the website" holds from the first save. */
+const newGalleryRow = (input: CreateGalleryItemInput) => ({
+  ...input,
+  display_order: input.display_order ?? 0,
+  is_active: input.is_active ?? true,
+  show_on_website: input.show_on_website ?? true,
+  eligible_for_social: input.eligible_for_social ?? true,
+});
 
 export class GalleryService {
   private static readonly BUCKET_NAME = 'gallery-images';
@@ -163,25 +174,7 @@ export class GalleryService {
     try {
       const { data, error } = await supabase
         .from('gallery_items')
-        .insert({
-          business_id: input.business_id,
-          type: input.type,
-          src: input.src,
-          title: input.title,
-          description: input.description,
-          thumbnail: input.thumbnail,
-          alt: input.alt,
-          hashtags: input.hashtags,
-          category: input.category,
-          date: input.date,
-          location: input.location,
-          width: input.width,
-          height: input.height,
-          amazon_link: input.amazon_link,
-          platform: input.platform,
-          display_order: input.display_order ?? 0,
-          is_active: input.is_active ?? true,
-        })
+        .insert(newGalleryRow(input))
         .select()
         .single();
 
@@ -197,25 +190,7 @@ export class GalleryService {
     try {
       const { data, error } = await supabase
         .from('gallery_items')
-        .insert(inputs.map(input => ({
-          business_id: input.business_id,
-          type: input.type,
-          src: input.src,
-          title: input.title,
-          description: input.description,
-          thumbnail: input.thumbnail,
-          alt: input.alt,
-          hashtags: input.hashtags,
-          category: input.category,
-          date: input.date,
-          location: input.location,
-          width: input.width,
-          height: input.height,
-          amazon_link: input.amazon_link,
-          platform: input.platform,
-          display_order: input.display_order ?? 0,
-          is_active: input.is_active ?? true,
-        })))
+        .insert(inputs.map(newGalleryRow))
         .select();
 
       if (error) throw error;
@@ -261,13 +236,12 @@ export class GalleryService {
           }
         }
 
-        // Publishing to Instagram may have stored a reformatted JPEG copy
-        // alongside the original (see supabase/functions/_shared/instagramImage.ts);
-        // it is keyed by item id and has no row of its own to clean it up.
+        // Publishing to Instagram or Google may have stored a JPEG copy
+        // alongside the original, keyed by item id with no row of its own.
         if (item && item.type === 'image') {
           await supabase.storage
             .from(this.BUCKET_NAME)
-            .remove([`instagram-ready/${id}.jpg`]);
+            .remove([`instagram-ready/${id}.jpg`, `google-ready/${id}.jpg`]);
         }
 
         const { error } = await supabase
