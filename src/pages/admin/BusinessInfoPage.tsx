@@ -134,6 +134,9 @@ export default function BusinessInfoPage() {
 
 
 
+  // With no street, the sync leaves the address on Google alone.
+  const addressSyncs = Boolean(address.street_address?.trim());
+
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
@@ -376,7 +379,7 @@ export default function BusinessInfoPage() {
               onChange={(e) => setAddress({ ...address, street_address: e.target.value })}
               className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
             />
-            <GoogleSyncNote synced />
+            <GoogleSyncNote synced={addressSyncs} />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -391,7 +394,7 @@ export default function BusinessInfoPage() {
                 className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
                 required
               />
-              <GoogleSyncNote synced />
+              <GoogleSyncNote synced={addressSyncs} />
             </div>
 
             <div>
@@ -406,7 +409,7 @@ export default function BusinessInfoPage() {
                 placeholder="TN"
                 required
               />
-              <GoogleSyncNote synced />
+              <GoogleSyncNote synced={addressSyncs} />
             </div>
           </div>
 
@@ -421,7 +424,7 @@ export default function BusinessInfoPage() {
                 onChange={(e) => setAddress({ ...address, postal_code: e.target.value })}
                 className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
               />
-              <GoogleSyncNote synced />
+              <GoogleSyncNote synced={addressSyncs} />
             </div>
 
             <div>
@@ -436,7 +439,7 @@ export default function BusinessInfoPage() {
                 placeholder="US"
                 required
               />
-              <GoogleSyncNote synced />
+              <GoogleSyncNote synced={addressSyncs} />
             </div>
           </div>
 

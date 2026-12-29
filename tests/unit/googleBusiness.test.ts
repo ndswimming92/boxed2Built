@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { describeGoogleError, fetchPrimaryAccount } from '../../supabase/functions/_shared/googleBusiness.ts';
+import { describeGoogleError, fetchPrimaryAccount, toStorefrontAddress } from '../../supabase/functions/_shared/googleBusiness.ts';
 
 const refusal = (status: string, reason: string, metadata: Record<string, string>) => ({
   error: { status, message: 'raw message', details: [{ reason, metadata }] },
@@ -37,4 +37,13 @@ test('the lookup separates a refusal, an empty login and a found account', async
   assert.match((await fetchPrimaryAccount('t', answer(200, {}))).error!, /has no Business Profile/);
   const account = { name: 'accounts/1', accountName: 'Boxed2Built' };
   assert.deepEqual(await fetchPrimaryAccount('t', answer(200, { accounts: [account] })), { account, error: null });
+});
+
+test('an address without a street is never sent', () => {
+  const town = { address_locality: 'Spring Hill', address_region: 'TN', postal_code: '37174', address_country: 'US' };
+  for (const street_address of ['', '  ', null]) assert.equal(toStorefrontAddress({ street_address, ...town }), null);
+  assert.equal(toStorefrontAddress(null), null);
+  assert.deepEqual(toStorefrontAddress({ street_address: '1 Main St', ...town }), {
+    addressLines: ['1 Main St'], locality: 'Spring Hill', administrativeArea: 'TN', postalCode: '37174', regionCode: 'US',
+  });
 });
