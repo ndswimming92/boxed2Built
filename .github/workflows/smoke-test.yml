@@ -70,7 +70,7 @@ jobs:
           COVERED="$COVERED"'|src/pages/admin/NewsPage\.tsx$'
           COVERED="$COVERED"'|src/services/newsService\.ts$'
           COVERED="$COVERED"'|src/pages/NewsPage\.tsx$'
-          COVERED="$COVERED"'|src/components/(CouponPopup|ui/(NewsTopicMenu|SaleFilters))\.tsx$'
+          COVERED="$COVERED"'|src/components/(CouponPopup|ui/(NewsTopicMenu|NewsScrollBar|SaleFilters))\.tsx$'
           COVERED="$COVERED"'|src/(components/holiday/|utils/holidayTheme\.ts$)'
           COVERED="$COVERED"'|src/pages/admin/(PageHeadings|PartnerLeads|SiteReview)Page\.tsx$'
           COVERED="$COVERED"'|src/pages/admin/YearInReviewPage\.tsx$'
@@ -177,7 +177,7 @@ jobs:
           - name: Admin dashboard
             files: tests/dashboard.spec.ts tests/goals.spec.ts tests/year-in-review.spec.ts
           - name: News feed, coupon popup, partner leads and site review
-            files: tests/news-sales-filters.spec.ts tests/news-resilience.spec.ts tests/news-subscribe.spec.ts tests/coupon-popup.spec.ts tests/holiday-snow.spec.ts tests/inquiry-price-card.spec.ts tests/page-headings.spec.ts tests/facebook-posts.spec.ts tests/partner-leads.spec.ts tests/site-review.spec.ts
+            files: tests/news-sales-filters.spec.ts tests/news-resilience.spec.ts tests/news-subscribe.spec.ts tests/news-scroll-rail.spec.ts tests/coupon-popup.spec.ts tests/holiday-snow.spec.ts tests/inquiry-price-card.spec.ts tests/page-headings.spec.ts tests/facebook-posts.spec.ts tests/partner-leads.spec.ts tests/site-review.spec.ts
           - name: Inquiries, coupons and referral QR codes
             files: tests/inquiries-workflow.spec.ts tests/coupons.spec.ts tests/referral-qr.spec.ts tests/customer-photos.spec.ts
           - name: Job card - what it shows and its email panels
