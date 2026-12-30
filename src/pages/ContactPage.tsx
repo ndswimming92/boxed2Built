@@ -16,8 +16,13 @@ import {
   LOCAL_SEO_CONTENT,
   getLocalSeoContentWithPhone
 } from '../constants/localSEO';
+import { groupBusinessHours } from '../utils/businessHours';
 import { usePageH1 } from '../hooks/usePageHeadings';
 import { PAGE_H1S } from '../constants/pageH1s';
+
+// Icon beside the text when stacked, above it once the four sit side by side.
+const detailCls = 'flex items-start gap-4 lg:flex-col';
+const detailIconCls = 'w-12 h-12 bg-brand-navy-deep rounded-lg flex items-center justify-center shrink-0';
 
 const ContactPage: React.FC = () => {
   const h1 = usePageH1('/contact', PAGE_H1S['/contact']);
@@ -86,98 +91,15 @@ const ContactPage: React.FC = () => {
           </div>
         </section>
 
-        {/* Contact Information */}
+        {/* Contact details across the top, quote form centered beneath. Phones get the form first. */}
         <section className="py-12 bg-white">
           <div className="container mx-auto px-4">
-            <div className="max-w-6xl mx-auto">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 justify-center">
-                
-                {/* Contact Details */}
-                <div className="order-2 lg:order-1">
-                  <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-8">Get In Touch</h2>
-                  
-                  <div className="space-y-6 mb-8">
-                    <div className="flex items-start">
-                      <div className="w-12 h-12 bg-brand-navy-deep rounded-lg flex items-center justify-center mr-4 shrink-0">
-                        <Phone className="text-brand-gold-cta" size={24} />
-                      </div>
-                      <div>
-                        <h3 className="text-base font-semibold text-gray-900 mb-1">Phone</h3>
-                        <a 
-                          href={`tel:${phoneMachine}`} 
-                          className="text-brand-navy hover:text-brand-navy-dark text-lg"
-                        >
-                          {phoneDisplay}
-                        </a>
-                        <p className="text-gray-700 text-sm mt-1">Call for immediate assistance or quotes</p>
-                      </div>
-                    </div>
-                    
-                    <div className="flex items-start">
-                      <div className="w-12 h-12 bg-brand-navy-deep rounded-lg flex items-center justify-center mr-4 shrink-0">
-                        <Mail className="text-brand-gold-cta" size={24} />
-                      </div>
-                      <div>
-                        <h3 className="text-base font-semibold text-gray-900 mb-1">Email</h3>
-                        <a 
-                          href="#" 
-                          onClick={(e) => { e.preventDefault(); handleEmailClick(); }}
-                          className="text-brand-navy hover:text-brand-navy-dark"
-                        >
-                          nicholas.davidson@boxed2built.com
-                        </a>
-                        <p className="text-gray-700 text-sm mt-1">Send us your furniture assembly questions</p>
-                      </div>
-                    </div>
-                    
-                    <div className="flex items-start">
-                      <div className="w-12 h-12 bg-brand-navy-deep rounded-lg flex items-center justify-center mr-4 shrink-0">
-                        <MapPin className="text-brand-gold-cta" size={24} />
-                      </div>
-                      <div>
-                        <h3 className="text-base font-semibold text-gray-900 mb-1">Service Area</h3>
-                        <p className="text-gray-700">Spring Hill, TN</p>
-                        <p className="text-gray-700 text-sm mt-1">
-                          Also serving Columbia, Franklin, Thompson's Station, Brentwood & surrounding areas
-                        </p>
-                      </div>
-                    </div>
-                    
-                    <div className="flex items-start">
-                      <div className="w-12 h-12 bg-brand-navy-deep rounded-lg flex items-center justify-center mr-4 shrink-0">
-                        <Clock className="text-brand-gold-cta" size={24} />
-                      </div>
-                      <div>
-                        <h3 className="text-base font-semibold text-gray-900 mb-1">Hours</h3>
-                        {businessData?.businessHours && businessData.businessHours.length > 0 ? (
-                          <>
-                            {businessData.businessHours.map((hours) => {
-                              const formatTime = (time: string | null) => {
-                                if (!time) return '';
-                                const [hour, minute] = time.split(':');
-                                const hourNum = parseInt(hour);
-                                const ampm = hourNum >= 12 ? 'PM' : 'AM';
-                                const displayHour = hourNum > 12 ? hourNum - 12 : hourNum === 0 ? 12 : hourNum;
-                                return `${displayHour}:${minute} ${ampm}`;
-                              };
+            <div className="max-w-6xl mx-auto flex flex-col gap-12">
 
-                              return (
-                                <p key={hours.id} className="text-gray-700">
-                                  {hours.day_of_week}: {hours.is_closed ? 'Closed' : `${formatTime(hours.opens)} - ${formatTime(hours.closes)}`}
-                                </p>
-                              );
-                            })}
-                          </>
-                        ) : (
-                          <>
-                            <p className="text-gray-700">Saturday: 9:00 AM - 4:00 PM</p>
-                            <p className="text-gray-700">Sunday: 1:30 PM - 4:00 PM</p>
-                          </>
-                        )}
-                        <p className="text-gray-700 text-sm mt-1">Flexible scheduling available</p>
-                      </div>
-                    </div>
-                  </div>
+              {/* Contact Details */}
+              <div className="order-2 md:order-1">
+                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
+                  <h2 className="text-2xl md:text-3xl font-bold text-gray-900">Get In Touch</h2>
 
                   {/* Quick Contact Buttons */}
                   <div className="flex flex-col sm:flex-row gap-4">
@@ -193,15 +115,84 @@ const ContactPage: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Contact Form */}
-                <div className="order-1 lg:order-2">
-                  <BookingCallout
-                    pageSection="contact_page"
-                    body="Skip the back-and-forth — see the days and start times we actually have open and take one. You'll get an email as soon as it's confirmed."
-                    className="mb-6"
-                  />
-                  <ContactForm />
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-6 md:gap-y-8">
+                  <div className={detailCls}>
+                    <div className={detailIconCls}>
+                      <Phone className="text-brand-gold-cta" size={24} />
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="text-base font-semibold text-gray-900 mb-1">Phone</h3>
+                      <a
+                        href={`tel:${phoneMachine}`}
+                        className="text-brand-navy hover:text-brand-navy-dark"
+                      >
+                        {phoneDisplay}
+                      </a>
+                      <p className="text-gray-700 text-sm mt-1">Call for immediate assistance or quotes</p>
+                    </div>
+                  </div>
+
+                  <div className={detailCls}>
+                    <div className={detailIconCls}>
+                      <Mail className="text-brand-gold-cta" size={24} />
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="text-base font-semibold text-gray-900 mb-1">Email</h3>
+                      <a
+                        href="#"
+                        onClick={(e) => { e.preventDefault(); handleEmailClick(); }}
+                        className="text-brand-navy hover:text-brand-navy-dark"
+                      >
+                        {/* Where a narrow column has to break the address, break it here. */}
+                        nicholas.davidson<wbr />@boxed2built.com
+                      </a>
+                      <p className="text-gray-700 text-sm mt-1">Send us your furniture assembly questions</p>
+                    </div>
+                  </div>
+
+                  <div className={detailCls}>
+                    <div className={detailIconCls}>
+                      <MapPin className="text-brand-gold-cta" size={24} />
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="text-base font-semibold text-gray-900 mb-1">Service Area</h3>
+                      <p className="text-gray-700">Spring Hill, TN</p>
+                      <p className="text-gray-700 text-sm mt-1">
+                        Also serving Columbia, Franklin, Thompson's Station, Brentwood & surrounding areas
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className={detailCls}>
+                    <div className={detailIconCls}>
+                      <Clock className="text-brand-gold-cta" size={24} />
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="text-base font-semibold text-gray-900 mb-1">Hours</h3>
+                      {businessData?.businessHours && businessData.businessHours.length > 0 ? (
+                        groupBusinessHours(businessData.businessHours).map(({ days, time }) => (
+                          <p key={days} className="text-gray-700">{days}: {time}</p>
+                        ))
+                      ) : (
+                        <>
+                          <p className="text-gray-700">Saturday: 9:00 AM - 4:00 PM</p>
+                          <p className="text-gray-700">Sunday: 1:30 PM - 4:00 PM</p>
+                        </>
+                      )}
+                      <p className="text-gray-700 text-sm mt-1">Flexible scheduling available</p>
+                    </div>
+                  </div>
                 </div>
+              </div>
+
+              {/* Contact Form */}
+              <div className="order-1 md:order-2 w-full max-w-3xl mx-auto">
+                <BookingCallout
+                  pageSection="contact_page"
+                  body="Skip the back-and-forth — see the days and start times we actually have open and take one. You'll get an email as soon as it's confirmed."
+                  className="mb-6"
+                />
+                <ContactForm />
               </div>
             </div>
           </div>
