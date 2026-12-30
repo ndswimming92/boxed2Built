@@ -82,6 +82,9 @@ const viewKey = (view: NewsView) => `${view.topic}|${newsViewToSearch(view)}`;
 
 const ALL_NEWS_VIEW: NewsView = { topic: 'all', order: 'newest', ...NO_SALES_FILTERS };
 
+/** Cards shown at first, and how many each "Show more" press adds. */
+const CARDS_PER_BATCH = 12;
+
 /**
  * The page link is the source of truth for what is on screen, so a filtered
  * view can be shared, bookmarked and stepped through with the back button. It
@@ -291,6 +294,12 @@ const NewsPage: React.FC = () => {
   const error = failedKey === key;
   const loadingMore = loadingMoreKey === key;
   const showingSaved = staleKey === key;
+  // How many of the loaded cards are on screen. Remembers its view, like the
+  // keys above, so a new filter or sort starts again from the first batch.
+  const [revealed, setRevealed] = useState<{ key: string; count: number } | null>(null);
+  const shownCount = revealed?.key === key ? revealed.count : CARDS_PER_BATCH;
+  const visibleItems = items.slice(0, shownCount);
+  const hiddenCount = items.length - visibleItems.length;
 
   // The view the visitor is on right now, so a slow "load more" for one they
   // have already left cannot append to the wrong list.
@@ -437,6 +446,8 @@ const NewsPage: React.FC = () => {
     }
     setLoadingMoreKey(requestedView);
     setFailedKey(null);
+    // Asked for on purpose: every loaded card shows now, and the next page in full.
+    setRevealed({ key: requestedView, count: Number.POSITIVE_INFINITY });
     try {
       const result = await getPublishedNews({
         topic: requestedTopic === 'all' ? null : requestedTopic,
@@ -625,10 +636,24 @@ const NewsPage: React.FC = () => {
                       </div>
                     )}
                     <div ref={listRef} className="grid gap-6 lg:grid-cols-2">
-                      {items.map((item) => (
+                      {visibleItems.map((item) => (
                         <NewsCard key={item.id} item={item} />
                       ))}
                     </div>
+
+                    {(hiddenCount > CARDS_PER_BATCH || (hiddenCount > 0 && !hasMore)) && (
+                      <div className="mt-8 text-center">
+                        <button
+                          type="button"
+                          onClick={() => setRevealed({ key, count: shownCount + CARDS_PER_BATCH })}
+                          className="rounded-lg border-2 border-brand-navy px-6 py-2.5 font-medium text-brand-navy hover:border-brand-navy-dark hover:text-brand-navy-dark hover:bg-gray-50 transition-colors"
+                        >
+                          {hiddenCount > CARDS_PER_BATCH
+                            ? `Show ${CARDS_PER_BATCH} more`
+                            : `Show all ${items.length}`}
+                        </button>
+                      </div>
+                    )}
 
                     {error && (
                       <p className="mt-6 text-center text-sm text-red-700">
@@ -636,7 +661,8 @@ const NewsPage: React.FC = () => {
                       </p>
                     )}
 
-                    {hasMore && (
+                    {/* The last few loaded cards come with the next page. */}
+                    {hasMore && hiddenCount <= CARDS_PER_BATCH && (
                       <div className="mt-8 text-center">
                         <button
                           type="button"
@@ -720,7 +746,7 @@ const NewsPage: React.FC = () => {
           </div>
         </section>
       </main>
-      <NewsScrollBar listRef={listRef} total={total} loaded={items.length} />
+      <NewsScrollBar listRef={listRef} total={total} loaded={visibleItems.length} />
       <Footer />
     </>
   );
