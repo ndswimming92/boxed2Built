@@ -94,7 +94,7 @@ const AboutPage: React.FC = () => {
                   </p>
                 </div>
                 
-                <div className="relative">
+                <div className="relative order-first lg:order-none">
                   <ClickableImage
                     src={MARKETING_IMAGES.founderPortrait.src}
                     alt="Nicholas Davidson, owner and founder of Boxed2Built furniture assembly service, smiling outdoors in Spring Hill Tennessee"
@@ -104,7 +104,7 @@ const AboutPage: React.FC = () => {
                       {...MARKETING_IMAGES.founderPortrait}
                       sizes="(max-width: 1024px) 100vw, 500px"
                       alt="Nicholas Davidson, owner and founder of Boxed2Built furniture assembly service, smiling outdoors in Spring Hill Tennessee"
-                      className="rounded-lg shadow-lg object-cover w-full h-auto"
+                      className="rounded-lg shadow-lg object-cover w-full aspect-[4/3] lg:aspect-auto h-auto"
                       loading="lazy"
                     />
                   </ClickableImage>
