@@ -18,6 +18,9 @@ export interface HolidaySnowProps {
 const TEXT_FIELD = 'textarea, select, input:not([type=checkbox], [type=radio], [type=button], [type=submit])';
 const HINT = 'Catch a falling snowflake to build me!';
 const BUBBLE_MS = 7000;
+/** The first hint waits for this much scrolling or this long, so it never covers the page's opening. */
+const HINT_SCROLL_PX = 300;
+const HINT_DELAY_MS = 4000;
 
 /** Someone is typing, checking out, or has the homepage quote form in front of them. */
 function isVisitorBusy(): boolean {
@@ -50,6 +53,8 @@ export default function HolidaySnow({ pathname, quiet }: HolidaySnowProps) {
   const [bubble, setBubble] = useState<string | null>(
     () => (readSnowmanParts() === 0 && !isHintSeen() ? HINT : null),
   );
+  const [hintWaiting, setHintWaiting] = useState(true);
+  const shownBubble = hintWaiting && bubble === HINT ? null : bubble;
 
   const partsRef = useRef(parts);
   const lineRef = useRef(0);
@@ -73,13 +78,27 @@ export default function HolidaySnow({ pathname, quiet }: HolidaySnowProps) {
   }, [pathname]);
 
   useEffect(() => {
-    if (!bubble || !active || resting) return;
+    if (!hintWaiting) return undefined;
+    const release = () => setHintWaiting(false);
+    const onScroll = () => {
+      if (window.scrollY >= HINT_SCROLL_PX) release();
+    };
+    const timer = window.setTimeout(release, HINT_DELAY_MS);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, [hintWaiting]);
+
+  useEffect(() => {
+    if (!shownBubble || !active || resting) return;
     const timer = window.setTimeout(() => {
       setBubble(null);
       rememberHintSeen();
     }, BUBBLE_MS);
     return () => window.clearTimeout(timer);
-  }, [bubble, active, resting]);
+  }, [shownBubble, active, resting]);
 
   const changeParts = useCallback((next: number) => {
     partsRef.current = next;
@@ -114,6 +133,7 @@ export default function HolidaySnow({ pathname, quiet }: HolidaySnowProps) {
   };
 
   const startOver = () => {
+    setHintWaiting(false);
     changeParts(0);
     setBubble(HINT);
     snowmanRef.current?.focus();
@@ -128,7 +148,7 @@ export default function HolidaySnow({ pathname, quiet }: HolidaySnowProps) {
           <Snowman
             ref={snowmanRef}
             parts={parts}
-            bubble={bubble}
+            bubble={shownBubble}
             onPress={pressSnowman}
             onStartOver={startOver}
           />
@@ -139,12 +159,12 @@ export default function HolidaySnow({ pathname, quiet }: HolidaySnowProps) {
         type="button"
         onClick={toggle}
         aria-label={active ? 'Turn the snow off' : 'Turn the snow on'}
-        className={`fixed bottom-4 left-3 sm:bottom-6 sm:left-6 z-45 flex h-11 items-center gap-1.5 rounded-full bg-brand-navy-deep/90 px-3 text-xs font-semibold text-white shadow-lg transition-[background-color,opacity,visibility] duration-300 hover:bg-brand-navy-deep ${
+        className={`fixed bottom-4 left-3 sm:bottom-6 sm:left-6 z-45 flex h-11 w-11 items-center justify-center gap-1.5 rounded-full bg-brand-navy-deep/90 text-xs sm:w-auto sm:px-3 font-semibold text-white shadow-lg transition-[background-color,opacity,visibility] duration-300 hover:bg-brand-navy-deep ${
           atPageEnd ? 'invisible opacity-0' : ''
         }`}
       >
         <Snowflake size={18} className={active ? 'text-brand-gold' : 'text-white/70'} aria-hidden="true" />
-        {active ? 'On' : 'Off'}
+        <span className="hidden sm:inline">{active ? 'On' : 'Off'}</span>
       </button>
     </div>
   );
