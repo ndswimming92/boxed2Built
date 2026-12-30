@@ -15,6 +15,11 @@ const SHORT_DAYS: Record<string, string> = {
   Sunday: 'Sun',
 };
 
+const WEEK = Object.keys(SHORT_DAYS);
+
+const isNextDay = (day: string, next: string) =>
+  WEEK.includes(day) && WEEK.indexOf(next) === WEEK.indexOf(day) + 1;
+
 const shortDay = (day: string) => SHORT_DAYS[day] ?? day;
 
 function formatTime(time: string | null): string {
@@ -35,7 +40,7 @@ export function groupBusinessHours(hours: DayHours[]): { days: string; time: str
   for (const day of hours) {
     const time = day.is_closed ? 'Closed' : `${formatTime(day.opens)} – ${formatTime(day.closes)}`;
     const previous = groups[groups.length - 1];
-    if (previous?.time === time) {
+    if (previous?.time === time && isNextDay(previous.last, day.day_of_week)) {
       previous.last = day.day_of_week;
     } else {
       groups.push({ first: day.day_of_week, last: day.day_of_week, time });

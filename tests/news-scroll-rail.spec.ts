@@ -6,6 +6,8 @@ import { test, expect, type Page } from '@playwright/test';
  */
 
 const COUNT = 24;
+/** Cards the page shows before "Show more" is pressed. */
+const FIRST_BATCH = 12;
 const ROWS = Array.from({ length: COUNT }, (_, i) => ({
   id: String(i + 1),
   organization_id: 'org-1',
@@ -39,7 +41,15 @@ async function open(page: Page, width: number, rows = ROWS) {
     });
   });
   await page.goto('/tests/harness/news-public.html?topic=all');
-  await expect(page.locator('[data-news-card]')).toHaveCount(rows.length);
+  const cards = page.locator('[data-news-card]');
+  // A long list opens with its first batch; the rest wait behind a button.
+  await expect(cards).toHaveCount(Math.min(rows.length, FIRST_BATCH));
+  if (rows.length > FIRST_BATCH) {
+    await page.getByRole('button', { name: `Show all ${rows.length}` }).click();
+    await expect(cards).toHaveCount(rows.length);
+    // Reaching the button scrolled the page down.
+    await page.evaluate(() => window.scrollTo(0, 0));
+  }
 }
 
 const rail = (page: Page) =>
@@ -48,7 +58,7 @@ const rail = (page: Page) =>
 const scrollToCard = (page: Page, index: number) =>
   page.locator('[data-news-card]').nth(index).evaluate((el) => el.scrollIntoView({ block: 'center' }));
 
-for (const width of [900, 1280, 1520, 1920]) {
+for (const width of [900, 1100, 1280, 1520, 1920]) {
   test(`the rail sits clear of the cards at ${width}px`, async ({ page }) => {
     await open(page, width);
     await scrollToCard(page, COUNT / 2);
@@ -64,14 +74,17 @@ for (const width of [900, 1280, 1520, 1920]) {
 }
 
 test('the rail is not shown when the margin is too narrow for it', async ({ page }) => {
-  await open(page, 1100);
+  await open(page, 1040);
   await scrollToCard(page, COUNT / 2);
+  // Outlast the fade in: a rail that is about to appear also starts at 0.
+  await page.waitForTimeout(600);
   await expect(rail(page)).toHaveCSS('opacity', '0');
 });
 
 test('the rail is not shown for a list that fits on the screen', async ({ page }) => {
   await open(page, 1520, ROWS.slice(0, 2));
   await scrollToCard(page, 0);
+  await page.waitForTimeout(600);
   await expect(rail(page)).toHaveCSS('opacity', '0');
 });
 

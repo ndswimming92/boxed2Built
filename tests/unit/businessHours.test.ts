@@ -37,6 +37,17 @@ test('a different day in the middle of the week splits the range', () => {
   );
 });
 
+test('a day with no hours on file is not swept into a range', () => {
+  assert.deepEqual(
+    groupBusinessHours([
+      day('Monday', '08:00', '17:00'),
+      day('Wednesday', '08:00', '17:00'),
+      day('Thursday', '08:00', '17:00'),
+    ]).map((group) => group.days),
+    ['Mon', 'Wed – Thu'],
+  );
+});
+
 test('noon and midnight read as 12', () => {
   assert.equal(groupBusinessHours([day('Saturday', '00:00', '12:30')])[0].time, '12:00 AM – 12:30 PM');
 });
