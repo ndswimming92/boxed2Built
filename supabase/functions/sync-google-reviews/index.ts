@@ -75,7 +75,7 @@ Deno.serve(async (req) => {
   const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
   const { data: connection } = await admin
     .from('integration_connections')
-    .select('id, account_identifier, external_resource_id, sync_error')
+    .select('id, account_identifier, external_resource_id, sync_error, metadata')
     .eq('provider', 'google_business')
     .eq('status', 'connected')
     .order('created_at', { ascending: false })
@@ -101,7 +101,7 @@ Deno.serve(async (req) => {
 
     const { data: stored, error: storedError } = await admin
       .from('customer_reviews')
-      .select('id, author_name, review_body, rating_value, date_published, source, google_review_id, google_synced_at, google_removed_at')
+      .select('id, author_name, review_body, rating_value, date_published, source, is_active, google_review_id, google_synced_at, google_removed_at, google_reply, google_replied_at')
       .eq('business_id', business.id)
       .returns<StoredReview[]>();
     if (storedError) throw new Error(storedError.message);
@@ -143,12 +143,17 @@ Deno.serve(async (req) => {
     if (plan.remove.length > 0) check(await admin.from('customer_reviews').delete().in('id', plan.remove));
 
     // The first run brings in old reviews, which are not news.
-    const firstRun = !stored.some((row) => row.google_review_id);
+    const imported = Boolean(connection.metadata?.reviews_imported_at);
+    const firstRun = !imported && !stored.some((row) => row.google_review_id);
     if (added.length > 0 && !firstRun && business.email) {
       await emailOwner(business.email, added).catch((error) => console.error('sync-google-reviews: alert failed', error));
     }
-    if (connection.sync_error?.startsWith(ERROR_PREFIX)) {
-      await admin.from('integration_connections').update({ sync_error: null }).eq('id', connection.id);
+    const settled = {
+      ...(connection.sync_error?.startsWith(ERROR_PREFIX) ? { sync_error: null } : {}),
+      ...(imported ? {} : { metadata: { ...connection.metadata, reviews_imported_at: now.toISOString() } }),
+    };
+    if (Object.keys(settled).length > 0) {
+      check(await admin.from('integration_connections').update(settled).eq('id', connection.id));
     }
     return json({ total: reviews.length, added: added.length, hidden: plan.hide.length, unmatched: plan.unmatched });
   } catch (error) {

@@ -9,6 +9,7 @@ export interface GoogleReview {
   starRating?: string;
   comment?: string;
   createTime: string;
+  reviewReply?: { comment?: string; updateTime?: string };
 }
 
 export interface StoredReview {
@@ -18,9 +19,12 @@ export interface StoredReview {
   rating_value: number;
   date_published: string;
   source: string | null;
+  is_active: boolean | null;
   google_review_id: string | null;
   google_synced_at: string | null;
   google_removed_at: string | null;
+  google_reply: string | null;
+  google_replied_at: string | null;
 }
 
 export interface NewReview {
@@ -29,12 +33,14 @@ export interface NewReview {
   review_body: string;
   rating_value: number;
   date_published: string;
+  google_reply: string | null;
+  google_replied_at: string | null;
 }
 
 export interface ReviewSyncPlan {
   inserts: NewReview[];
   updates: { id: string; changes: Record<string, unknown> }[];
-  /** Gone from Google: hidden now, deleted once they have been gone a month. */
+  /** Gone from Google: hidden now, deleted a month after they were last seen there. */
   hide: string[];
   remove: string[];
   /** Hand-typed reviews with no match on Google, so the owner can look for doubles. */
@@ -78,6 +84,8 @@ function fromGoogle(review: GoogleReview): NewReview | null {
     review_body: originalText(review.comment),
     rating_value: rating,
     date_published: localDay(review.createTime),
+    google_reply: originalText(review.reviewReply?.comment) || null,
+    google_replied_at: review.reviewReply?.updateTime ?? null,
   };
 }
 
@@ -126,6 +134,12 @@ export function planReviewSync(
     if (row.review_body !== review.review_body) changes.review_body = review.review_body;
     if (row.rating_value !== review.rating_value) changes.rating_value = review.rating_value;
     if (row.date_published !== review.date_published) changes.date_published = review.date_published;
+    // A reply sent from here in the last day may not be in Google's list yet.
+    const justReplied = row.google_replied_at && now.getTime() - Date.parse(row.google_replied_at) < DAY_MS;
+    if (row.google_reply !== review.google_reply && !justReplied) {
+      Object.assign(changes, { google_reply: review.google_reply, google_replied_at: review.google_replied_at });
+    }
+    // Only ever set on reviews this sync hid itself, so one the owner hid stays hidden.
     if (row.google_removed_at) Object.assign(changes, { google_removed_at: null, is_active: true });
     const syncedAt = row.google_synced_at ? Date.parse(row.google_synced_at) : 0;
     if (Object.keys(changes).length > 0 || now.getTime() - syncedAt > DAY_MS) {
@@ -137,8 +151,9 @@ export function planReviewSync(
     const present = new Set(google.map((review) => review.reviewId));
     for (const row of stored) {
       if (!row.google_review_id || present.has(row.google_review_id)) continue;
-      if (!row.google_removed_at) plan.hide.push(row.id);
-      else if (now.getTime() - Date.parse(row.google_removed_at) > KEEP_REMOVED_DAYS * DAY_MS) plan.remove.push(row.id);
+      const lastSeen = row.google_synced_at ? Date.parse(row.google_synced_at) : 0;
+      if (now.getTime() - lastSeen > KEEP_REMOVED_DAYS * DAY_MS) plan.remove.push(row.id);
+      else if (row.is_active) plan.hide.push(row.id);
     }
     plan.unmatched = [...handTyped].map((row) => row.author_name);
   }

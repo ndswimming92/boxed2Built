@@ -175,6 +175,7 @@ export type CustomerReview = {
   source: string;
   google_review_id?: string | null;
   google_removed_at?: string | null;
+  google_reply?: string | null;
   collected_at_completion: boolean;
   created_at: string;
   updated_at: string;
