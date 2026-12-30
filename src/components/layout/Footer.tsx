@@ -382,7 +382,7 @@ const Footer: React.FC = () => {
             </div>
 
             {/* Social icons */}
-            <div className="flex items-center justify-center md:justify-start gap-4 mt-auto">
+            <div className="flex items-center justify-center md:justify-start gap-1 md:-ml-3 mt-auto">
               {socialMedia.map((social) => {
                 const platform = social.platform.toLowerCase();
                 const label = social.platform;
@@ -397,7 +397,7 @@ const Footer: React.FC = () => {
                     href={getSocialUrl(platform, social.profile_url)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-gray-400 hover:text-white transition-colors"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-full text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
                     aria-label={label}
                     onClick={() => handleSocialClick(platform)}
                   >
@@ -407,7 +407,7 @@ const Footer: React.FC = () => {
               })}
               <a
                 href={`mailto:${email}?subject=Contact%20-%20Footer&body=Source:%20Website%20Footer`}
-                className="text-gray-400 hover:text-white transition-colors"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
                 aria-label={`Email Boxed2Built at ${email}`}
                 onClick={() => handleSocialClick('email')}
               >
@@ -415,7 +415,7 @@ const Footer: React.FC = () => {
               </a>
               <a
                 href={`tel:${phoneTel}`}
-                className="text-gray-400 hover:text-white transition-colors"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
                 aria-label="Call Boxed2Built"
                 onClick={() => handleSocialClick('phone')}
               >
