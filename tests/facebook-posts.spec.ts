@@ -31,7 +31,7 @@ const post = (id: string, extra: Row = {}): Row => ({
 
 async function open(
   page: Page,
-  options: { draft?: Row | null; history?: Row[]; next?: Row; publish?: { status: number; json: Row } },
+  options: { draft?: Row | null; history?: Row[]; next?: Row; publish?: { status: number; json: Row }; google?: { status: number; json: Row } },
 ) {
   await page.addInitScript(() => {
     localStorage.setItem(
@@ -53,6 +53,14 @@ async function open(
     const drafts = route.request().url().includes('status=eq.draft');
     return route.fulfill({ json: drafts ? (options.draft ? [options.draft] : []) : (options.history ?? []) });
   });
+  if (options.google) {
+    await page.route('**/rest/v1/integration_connections**', (route) =>
+      route.fulfill({ json: [{ external_resource_id: 'locations/2' }] }));
+    await page.route('**/functions/v1/publish-google-post', (route) => {
+      calls.push({ name: 'publish-google-post', body: route.request().postDataJSON() as Row });
+      return route.fulfill(options.google);
+    });
+  }
   await page.route('**/functions/v1/*-facebook-post', (route) => {
     const name = new URL(route.request().url()).pathname.split('/').pop()!;
     calls.push({ name, body: route.request().postDataJSON() as Row });
@@ -131,6 +139,41 @@ test('a post Facebook refuses stays put with the reason', async ({ page }) => {
   await expect(page.getByRole('alert')).toContainText('Session expired');
   await expect(box(page)).toHaveValue('Keep my edit');
   await expect(page.getByRole('button', { name: 'Post to Facebook' })).toBeEnabled();
+});
+
+test('goes to Google as well, unless that is unticked', async ({ page }) => {
+  const calls = await open(page, {
+    draft: post('a'),
+    google: { status: 200, json: { url: 'https://local.google.com/place?id=1' } },
+  });
+  await page.getByRole('button', { name: 'Post to Facebook and Google' }).click();
+  await expect(page.getByText("It's on your Page and your Google profile.")).toBeVisible();
+  await expect(page.getByRole('link', { name: 'View on Google' })).toHaveAttribute('href', 'https://local.google.com/place?id=1');
+  expect(calls.map((call) => call.name)).toEqual(['publish-facebook-post', 'publish-google-post']);
+
+  await page.getByRole('button', { name: 'Write the next one' }).click();
+  await page.getByLabel('Also post to your Google profile').uncheck();
+  await page.getByRole('button', { name: 'Post to Facebook', exact: true }).click();
+  await expect(page.getByText("It's on your Page.")).toBeVisible();
+  expect(calls.filter((call) => call.name === 'publish-google-post')).toHaveLength(1);
+});
+
+test('a post Google refuses says why and can be tried again', async ({ page }) => {
+  const google = { status: 502, json: { error: 'Google said no.' } as Row };
+  await open(page, {
+    draft: post('a'),
+    google,
+    history: [post('ended', { status: 'posted', message: 'Old offer', expires_at: '2020-01-01T00:00:00Z' })],
+  });
+  await page.getByRole('button', { name: 'Post to Facebook and Google' }).click();
+  await expect(page.getByText("It's on your Page.")).toBeVisible();
+  await expect(page.getByText('Not on Google: Google said no.')).toBeVisible();
+
+  // The ended offer has no button, so this is the refused one.
+  Object.assign(google, { status: 200, json: { url: null } });
+  await page.getByRole('button', { name: 'Post to Google', exact: true }).click();
+  await expect(page.getByText('On Google', { exact: true })).toBeVisible();
+  await expect(page.getByText('Not on Google')).toHaveCount(0);
 });
 
 test('fits a phone', async ({ page }) => {

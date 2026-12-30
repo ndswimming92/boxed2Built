@@ -1,8 +1,8 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2.49.1';
 import { authorizeAdminOrService } from '../_shared/authorize.ts';
-import { describeGoogleError, GOOGLE_V4_URL, googlePhotoSize, locationPath } from '../_shared/googleBusiness.ts';
-import { readImageInfo, renderInstagramJpeg } from '../_shared/instagramImage.ts';
+import { describeGoogleError, GOOGLE_V4_URL, locationPath } from '../_shared/googleBusiness.ts';
+import { googleJpeg } from '../_shared/googleImage.ts';
 import { getGoogleAccessToken } from '../_shared/youtube.ts';
 
 const corsHeaders = {
@@ -10,8 +10,6 @@ const corsHeaders = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Client-Info, Apikey, X-Correlation-Id, X-Session-Correlation-Id',
 };
-
-const BUCKET = 'gallery-images';
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -63,29 +61,8 @@ Deno.serve(async (req) => {
     const token = await getGoogleAccessToken('google_business', 'Google Business Profile');
     if (!token.ok) return await fail(token.error, token.status);
 
-    // Gallery photos are WebP, which Google does not take, so it gets a JPEG copy.
-    const source = await fetch(item.src);
-    if (!source.ok) return await fail(`Could not read the gallery photo (HTTP ${source.status}).`);
-    const bytes = new Uint8Array(await source.arrayBuffer());
-    const info = readImageInfo(bytes);
-    if (!info) return await fail('Could not read the photo.', 400);
-    const size = googlePhotoSize(info.width, info.height);
-    if (!size) return await fail('This photo is too small for Google, which needs at least 250 pixels on each side.', 400);
-    const jpeg = await renderInstagramJpeg(bytes, {
-      compliant: false,
-      reasons: [],
-      canvasWidth: size.width,
-      canvasHeight: size.height,
-      photoWidth: size.width,
-      photoHeight: size.height,
-      padded: false,
-    });
-    const path = `google-ready/${item.id}.jpg`;
-    const { error: uploadError } = await admin.storage
-      .from(BUCKET)
-      .upload(path, jpeg, { contentType: 'image/jpeg', cacheControl: '60', upsert: true });
-    if (uploadError) return await fail(`Could not prepare the photo for Google: ${uploadError.message}`);
-    const sourceUrl = admin.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+    const photo = await googleJpeg(admin, item.src, item.id);
+    if ('error' in photo) return await fail(photo.error);
 
     // Claimed before the call, so a double click cannot add the photo twice.
     const { data: claim } = await save({ google_posted_at: new Date().toISOString(), google_post_error: null })
@@ -102,7 +79,7 @@ Deno.serve(async (req) => {
         mediaFormat: 'PHOTO',
         locationAssociation: { category: 'ADDITIONAL' },
         description: item.title,
-        sourceUrl,
+        sourceUrl: photo.url,
       }),
     });
     const body = await res.json().catch(() => ({}));
