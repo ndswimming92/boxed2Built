@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertCircle, CheckCircle2, ExternalLink, Link as LinkIcon, RefreshCw, Send } from 'lucide-react';
 import { Facebook } from '../../components/ui/BrandIcons';
 import { useAuth } from '../../contexts/AuthContext';
-import { draftFacebookPost, getFacebookPosts, publishFacebookPost } from '../../services/facebookPostService';
+import { draftFacebookPost, getFacebookPosts, publishFacebookPost, publishGooglePost } from '../../services/facebookPostService';
+import { isGoogleBusinessConnected } from '../../services/googleBusinessSyncService';
 import type { FacebookPost, FacebookPostTopic } from '../../types/facebookPost';
 
 const TOPICS: { value: FacebookPostTopic | null; name: string }[] = [
@@ -33,14 +34,16 @@ const secondary = `${button} border border-slate-300 bg-white text-slate-700 hov
 const postUrl = (postId: string) => `https://www.facebook.com/${postId}`;
 const errorText = (cause: unknown) => (cause instanceof Error ? cause.message : 'Something went wrong');
 
-function needsNewDraft(draft: FacebookPost | null): boolean {
-  if (!draft) return true;
-  const now = Date.now();
-  if (draft.expires_at && new Date(draft.expires_at).getTime() <= now) return true;
-  return now - new Date(draft.created_at).getTime() > STALE_DAYS * 86_400_000;
+function hasEnded(post: FacebookPost): boolean {
+  return Boolean(post.expires_at && new Date(post.expires_at).getTime() <= Date.now());
 }
 
-type Busy = 'loading' | 'writing' | 'posting' | null;
+function needsNewDraft(draft: FacebookPost | null): boolean {
+  if (!draft) return true;
+  return hasEnded(draft) || Date.now() - new Date(draft.created_at).getTime() > STALE_DAYS * 86_400_000;
+}
+
+type Busy = 'loading' | 'writing' | 'posting' | 'google' | null;
 
 export function FacebookPostsView({ organizationId }: { organizationId: string | null }) {
   const [draft, setDraft] = useState<FacebookPost | null>(null);
@@ -49,7 +52,9 @@ export function FacebookPostsView({ organizationId }: { organizationId: string |
   const [history, setHistory] = useState<FacebookPost[]>([]);
   const [busy, setBusy] = useState<Busy>('loading');
   const [error, setError] = useState<string | null>(null);
-  const [posted, setPosted] = useState<{ postId: string | null } | null>(null);
+  const [posted, setPosted] = useState<{ postId: string | null; onGoogle: boolean } | null>(null);
+  const [googleConnected, setGoogleConnected] = useState(false);
+  const [alsoGoogle, setAlsoGoogle] = useState(true);
   const opened = useRef<string | null>(null);
 
   const show = useCallback((next: FacebookPost | null) => {
@@ -72,6 +77,10 @@ export function FacebookPostsView({ organizationId }: { organizationId: string |
     },
     [show],
   );
+
+  useEffect(() => {
+    isGoogleBusinessConnected().then(setGoogleConnected, () => setGoogleConnected(false));
+  }, []);
 
   // Opening the page is the only thing the owner should have to do to get a
   // post, so one is written straight away when none is waiting.
@@ -104,18 +113,34 @@ export function FacebookPostsView({ organizationId }: { organizationId: string |
     void write(next);
   };
 
+  /** Returns whether it worked. The reason it didn't stays with the post in the list below. */
+  const sendToGoogle = async (post: FacebookPost): Promise<boolean> => {
+    let result: Partial<FacebookPost>;
+    try {
+      result = { google_post_url: await publishGooglePost(post), google_posted_at: new Date().toISOString(), google_post_error: null };
+    } catch (cause) {
+      result = { google_post_error: errorText(cause) };
+    }
+    setHistory((current) => current.map((item) => (item.id === post.id ? { ...item, ...result } : item)));
+    return Boolean(result.google_posted_at);
+  };
+
   const publish = async () => {
     if (!draft) return;
     setBusy('posting');
     setError(null);
     try {
       const postId = await publishFacebookPost(draft, message);
-      setPosted({ postId });
-      setHistory((current) => [
-        { ...draft, message: message.trim(), status: 'posted', facebook_post_id: postId, posted_at: new Date().toISOString() },
-        ...current,
-      ]);
+      const sent: FacebookPost = {
+        ...draft,
+        message: message.trim(),
+        status: 'posted',
+        facebook_post_id: postId,
+        posted_at: new Date().toISOString(),
+      };
+      setHistory((current) => [sent, ...current]);
       show(null);
+      setPosted({ postId, onGoogle: googleConnected && alsoGoogle ? await sendToGoogle(sent) : false });
     } catch (cause) {
       setError(errorText(cause));
     } finally {
@@ -124,6 +149,11 @@ export function FacebookPostsView({ organizationId }: { organizationId: string |
   };
 
   const text = message.trim();
+  const canGoToGoogle = (post: FacebookPost) =>
+    googleConnected &&
+    post.status === 'posted' &&
+    !post.google_posted_at &&
+    !hasEnded(post);
 
   return (
     <div className="max-w-3xl">
@@ -172,7 +202,7 @@ export function FacebookPostsView({ organizationId }: { organizationId: string |
           <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-5">
             <p className="flex items-center gap-2 font-semibold text-emerald-900">
               <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
-              It's on your Page.
+              {posted.onGoogle ? "It's on your Page and your Google profile." : "It's on your Page."}
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               {posted.postId && (
@@ -230,10 +260,24 @@ export function FacebookPostsView({ organizationId }: { organizationId: string |
             )
           )}
 
+          {googleConnected && (
+            <label className="flex items-center gap-2 border-t border-slate-200 px-4 py-3 text-sm font-medium text-slate-900 sm:px-5">
+              <input
+                type="checkbox"
+                name="also_google"
+                checked={alsoGoogle}
+                disabled={busy !== null}
+                onChange={(event) => setAlsoGoogle(event.target.checked)}
+                className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+              />
+              Also post to your Google profile
+            </label>
+          )}
+
           <div className="flex flex-col gap-2 border-t border-slate-200 p-4 sm:flex-row sm:p-5">
             <button type="button" className={primary} disabled={busy !== null || !text} onClick={() => void publish()}>
               <Send className="h-4 w-4" aria-hidden="true" />
-              {busy === 'posting' ? 'Posting…' : 'Post to Facebook'}
+              {busy === 'posting' ? 'Posting…' : googleConnected && alsoGoogle ? 'Post to Facebook and Google' : 'Post to Facebook'}
             </button>
             <button type="button" className={secondary} disabled={busy !== null} onClick={() => chooseTopic(topic)}>
               <RefreshCw className="h-4 w-4" aria-hidden="true" />
@@ -275,7 +319,36 @@ export function FacebookPostsView({ organizationId }: { organizationId: string |
                       View <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                     </a>
                   )}
+                  {post.google_posted_at &&
+                    (post.google_post_url ? (
+                      <a
+                        href={post.google_post_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-medium text-emerald-800 underline"
+                      >
+                        View on Google <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                      </a>
+                    ) : (
+                      <span>On Google</span>
+                    ))}
+                  {canGoToGoogle(post) && (
+                    <button
+                      type="button"
+                      disabled={busy !== null}
+                      onClick={() => {
+                        setBusy('google');
+                        void sendToGoogle(post).finally(() => setBusy(null));
+                      }}
+                      className="py-1 font-medium text-emerald-800 underline disabled:opacity-50"
+                    >
+                      Post to Google
+                    </button>
+                  )}
                 </p>
+                {post.google_post_error && !post.google_posted_at && (
+                  <p className="mt-1 text-sm text-red-700">Not on Google: {post.google_post_error}</p>
+                )}
               </li>
             ))}
           </ul>

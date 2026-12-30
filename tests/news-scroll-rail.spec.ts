@@ -39,7 +39,10 @@ async function open(page: Page, width: number, rows = ROWS) {
     });
   });
   await page.goto('/tests/harness/news-public.html?topic=all');
+  // Longer lists open with only their first cards showing.
+  if (rows.length > 12) await page.getByRole('button', { name: `Show all ${rows.length}` }).click();
   await expect(page.locator('[data-news-card]')).toHaveCount(rows.length);
+  await page.evaluate(() => window.scrollTo(0, 0));
 }
 
 const rail = (page: Page) =>
@@ -47,6 +50,12 @@ const rail = (page: Page) =>
 
 const scrollToCard = (page: Page, index: number) =>
   page.locator('[data-news-card]').nth(index).evaluate((el) => el.scrollIntoView({ block: 'center' }));
+
+/** The rail starts hidden and fades in, so a look straight after scrolling would always pass. */
+async function expectStaysHidden(page: Page) {
+  await page.waitForTimeout(700);
+  await expect(rail(page)).toHaveCSS('opacity', '0');
+}
 
 for (const width of [900, 1280, 1520, 1920]) {
   test(`the rail sits clear of the cards at ${width}px`, async ({ page }) => {
@@ -64,15 +73,15 @@ for (const width of [900, 1280, 1520, 1920]) {
 }
 
 test('the rail is not shown when the margin is too narrow for it', async ({ page }) => {
-  await open(page, 1100);
+  await open(page, 1050);
   await scrollToCard(page, COUNT / 2);
-  await expect(rail(page)).toHaveCSS('opacity', '0');
+  await expectStaysHidden(page);
 });
 
 test('the rail is not shown for a list that fits on the screen', async ({ page }) => {
   await open(page, 1520, ROWS.slice(0, 2));
   await scrollToCard(page, 0);
-  await expect(rail(page)).toHaveCSS('opacity', '0');
+  await expectStaysHidden(page);
 });
 
 test('the rail counts from the first story to the last', async ({ page }) => {
