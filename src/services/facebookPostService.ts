@@ -63,3 +63,21 @@ export async function publishFacebookPost(post: FacebookPost, message: string): 
   });
   return post_id ?? null;
 }
+
+/** Puts a post that is already on Facebook on the Google profile too. */
+export async function publishGooglePost(post: FacebookPost): Promise<string | null> {
+  const { url } = await callFunction<{ url: string | null }>(
+    'publish-google-post',
+    { id: post.id },
+    'Failed to post to Google',
+  );
+  await logAction({
+    actionType: 'UPDATE',
+    tableName: 'facebook_posts',
+    recordId: post.id,
+    recordIdentifier: post.label,
+    newValues: { posted_to_google: true },
+    organizationId: post.organization_id,
+  });
+  return url;
+}

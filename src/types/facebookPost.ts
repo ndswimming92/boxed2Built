@@ -20,6 +20,9 @@ export interface FacebookPost {
   facebook_post_id: string | null;
   posted_at: string | null;
   last_error: string | null;
+  google_posted_at?: string | null;
+  google_post_url?: string | null;
+  google_post_error?: string | null;
   created_at: string;
   updated_at: string;
 }

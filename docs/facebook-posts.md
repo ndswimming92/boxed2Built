@@ -10,6 +10,13 @@ like, and click **Post to Facebook**.
   goes to the back of the line.
 - Nothing is ever posted without a click, and what is in the box is what goes out.
 
+**Also post to your Google profile** puts the same post on Google once Facebook has
+taken it. Google gets the text without hashtags or bare links, a "Learn more" button
+for the link, and a JPEG copy of the photo. A coupon with an end date goes up as a
+Google offer with its code and dates. If Google refuses, the reason is under **Recent
+posts** with a **Post to Google** button to try again. That button also works for
+earlier posts whose offer has not ended.
+
 It posts to the **business Page**, using the connection under Admin > Connections.
 Facebook does not let any app post to a personal profile.
 
@@ -46,6 +53,7 @@ says so. Other mistakes are still possible, so read each post.
 | Ideas, choosing, writing, checks, and the tips | `supabase/functions/_shared/facebookPost.ts` (tests in `tests/unit/facebookPost.test.ts`) |
 | Writes the waiting draft | `supabase/functions/draft-facebook-post` |
 | Posts it | `supabase/functions/publish-facebook-post` |
+| Posts it to Google | `supabase/functions/publish-google-post`, wording in `_shared/googlePost.ts` |
 | Table and one-draft rule | `supabase/migrations/20261228210000_create_facebook_posts.sql` |
 | Page | `src/pages/admin/FacebookPostsPage.tsx` (tests in `tests/facebook-posts.spec.ts`) |
 
