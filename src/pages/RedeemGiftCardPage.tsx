@@ -190,7 +190,7 @@ const RedeemGiftCardPage: React.FC = () => {
           <div className="mt-10 text-center">
             <p className="text-sm text-slate-500">
               Don't have a code yet?{' '}
-              <Link to="/gift-cards" className="text-emerald-700 font-semibold hover:underline">
+              <Link to="/gift-cards" className="text-brand-navy font-semibold underline underline-offset-2 hover:text-brand-navy-deep">
                 Buy a gift card
               </Link>
             </p>
