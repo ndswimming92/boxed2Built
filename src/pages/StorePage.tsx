@@ -171,14 +171,18 @@ const StorePage: React.FC = () => {
                 body="Nothing is listed yet — the printer is warming up. Check back shortly, or reach out if there's something you'd like us to make."
               />
             ) : (
-              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="flex flex-wrap justify-center gap-6">
                 {visibleProducts.map((product) => (
-                  <ProductCard
+                  <div
                     key={product.id}
-                    product={product}
-                    onView={setDetailProduct}
-                    onAdd={(item) => handleAdd(item)}
-                  />
+                    className="grid w-full max-w-sm sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]"
+                  >
+                    <ProductCard
+                      product={product}
+                      onView={setDetailProduct}
+                      onAdd={(item) => handleAdd(item)}
+                    />
+                  </div>
                 ))}
               </div>
             )}
