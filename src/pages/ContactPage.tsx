@@ -69,7 +69,7 @@ const ContactPage: React.FC = () => {
       <Header />
       <main className="pt-10 xl:pt-20">
         {/* Page Header */}
-        <section className="bg-linear-to-br from-blue-50 to-gray-100 py-8 sm:py-12">
+        <section className="bg-linear-to-br from-blue-50 to-gray-100 py-12">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto text-center">
               <Breadcrumbs 
@@ -80,9 +80,9 @@ const ContactPage: React.FC = () => {
                 className="mb-6"
               />
               
-              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-4 sm:mb-6">{h1}</h1>
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-6">{h1}</h1>
 
-<p className="text-lg sm:text-xl text-left sm:text-center text-gray-600 mb-2 sm:mb-8">
+<p className="text-lg sm:text-xl text-gray-600 mb-8">
   Need help with furniture assembly in Spring Hill, TN? Boxed2Built offers reliable IKEA, Target, and Walmart assembly, plus wall mounting and small handyman services.
   Reach out for a free quote and scheduling in Spring Hill and nearby areas like Thompson’s Station, Franklin, and Columbia.
 </p>
