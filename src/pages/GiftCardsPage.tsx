@@ -249,7 +249,7 @@ const GiftCardsPage: React.FC = () => {
         <section className="relative pt-6 md:pt-8 xl:pt-20 bg-[#0E2748] text-white overflow-hidden">
           <div className="container mx-auto px-4">
             <div className="max-w-6xl mx-auto py-6 pb-9 md:pt-8 md:pb-11">
-              <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-7 lg:gap-12">
+              <div className="flex flex-col">
                 <div className="min-w-0 lg:max-w-[640px]">
                   <span className="inline-flex items-center gap-2 border border-[#D9A441] text-[#E9BE6A] text-xs font-bold tracking-[0.08em] uppercase px-3.5 py-1.5 rounded-full mb-5">
                     <Gift className="w-3.5 h-3.5" aria-hidden="true" /> Gift Cards
@@ -277,9 +277,7 @@ const GiftCardsPage: React.FC = () => {
                     </div>
                   )}
 
-                </div>
-
-                <div className="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0 lg:w-[260px]">
+                  <div className="flex flex-col sm:flex-row gap-3 mt-6">
                     <button
                       type="button"
                       onClick={scrollToBuilder}
@@ -296,6 +294,7 @@ const GiftCardsPage: React.FC = () => {
                       <Phone className="w-5 h-5 shrink-0" aria-hidden="true" />
                       {phoneDisplay}
                     </a>
+                  </div>
                 </div>
               </div>
             </div>
