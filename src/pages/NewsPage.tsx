@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Head } from 'vite-react-ssg';
+import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronDown, ExternalLink, Newspaper } from 'lucide-react';
 import Breadcrumbs from '../components/ui/Breadcrumbs';
 import Header from '../components/layout/Header';
@@ -739,8 +740,15 @@ const NewsPage: React.FC = () => {
                 </a>
               </div>
 
-              <div className="flex justify-center mt-6">
-                <CallButton size="md" pageSection="news_page_cta" />
+              <div className="flex flex-col sm:flex-row gap-3 justify-center mt-6">
+                <Link
+                  to="/contact"
+                  className="inline-flex items-center justify-center px-8 py-4 bg-brand-gold-cta text-brand-navy-deep font-semibold rounded-lg hover:bg-brand-gold-cta-hover transition-colors shadow-md border-2 border-brand-gold-cta hover:border-brand-gold-cta-hover"
+                >
+                  Get a Free Quote
+                  <ArrowRight className="ml-2 w-5 h-5" />
+                </Link>
+                <CallButton size="lg" pageSection="news_page_cta" />
               </div>
             </div>
           </div>
